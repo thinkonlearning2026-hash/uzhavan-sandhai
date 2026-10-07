@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket Dark Store Ops - Riders Fleet Management &amp; Live Dispatch</title>
+<!-- Google Font: Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#62df7d",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#ffb4ab",
+            "tertiary": "#bb0112",
+            "on-error-container": "#93000a",
+            "outline": "#6e7b6c",
+            "on-tertiary-fixed": "#410002",
+            "error": "#ba1a1a",
+            "on-background": "#131b2e",
+            "on-tertiary-fixed-variant": "#93000b",
+            "inverse-surface": "#283044",
+            "on-primary-container": "#f7fff2",
+            "on-surface": "#131b2e",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#00873a",
+            "surface-container": "#eaedff",
+            "surface-container-low": "#f2f3ff",
+            "on-primary-fixed": "#002109",
+            "tertiary-container": "#e02928",
+            "tertiary-fixed": "#ffdad6",
+            "secondary-container": "#fd761a",
+            "surface": "#faf8ff",
+            "on-surface-variant": "#3e4a3d",
+            "secondary-fixed": "#ffdbca",
+            "surface-container-highest": "#dae2fd",
+            "on-secondary-container": "#5c2400",
+            "outline-variant": "#bdcaba",
+            "secondary": "#9d4300",
+            "on-primary-fixed-variant": "#005320",
+            "primary-fixed": "#7ffc97",
+            "surface-dim": "#d2d9f4",
+            "on-error": "#ffffff",
+            "on-secondary-fixed-variant": "#783200",
+            "surface-bright": "#faf8ff",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed": "#341100",
+            "on-tertiary-container": "#fffbff",
+            "primary-fixed-dim": "#62df7d",
+            "surface-variant": "#dae2fd",
+            "primary": "#006b2c",
+            "on-primary": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "background": "#faf8ff",
+            "surface-tint": "#006e2d",
+            "secondary-fixed-dim": "#ffb690",
+            "surface-container-high": "#e2e7ff",
+            "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "gutter-desktop": "1.5rem",
+            "space-lg": "1.25rem",
+            "space-md": "0.75rem",
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "margin-desktop": "2rem"
+          },
+          "fontFamily": {
+            "numeric-metric": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "numeric-metric": ["1.75rem", { "lineHeight": "2rem", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "headline-lg": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "400" }],
+            "headline-xl": ["2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["1.125rem", { "lineHeight": "1.5rem", "fontWeight": "600" }],
+            "label-lg": ["0.875rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "headline-xl-mobile": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-md": ["1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(240, 244, 248, 0.6);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #bdcaba;
+      border-radius: 4px;
+    }
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.15); }
+    }
+    .radar-pulse {
+      animation: pulseSlow 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased font-body-md text-body-md selection:bg-primary-fixed-dim selection:text-on-primary-fixed min-h-screen flex">
+<!-- ========================================================================= -->
+<!-- 1. LEFT SIDEBAR NAVIGATION (Source of Truth JSON: SideNavBar)            -->
+<!-- ========================================================================= -->
+<aside class="fixed top-0 left-0 h-screen w-60 z-30 bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline shadow-sm dark:shadow-none flex flex-col justify-between p-space-md">
+<!-- Top Branding & Navigation Cluster -->
+<div class="flex flex-col gap-space-md">
+<!-- Store Header Brand -->
+<div class="flex items-center gap-space-sm px-space-xs pt-space-xs pb-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[24px]">shopping_bag</span>
+</div>
+<div class="flex flex-col">
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed leading-tight tracking-tight">Fresh Basket</h1>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Dark Store Ops</span>
+</div>
+</div>
+<!-- Quick Scan Trigger (CTA) -->
+<button class="w-full flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md active:scale-[0.98] transition-all duration-150 border border-outline-variant/40 shadow-xs">
+<span class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px]">barcode_scanner</span>
+<span>Quick Scan [F2]</span>
+</span>
+<kbd class="px-1.5 py-0.5 rounded bg-surface-container-lowest text-[10px] font-bold text-on-surface-variant border border-outline-variant/60">F2</kbd>
+</button>
+<!-- Primary Navigation Links (Active: 'Riders') -->
+<nav class="flex flex-col gap-1 mt-1">
+<!-- 1. Dashboard -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<!-- 2. Live Orders -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+<span>Live Orders</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-secondary/15 text-secondary">28</span>
+</a>
+<!-- 3. Products -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span>Products</span>
+</a>
+<!-- 4. Inventory -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">warehouse</span>
+<span>Inventory</span>
+</a>
+<!-- 5. Customers -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>Customers</span>
+</a>
+<!-- 6. Riders (ACTIVE TAB - EXACT MATCH STRICT RULE) -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-container-high dark:bg-surface-dim text-primary dark:text-inverse-primary font-label-md text-label-md font-bold shadow-xs active:scale-[0.98] transition-all duration-150 border-l-4 border-primary" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">sports_motorsports</span>
+<span>Riders</span>
+</div>
+<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary text-on-primary">18 Act</span>
+</a>
+<!-- 7. Reports -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">assessment</span>
+<span>Reports</span>
+</a>
+<!-- 8. Settings -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Footer Support & Logout -->
+<div class="pt-space-sm border-t border-outline-variant/40 flex flex-col gap-1">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-low active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">help</span>
+<span>Help &amp; Support</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-tertiary font-label-md text-label-md hover:bg-error-container/40 active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Log Out</span>
+</a>
+</div>
+</aside>
+<!-- ========================================================================= -->
+<!-- MAIN WORKSPACE & TOP BAR                                                  -->
+<!-- ========================================================================= -->
+<div class="flex-1 flex flex-col ml-60 min-w-0 min-h-screen">
+<!-- TopNavBar (Source of Truth JSON: TopNavBar) -->
+<header class="w-full pl-6 pr-space-lg py-space-sm h-16 sticky top-0 z-20 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline shadow-sm dark:shadow-none flex items-center justify-between">
+<!-- Left: Hub Indicator & Global Search -->
+<div class="flex items-center gap-space-md flex-1 max-w-2xl">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">storefront</span>
+<span class="font-label-md text-label-md font-bold text-primary">Koramangala Hub 04</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+</div>
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full bg-surface pl-10 pr-16 py-1.5 rounded-lg border border-outline-variant text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Search rider by name, phone, vehicle reg, #ID... [Ctrl+K]" type="text"/>
+<kbd class="absolute right-2.5 top-2 px-1.5 py-0.5 rounded bg-surface-container text-[10px] font-semibold text-on-surface-variant border border-outline-variant/60">Ctrl+K</kbd>
+</div>
+</div>
+<!-- Right: Operational Status, Metrics, & User Profile -->
+<div class="flex items-center gap-space-md">
+<!-- SLA Metric Pill -->
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-xs">
+<span class="material-symbols-outlined text-[16px] text-emerald-600">verified</span>
+<span class="font-label-sm text-label-sm font-bold">98.4% On-Time SLA</span>
+</div>
+<!-- Store Health Pill -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm font-semibold">Online (Open)</span>
+</div>
+<!-- Quick Action Icons -->
+<div class="flex items-center gap-1 border-x border-outline-variant/40 px-2">
+<button class="w-9 h-9 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors" title="Scanner">
+<span class="material-symbols-outlined text-[20px]">barcode_scanner</span>
+</button>
+<button class="w-9 h-9 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant relative transition-colors" title="Notifications">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-secondary rounded-full"></span>
+</button>
+</div>
+<!-- Profile Avatar & Meta -->
+<div class="flex items-center gap-space-sm pl-1">
+<div class="w-9 h-9 rounded-full bg-primary/20 border-2 border-primary text-primary font-bold flex items-center justify-center text-label-md shadow-xs">
+            RG
+          </div>
+<div class="flex flex-col text-left">
+<span class="font-label-md text-label-md font-bold text-on-surface leading-tight">Rajesh Gowda</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Lead Dispatcher • Shift A</span>
+</div>
+</div>
+</div>
+</header>
+<!-- ======================================================================= -->
+<!-- MAIN CANVAS CONTENT AREA                                                -->
+<!-- ======================================================================= -->
+<main class="flex-1 p-space-lg flex flex-col gap-space-lg overflow-y-auto custom-scroll">
+<!-- 1. PAGE HEADER & ACTIONS BAR -->
+<section class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-xs text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">sports_motorsports</span>
+<span>FLEET OPERATIONS COMMAND • BENGALURU SOUTH</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight mt-0.5">Riders &amp; Fleet Operations</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Real-time telemetry, active batch allocation, and performance metrics for Koramangala Hub 04</p>
+</div>
+<!-- Header Controls & CTAs -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Filter Quick Pills -->
+<div class="flex items-center bg-surface-container rounded-lg p-1 border border-outline-variant/60 shadow-xs">
+<button class="px-3 py-1 rounded-md text-label-sm font-bold bg-surface-container-lowest text-primary shadow-xs transition-all">All Riders (24)</button>
+<button class="px-3 py-1 rounded-md text-label-sm font-semibold text-on-surface-variant hover:text-on-surface transition-all">On Delivery (14)</button>
+<button class="px-3 py-1 rounded-md text-label-sm font-semibold text-on-surface-variant hover:text-on-surface transition-all">Idle Hub (6)</button>
+<button class="px-2.5 py-1 rounded-md text-label-sm font-semibold text-error hover:bg-error-container/30 transition-all">Offline (4)</button>
+</div>
+<!-- Date Selector -->
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-label-md font-medium shadow-xs">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
+<span>Today, 24 Oct</span>
+</div>
+<!-- Export Report -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md font-semibold hover:bg-surface-container-low active:scale-[0.98] transition-all shadow-xs">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Export Fleet Report</span>
+</button>
+<!-- Primary CTA: + Add Rider -->
+<button class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label-md font-bold shadow-md hover:shadow-lg active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>+ Add Rider</span>
+</button>
+</div>
+</section>
+<!-- 2. FLEET SUMMARY KPI STRIP (Bento Strip) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Metric 1: Active on Duty -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/60 shadow-sm flex flex-col justify-between hover:border-primary/40 transition-colors">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Active on Duty</span>
+<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">83% Attendance</span>
+</div>
+<div class="my-2">
+<div class="font-numeric-metric text-numeric-metric text-on-surface flex items-baseline gap-1">
+<span>20</span>
+<span class="text-label-lg font-bold text-on-surface-variant">/ 24</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-label-sm font-medium text-on-surface-variant pt-2 border-t border-outline-variant/20">
+<span>Morning Shift: 12</span>
+<span class="text-primary font-bold">4 on Standby</span>
+</div>
+</div>
+<!-- Metric 2: Avg Delivery Time -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/60 shadow-sm flex flex-col justify-between hover:border-primary/40 transition-colors">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Avg Delivery Time</span>
+<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">-1m 18s vs Peak</span>
+</div>
+<div class="my-2">
+<div class="font-numeric-metric text-numeric-metric text-emerald-700 flex items-baseline gap-1">
+<span>8m 42s</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-label-sm font-medium text-on-surface-variant pt-2 border-t border-outline-variant/20">
+<span>Dark Store SLA: &lt; 10 mins</span>
+<span class="text-emerald-700 font-semibold">SLA Health: Optimal</span>
+</div>
+</div>
+<!-- Metric 3: Orders In-Flight -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/60 shadow-sm flex flex-col justify-between hover:border-primary/40 transition-colors">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Orders In-Flight</span>
+<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-secondary/10 text-secondary border border-secondary/30">14 Batches</span>
+</div>
+<div class="my-2">
+<div class="font-numeric-metric text-numeric-metric text-secondary flex items-baseline gap-1">
+<span>28</span>
+<span class="text-label-md font-semibold text-on-surface-variant">grocery bags out</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-label-sm font-medium text-on-surface-variant pt-2 border-t border-outline-variant/20">
+<span>2 Batches in Buffer</span>
+<span class="text-secondary font-bold">1 Re-route alert</span>
+</div>
+</div>
+<!-- Metric 4: Total Payout Today -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/60 shadow-sm flex flex-col justify-between hover:border-primary/40 transition-colors">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Total Payout Today</span>
+<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">+14% vs Yest</span>
+</div>
+<div class="my-2">
+<div class="font-numeric-metric text-numeric-metric text-on-surface flex items-baseline gap-1">
+<span>₹18,450</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-label-sm font-medium text-on-surface-variant pt-2 border-t border-outline-variant/20">
+<span>Avg ₹768 / rider</span>
+<span class="text-on-surface-variant">Incentives: ₹3,200</span>
+</div>
+</div>
+</section>
+<!-- 3. TWO-COLUMN SPLIT VIEW (RIDER ROSTER & LIVE DISPATCH RADAR) -->
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT COLUMN: RIDER TABLE / ROSTER (approx 62% width -> 7.5 cols in 12 grid) -->
+<div class="xl:col-span-7 flex flex-col gap-space-sm bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-space-md">
+<!-- Filter & Controls Toolbar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm pb-space-sm border-b border-outline-variant/40">
+<div class="flex items-center gap-space-xs flex-1">
+<!-- Search in table -->
+<div class="relative w-full max-w-xs">
+<span class="material-symbols-outlined absolute left-2.5 top-2 text-[16px] text-on-surface-variant">filter_list</span>
+<input class="w-full bg-surface pl-8 pr-3 py-1.5 rounded-lg border border-outline-variant text-label-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary" placeholder="Filter by name or plate..." type="text"/>
+</div>
+<!-- Vehicle Dropdown -->
+<select class="bg-surface text-label-sm font-semibold border border-outline-variant rounded-lg py-1.5 px-2.5 text-on-surface focus:outline-none focus:border-primary">
+<option>All Vehicles (EV &amp; Petrol)</option>
+<option>Electric EV (16)</option>
+<option>Petrol Bike (6)</option>
+<option>Bicycle (2)</option>
+</select>
+<!-- Shift Selector -->
+<select class="bg-surface text-label-sm font-semibold border border-outline-variant rounded-lg py-1.5 px-2.5 text-on-surface focus:outline-none focus:border-primary hidden sm:block">
+<option>All Shifts</option>
+<option>Morning (06:00 - 14:00)</option>
+<option>Peak Evening (14:00 - 23:00)</option>
+</select>
+</div>
+<!-- View Switcher & Broadcast CTA -->
+<div class="flex items-center gap-space-xs">
+<button class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high border border-outline-variant/50 text-label-sm font-bold shadow-xs active:scale-[0.98] transition-all" title="Broadcast Ping">
+<span class="material-symbols-outlined text-[16px]">sensors</span>
+<span class="hidden sm:inline">Ping Idle Riders</span>
+<kbd class="ml-1 px-1 py-0.2 rounded bg-surface-container-lowest text-[9px] font-mono border">Space</kbd>
+</button>
+<div class="flex items-center border border-outline-variant rounded-lg overflow-hidden">
+<button class="px-2 py-1 bg-surface-container-high text-primary"><span class="material-symbols-outlined text-[18px]">table_rows</span></button>
+<button class="px-2 py-1 bg-surface-container-lowest text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">grid_view</span></button>
+</div>
+</div>
+</div>
+<!-- High-Density Data Table -->
+<div class="overflow-x-auto custom-scroll -mx-space-md">
+<table class="w-full text-left border-collapse min-w-[760px]">
+<thead>
+<tr class="bg-surface-container/60 text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider border-b border-outline-variant/60">
+<th class="py-2.5 px-3 font-semibold">Rider Details</th>
+<th class="py-2.5 px-3 font-semibold">Vehicle &amp; Battery</th>
+<th class="py-2.5 px-3 font-semibold">Status &amp; Active Load</th>
+<th class="py-2.5 px-3 font-semibold text-center">Rating</th>
+<th class="py-2.5 px-3 font-semibold text-center">Delivered</th>
+<th class="py-2.5 px-3 font-semibold text-right">Today</th>
+<th class="py-2.5 px-3 font-semibold text-center">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30 text-body-sm font-body-sm">
+<!-- ROW 1: Ramesh Kumar (Selected / Primary focus) -->
+<tr class="bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer border-l-4 border-primary">
+<td class="py-3 px-3">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-label-sm border border-emerald-300">
+                          RK
+                        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-on-surface">Ramesh Kumar</span>
+<span class="text-[10px] px-1 rounded bg-surface-container-high text-primary font-mono font-bold">#RD-104</span>
+</div>
+<span class="text-[11px] text-on-surface-variant font-medium">+91 98450 21980 • Shift A</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Hero Nyx EV</span>
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] text-on-surface-variant uppercase font-mono">KA 01 EQ 4421</span>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]">battery_5_bar</span> 78%
+                        </span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-1">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+<span>On Delivery (2 Orders)</span>
+</div>
+<span class="text-[11px] text-on-surface-variant font-medium">#FB-88219 • Next: 4m away</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex items-center justify-center gap-0.5">
+<span class="text-amber-500 font-bold text-xs">★</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">4.9</span>
+<span class="text-[10px] text-on-surface-variant">(1.2k)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex flex-col items-center">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">22 <span class="text-on-surface-variant text-[11px]">/ 25</span></span>
+<div class="w-14 bg-surface-container rounded-full h-1.5 mt-1 overflow-hidden">
+<div class="bg-primary h-1.5 rounded-full" style="width: 88%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<span class="font-label-md text-label-md font-bold text-on-surface">₹890</span>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex items-center justify-center gap-1">
+<button class="w-7 h-7 rounded-md bg-surface hover:bg-surface-container flex items-center justify-center text-primary border border-outline-variant/50" title="Direct Call">
+<span class="material-symbols-outlined text-[15px]">call</span>
+</button>
+<button class="w-7 h-7 rounded-md bg-surface hover:bg-surface-container flex items-center justify-center text-on-surface-variant border border-outline-variant/50" title="More Options">
+<span class="material-symbols-outlined text-[15px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 2: Manoj K. -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-3 px-3">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 font-bold flex items-center justify-center text-label-sm border border-blue-300">
+                          MK
+                        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-on-surface">Manoj K.</span>
+<span class="text-[10px] px-1 rounded bg-surface-container text-on-surface-variant font-mono font-bold">#RD-088</span>
+</div>
+<span class="text-[11px] text-on-surface-variant font-medium">+91 97311 88402 • Shift A</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Ather 450X EV</span>
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] text-on-surface-variant uppercase font-mono">KA 05 MB 9920</span>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]">battery_full</span> 92%
+                        </span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-1">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+<span>Idle at Bay 3 - Ready</span>
+</div>
+<span class="text-[11px] text-emerald-700 font-semibold">Priority for next batch</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex items-center justify-center gap-0.5">
+<span class="text-amber-500 font-bold text-xs">★</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">4.95</span>
+<span class="text-[10px] text-on-surface-variant">(2.4k)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex flex-col items-center">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">26 <span class="text-on-surface-variant text-[11px]">/ 25</span></span>
+<div class="w-14 bg-surface-container rounded-full h-1.5 mt-1 overflow-hidden">
+<div class="bg-emerald-600 h-1.5 rounded-full" style="width: 100%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<span class="font-label-md text-label-md font-bold text-on-surface">₹1,140</span>
+</td>
+<td class="py-3 px-3 text-center">
+<button class="px-2 py-1 rounded bg-primary text-white text-[11px] font-bold shadow-xs hover:bg-emerald-700 active:scale-95 transition-all">
+                      Assign
+                    </button>
+</td>
+</tr>
+<!-- ROW 3: Sunil Gowda -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-3 px-3">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-orange-100 text-orange-800 font-bold flex items-center justify-center text-label-sm border border-orange-300">
+                          SG
+                        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-on-surface">Sunil Gowda</span>
+<span class="text-[10px] px-1 rounded bg-surface-container text-on-surface-variant font-mono font-bold">#RD-073</span>
+</div>
+<span class="text-[11px] text-on-surface-variant font-medium">+91 99002 55191 • Shift A</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Bajaj Chetak EV</span>
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] text-on-surface-variant uppercase font-mono">KA 03 HX 1289</span>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]">battery_2_bar</span> 34%
+                        </span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-1">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-800 border border-orange-200 w-fit">
+<span class="material-symbols-outlined text-[12px]">turn_sharp_left</span>
+<span>Returning (1.2 km away)</span>
+</div>
+<span class="text-[11px] text-on-surface-variant">Est return in 3 mins</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex items-center justify-center gap-0.5">
+<span class="text-amber-500 font-bold text-xs">★</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">4.8</span>
+<span class="text-[10px] text-on-surface-variant">(890)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex flex-col items-center">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">18 <span class="text-on-surface-variant text-[11px]">/ 20</span></span>
+<div class="w-14 bg-surface-container rounded-full h-1.5 mt-1 overflow-hidden">
+<div class="bg-primary h-1.5 rounded-full" style="width: 90%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<span class="font-label-md text-label-md font-bold text-on-surface">₹720</span>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex items-center justify-center gap-1">
+<button class="w-7 h-7 rounded-md bg-surface hover:bg-surface-container flex items-center justify-center text-primary border border-outline-variant/50" title="Direct Call">
+<span class="material-symbols-outlined text-[15px]">call</span>
+</button>
+<button class="w-7 h-7 rounded-md bg-surface hover:bg-surface-container flex items-center justify-center text-on-surface-variant border border-outline-variant/50" title="More Options">
+<span class="material-symbols-outlined text-[15px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 4: Arun Varma -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-3 px-3">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-purple-100 text-purple-800 font-bold flex items-center justify-center text-label-sm border border-purple-300">
+                          AV
+                        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-on-surface">Arun Varma</span>
+<span class="text-[10px] px-1 rounded bg-surface-container text-on-surface-variant font-mono font-bold">#RD-112</span>
+</div>
+<span class="text-[11px] text-on-surface-variant font-medium">+91 96112 30911 • Shift A</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Honda Activa 6G</span>
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] text-on-surface-variant uppercase font-mono">KA 04 JG 8312</span>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Petrol</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-1">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+<span>On Delivery (1 Order)</span>
+</div>
+<span class="text-[11px] text-on-surface-variant">#FB-88240 • Dropping now</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex items-center justify-center gap-0.5">
+<span class="text-amber-500 font-bold text-xs">★</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">4.7</span>
+<span class="text-[10px] text-on-surface-variant">(640)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex flex-col items-center">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">15 <span class="text-on-surface-variant text-[11px]">/ 20</span></span>
+<div class="w-14 bg-surface-container rounded-full h-1.5 mt-1 overflow-hidden">
+<div class="bg-primary h-1.5 rounded-full" style="width: 75%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<span class="font-label-md text-label-md font-bold text-on-surface">₹640</span>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex items-center justify-center gap-1">
+<button class="w-7 h-7 rounded-md bg-surface hover:bg-surface-container flex items-center justify-center text-primary border border-outline-variant/50" title="Direct Call">
+<span class="material-symbols-outlined text-[15px]">call</span>
+</button>
+<button class="w-7 h-7 rounded-md bg-surface hover:bg-surface-container flex items-center justify-center text-on-surface-variant border border-outline-variant/50" title="More Options">
+<span class="material-symbols-outlined text-[15px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 5: Pradeep S. (On Break) -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer opacity-80">
+<td class="py-3 px-3">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold flex items-center justify-center text-label-sm border border-slate-300">
+                          PS
+                        </div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-white"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-on-surface">Pradeep S.</span>
+<span class="text-[10px] px-1 rounded bg-surface-container text-on-surface-variant font-mono font-bold">#RD-059</span>
+</div>
+<span class="text-[11px] text-on-surface-variant font-medium">+91 98860 11094 • Shift A</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Hero Electric Optima</span>
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] text-on-surface-variant uppercase font-mono">KA 02 KL 7710</span>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]">battery_4_bar</span> 64%
+                        </span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex flex-col gap-1">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-container text-on-surface-variant border border-outline-variant/60 w-fit">
+<span class="material-symbols-outlined text-[12px]">coffee</span>
+<span>Break (15 min left)</span>
+</div>
+<span class="text-[11px] text-on-surface-variant">Scheduled Meal Break</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex items-center justify-center gap-0.5">
+<span class="text-amber-500 font-bold text-xs">★</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">4.88</span>
+<span class="text-[10px] text-on-surface-variant">(1.8k)</span>
+</div>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex flex-col items-center">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">19 <span class="text-on-surface-variant text-[11px]">/ 25</span></span>
+<div class="w-14 bg-surface-container rounded-full h-1.5 mt-1 overflow-hidden">
+<div class="bg-primary h-1.5 rounded-full" style="width: 76%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right">
+<span class="font-label-md text-label-md font-bold text-on-surface">₹780</span>
+</td>
+<td class="py-3 px-3 text-center">
+<div class="flex items-center justify-center gap-1">
+<button class="w-7 h-7 rounded-md bg-surface hover:bg-surface-container flex items-center justify-center text-on-surface-variant border border-outline-variant/50" title="Direct Call">
+<span class="material-symbols-outlined text-[15px]">call</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination Footer -->
+<div class="flex items-center justify-between pt-space-xs text-label-sm text-on-surface-variant">
+<span>Showing 1 to 5 of 24 Fleet Riders</span>
+<div class="flex items-center gap-1">
+<button class="px-2 py-1 rounded bg-surface border border-outline-variant disabled:opacity-40" disabled="">Previous</button>
+<button class="px-2.5 py-1 rounded bg-primary text-white font-bold">1</button>
+<button class="px-2.5 py-1 rounded hover:bg-surface-container">2</button>
+<button class="px-2.5 py-1 rounded hover:bg-surface-container">3</button>
+<button class="px-2 py-1 rounded bg-surface border border-outline-variant hover:bg-surface-container">Next</button>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: LIVE RIDER MAP & DISPATCH RADAR (approx 38% width -> 5 cols in 12 grid) -->
+<div class="xl:col-span-5 flex flex-col gap-space-md">
+<!-- LIVE GEOFENCE RADAR CARD -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-space-md flex flex-col gap-space-sm relative overflow-hidden">
+<!-- Map Card Header -->
+<div class="flex items-center justify-between">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 radar-pulse"></span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Live Geofence Radar</h3>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Hub Koramangala • 3.5km Delivery Radius</p>
+</div>
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+<span class="material-symbols-outlined text-[14px] text-emerald-600">satellite_alt</span>
+<span class="text-[11px] font-bold">Live GPS • 2s refresh</span>
+</div>
+</div>
+<!-- Stylized Tactical Map Canvas Mockup -->
+<div class="relative w-full h-[320px] rounded-lg bg-[#0F172A] border border-slate-700/60 overflow-hidden shadow-inner flex items-center justify-center">
+<!-- Subtle Vector Grid & Streets Overlay -->
+<div class="absolute inset-0 opacity-20 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px]"></div>
+<!-- Stylized Vector Map Road Geometry -->
+<svg class="absolute inset-0 w-full h-full stroke-slate-700/80 fill-none" xmlns="http://www.w3.org/2000/svg">
+<!-- Outer 3.5km Geofence Ring -->
+<circle class="opacity-60" cx="50%" cy="50%" r="130" stroke="#16a34a" stroke-dasharray="4 4" stroke-width="1.5"></circle>
+<circle class="opacity-25" cx="50%" cy="50%" r="80" stroke="#16a34a" stroke-width="1"></circle>
+<!-- Stylized Road Networks (Bengaluru Koramangala / 80ft Road / HSR layout) -->
+<path d="M 10 160 L 450 160" stroke="#334155" stroke-width="3"></path>
+<path d="M 230 10 L 230 310" stroke="#334155" stroke-width="3"></path>
+<path d="M 40 40 L 400 280" stroke="#334155" stroke-width="2"></path>
+<path d="M 400 40 L 40 280" stroke="#334155" stroke-width="2"></path>
+<path d="M 120 70 L 320 250" stroke="#1e293b" stroke-width="1.5"></path>
+<path d="M 80 220 Q 230 190 380 240" stroke="#334155" stroke-width="2"></path>
+<!-- Active Dispatch Path Line (Ramesh Kumar to Customer in 5th Block) -->
+<path class="animate-pulse" d="M 230 160 Q 280 140 330 110" stroke="#16a34a" stroke-dasharray="3 3" stroke-width="2.5"></path>
+<!-- Return Path Line (Sunil Gowda) -->
+<path d="M 140 230 Q 180 200 230 160" stroke="#f97316" stroke-dasharray="2 2" stroke-width="1.5"></path>
+</svg>
+<!-- Central Dark Store Hub Marker -->
+<div class="absolute z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="relative flex items-center justify-center">
+<span class="absolute w-10 h-10 rounded-full bg-emerald-500/20 animate-ping"></span>
+<div class="w-8 h-8 rounded-lg bg-emerald-600 border-2 border-white flex items-center justify-center shadow-lg text-white font-black text-[11px]">
+                    H04
+                  </div>
+</div>
+<span class="mt-1 px-1.5 py-0.2 rounded bg-black/80 text-[10px] font-bold text-white border border-slate-700">Hub 04 (Store)</span>
+</div>
+<!-- Rider Marker 1: Ramesh Kumar (#RD-104 - Active on delivery) -->
+<div class="absolute top-[100px] left-[325px] z-20 flex flex-col items-center cursor-pointer group">
+<div class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md ring-2 ring-white">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">sports_motorsports</span>
+</div>
+<div class="mt-1 px-1.5 py-0.5 rounded bg-emerald-950/90 text-emerald-300 text-[9px] font-bold border border-emerald-500/50 flex items-center gap-1 shadow-sm">
+<span>RK #104</span>
+<span class="text-white">• 4m</span>
+</div>
+</div>
+<!-- Customer Drop Pin 1 (Green Glen) -->
+<div class="absolute top-[80px] left-[340px] z-10 flex items-center justify-center">
+<span class="material-symbols-outlined text-rose-500 text-[18px]">location_on</span>
+</div>
+<!-- Rider Marker 2: Sunil Gowda (#RD-073 - Returning) -->
+<div class="absolute top-[220px] left-[130px] z-20 flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-orange-500 text-white flex items-center justify-center shadow ring-2 ring-white">
+<span class="material-symbols-outlined text-[13px]">two_wheeler</span>
+</div>
+<span class="mt-0.5 px-1 rounded bg-slate-900/90 text-orange-300 text-[9px] font-semibold border border-orange-500/40">SG #073</span>
+</div>
+<!-- Rider Marker 3: Arun Varma (#RD-112 - HSR Layout) -->
+<div class="absolute top-[210px] left-[290px] z-20 flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow ring-2 ring-white">
+<span class="material-symbols-outlined text-[13px]">electric_moped</span>
+</div>
+<span class="mt-0.5 px-1 rounded bg-slate-900/90 text-emerald-300 text-[9px] font-semibold border border-emerald-500/40">AV #112</span>
+</div>
+<!-- Idle Riders Cluster at Hub Parking Bay -->
+<div class="absolute top-[52%] left-[45%] -translate-x-1/2 z-10 flex items-center gap-0.5">
+<span class="w-3 h-3 rounded-full bg-blue-500 ring-1 ring-white" title="Idle Bay 1"></span>
+<span class="w-3 h-3 rounded-full bg-blue-500 ring-1 ring-white" title="Idle Bay 2"></span>
+<span class="w-3 h-3 rounded-full bg-blue-500 ring-1 ring-white" title="Idle Bay 3 (Manoj)"></span>
+</div>
+<!-- Floating Map Controls -->
+<div class="absolute bottom-2.5 right-2.5 z-20 flex flex-col gap-1">
+<button class="w-7 h-7 rounded bg-slate-800/90 text-white hover:bg-slate-700 flex items-center justify-center text-xs font-bold shadow border border-slate-600">+</button>
+<button class="w-7 h-7 rounded bg-slate-800/90 text-white hover:bg-slate-700 flex items-center justify-center text-xs font-bold shadow border border-slate-600">−</button>
+<button class="w-7 h-7 rounded bg-slate-800/90 text-white hover:bg-slate-700 flex items-center justify-center shadow border border-slate-600" title="Recenter Hub">
+<span class="material-symbols-outlined text-[14px]">my_location</span>
+</button>
+</div>
+<!-- Top Left Map Legend Overlay -->
+<div class="absolute top-2.5 left-2.5 z-20 bg-slate-900/85 backdrop-blur-sm rounded px-2 py-1 border border-slate-700 text-[10px] text-slate-300 flex items-center gap-3">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> 14 En Route</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span> 6 Idle</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-500"></span> 3 Returning</span>
+</div>
+</div>
+<!-- Contextual Quick-Inspect Detail Card (Selected: Ramesh Kumar) -->
+<div class="bg-surface rounded-lg p-space-sm border border-outline-variant/70 flex flex-col gap-space-xs mt-1">
+<!-- Inspector Header -->
+<div class="flex items-center justify-between pb-1.5 border-b border-outline-variant/40">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                    RK
+                  </div>
+<div>
+<h4 class="font-label-md text-label-md font-bold text-on-surface">Ramesh Kumar <span class="text-primary font-mono text-[11px]">(#RD-104)</span></h4>
+<span class="text-[11px] text-on-surface-variant">Assigned Batch: 2 Active Drops</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">In SLA Range</span>
+</div>
+<!-- Active Batch Breakdown -->
+<div class="space-y-1.5 py-1">
+<!-- Drop 1 -->
+<div class="flex items-center justify-between text-body-sm p-1.5 rounded bg-surface-container-lowest border border-outline-variant/30">
+<div class="flex items-center gap-1.5">
+<span class="w-4 h-4 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">1</span>
+<span class="font-label-sm font-semibold text-on-surface">#FB-88219</span>
+<span class="text-[11px] text-on-surface-variant truncate max-w-[130px]">Green Glen Layout, Flat 402</span>
+</div>
+<span class="text-[11px] font-bold text-emerald-700">ETA 4 mins</span>
+</div>
+<!-- Drop 2 -->
+<div class="flex items-center justify-between text-body-sm p-1.5 rounded bg-surface-container-lowest border border-outline-variant/30">
+<div class="flex items-center gap-1.5">
+<span class="w-4 h-4 rounded-full bg-surface-container-high text-primary text-[10px] font-bold flex items-center justify-center">2</span>
+<span class="font-label-sm font-semibold text-on-surface">#FB-88225</span>
+<span class="text-[11px] text-on-surface-variant truncate max-w-[130px]">5th Block, 17th Main Rd</span>
+</div>
+<span class="text-[11px] font-semibold text-on-surface-variant">ETA 9 mins</span>
+</div>
+</div>
+<!-- Telemetry Stats Strip -->
+<div class="grid grid-cols-3 gap-1 pt-1 border-t border-outline-variant/30 text-center">
+<div class="p-1 rounded bg-surface-container/50">
+<span class="text-[10px] text-on-surface-variant block uppercase font-medium">Speed</span>
+<span class="font-label-sm font-bold text-on-surface">26 km/h</span>
+</div>
+<div class="p-1 rounded bg-surface-container/50">
+<span class="text-[10px] text-on-surface-variant block uppercase font-medium">Battery SoC</span>
+<span class="font-label-sm font-bold text-emerald-700">78%</span>
+</div>
+<div class="p-1 rounded bg-surface-container/50">
+<span class="text-[10px] text-on-surface-variant block uppercase font-medium">Next Drop</span>
+<span class="font-label-sm font-bold text-primary">0.9 km</span>
+</div>
+</div>
+<!-- Fast Action Triggers -->
+<div class="flex items-center gap-1.5 pt-2">
+<button class="flex-1 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface text-label-sm font-bold border border-outline-variant/60 flex items-center justify-center gap-1 transition-all">
+<span class="material-symbols-outlined text-[14px]">alt_route</span>
+<span>Re-route</span>
+</button>
+<button class="flex-1 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-label-sm font-bold flex items-center justify-center gap-1 shadow-xs transition-all">
+<span class="material-symbols-outlined text-[14px]">call</span>
+<span>Direct Call</span>
+</button>
+<button class="px-2 py-1.5 rounded bg-orange-100 hover:bg-orange-200 text-orange-900 text-label-sm font-bold border border-orange-300 flex items-center justify-center transition-all" title="Reassign Batch">
+<span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+</button>
+</div>
+</div>
+</div>
+<!-- SECONDARY MINI-WIDGET: Fleet Battery Health & Swap Station Status -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-space-md flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">ev_station</span>
+<h4 class="font-label-md text-label-md font-bold text-on-surface">Hub 04 EV Battery Swap Bay</h4>
+</div>
+<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">12 Ready Swaps</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2 overflow-hidden flex">
+<div class="bg-emerald-600 h-2" style="width: 75%" title="Charged (75%)"></div>
+<div class="bg-amber-500 h-2" style="width: 15%" title="Charging (15%)"></div>
+<div class="bg-rose-500 h-2" style="width: 10%" title="Depleted (10%)"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant font-medium pt-1">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span> 12 Swaps Available</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> 3 Charging</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> 2 Low Stock</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Inline Script for Spacebar broadcast ping micro-interaction -->
+<script>
+    document.addEventListener('keydown', function(event) {
+      if (event.code === 'Space' && event.target === document.body) {
+        event.preventDefault();
+        const notification = document.createElement('div');
+        notification.className = 'fixed bottom-5 right-5 z-50 bg-emerald-800 text-white px-4 py-2.5 rounded-lg shadow-xl border border-emerald-600 flex items-center gap-2 text-sm font-semibold transition-all transform duration-300';
+        notification.innerHTML = '<span class="material-symbols-outlined text-[18px]">cell_tower</span> Pinging 6 idle riders in Hub 04 staging bay...';
+        document.body.appendChild(notification);
+        setTimeout(() => {
+          notification.style.opacity = '0';
+          setTimeout(() => notification.remove(), 300);
+        }, 2200);
+      }
+    });
+  </script>
+</body></html>

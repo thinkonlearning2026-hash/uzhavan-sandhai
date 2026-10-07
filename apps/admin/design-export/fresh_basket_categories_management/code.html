@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket - Category Taxonomy &amp; Hierarchy Management</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#9d4300",
+            "inverse-on-surface": "#eef0ff",
+            "surface-dim": "#d2d9f4",
+            "on-primary": "#ffffff",
+            "surface-variant": "#dae2fd",
+            "outline": "#6e7b6c",
+            "on-primary-fixed": "#002109",
+            "error": "#ba1a1a",
+            "on-secondary-fixed-variant": "#783200",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed": "#341100",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#fffbff",
+            "surface-container-highest": "#dae2fd",
+            "primary": "#006b2c",
+            "secondary-fixed-dim": "#ffb690",
+            "surface-bright": "#faf8ff",
+            "surface-container-high": "#e2e7ff",
+            "secondary-container": "#fd761a",
+            "secondary-fixed": "#ffdbca",
+            "surface": "#faf8ff",
+            "outline-variant": "#bdcaba",
+            "primary-fixed-dim": "#62df7d",
+            "tertiary": "#bb0112",
+            "tertiary-fixed-dim": "#ffb4ab",
+            "on-surface": "#131b2e",
+            "on-background": "#131b2e",
+            "on-error-container": "#93000a",
+            "on-tertiary": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "on-primary-container": "#f7fff2",
+            "on-surface-variant": "#3e4a3d",
+            "background": "#faf8ff",
+            "on-primary-fixed-variant": "#005320",
+            "tertiary-container": "#e02928",
+            "tertiary-fixed": "#ffdad6",
+            "inverse-primary": "#62df7d",
+            "surface-container": "#eaedff",
+            "inverse-surface": "#283044",
+            "on-secondary-container": "#5c2400",
+            "surface-tint": "#006e2d",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#93000b",
+            "on-tertiary-fixed": "#410002",
+            "primary-fixed": "#7ffc97",
+            "primary-container": "#00873a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "gutter-desktop": "1.5rem",
+            "margin-desktop": "2rem",
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "numeric-metric": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-sm": ["1.125rem", { "lineHeight": "1.5rem", "fontWeight": "600" }],
+            "headline-md": ["1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-xl-mobile": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-lg": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "400" }],
+            "body-md": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "headline-lg": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-xl": ["2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["0.875rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "numeric-metric": ["1.75rem", { "lineHeight": "2rem", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    /* Custom delicate scrollbars and tree line connections */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #faf8ff;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #bdcaba;
+      border-radius: 9999px;
+    }
+    .tree-connector {
+      position: relative;
+    }
+    .tree-connector::before {
+      content: '';
+      position: absolute;
+      left: 1.85rem;
+      top: -0.5rem;
+      bottom: 1.25rem;
+      width: 2px;
+      background-color: #bdcaba;
+      opacity: 0.45;
+    }
+    .tree-connector-leaf::after {
+      content: '';
+      position: absolute;
+      left: 1.85rem;
+      top: 1.25rem;
+      width: 1.2rem;
+      height: 2px;
+      background-color: #bdcaba;
+      opacity: 0.45;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased font-body-md overflow-x-hidden">
+<!-- ========================================================================= -->
+<!-- SHARED COMPONENT 1: SideNavBar (Fixed Navigation Shell)                   -->
+<!-- ========================================================================= -->
+<aside class="fixed top-0 left-0 h-screen w-64 flex flex-col justify-between bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline shadow-sm dark:shadow-none z-30">
+<div class="flex flex-col h-full py-4 px-3 space-y-1 overflow-y-auto">
+<!-- Brand Logo Header -->
+<div class="flex items-center gap-3 px-3 py-2 mb-3">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">shopping_basket</span>
+</div>
+<div class="flex flex-col leading-tight min-w-0">
+<span class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary truncate">Fresh Basket</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant truncate">Dark Store Operations</span>
+</div>
+</div>
+<!-- Quick Operational Action CTA -->
+<div class="px-1 py-1 mb-2">
+<button class="w-full flex items-center justify-between px-3 py-2 bg-secondary-container text-on-primary rounded-lg font-label-md text-label-md shadow-sm transition-all duration-150 ease-in-out active:scale-[0.98] hover:opacity-95">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">electric_moped</span>
+<span>Dispatch View</span>
+</span>
+<span class="bg-on-secondary-container/20 text-on-primary text-[10px] px-1.5 py-0.5 rounded font-bold">LIVE</span>
+</button>
+</div>
+<!-- Navigation Tabs (Categories explicitly ACTIVE) -->
+<nav class="space-y-1 pt-1">
+<!-- 1. Dashboard -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 ease-in-out active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<!-- 2. Orders -->
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 ease-in-out active:scale-[0.98]" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+<span>Orders</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary text-[11px] font-bold">28</span>
+</a>
+<!-- 3. Products -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 ease-in-out active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span>Products</span>
+</a>
+<!-- 4. Categories (ACTIVE ITEM PER CONTEXT) -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-sm transition-all duration-150 ease-in-out active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">category</span>
+<span class="font-bold">Categories</span>
+<span class="ml-auto w-2 h-2 rounded-full bg-primary-fixed"></span>
+</a>
+<!-- 5. Inventory -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 ease-in-out active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">warehouse</span>
+<span>Inventory</span>
+</a>
+<!-- 6. Customers -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 ease-in-out active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>Customers</span>
+</a>
+<!-- 7. Riders -->
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 ease-in-out active:scale-[0.98]" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">sports_motorsports</span>
+<span>Riders</span>
+</div>
+<span class="w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-surface-container-lowest"></span>
+</a>
+<!-- 8. Analytics -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 ease-in-out active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span>Analytics</span>
+</a>
+<!-- 9. Settings -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 ease-in-out active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<!-- Bottom System Footer Options -->
+<div class="mt-auto pt-4 border-t border-outline-variant/50 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant hover:text-on-surface transition-all duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]">help</span>
+<span>Support</span>
+</a>
+<div class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant dark:text-surface-variant font-label-md text-label-md hover:bg-surface-container-high dark:hover:bg-surface-variant">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+<span>Dark Mode</span>
+</div>
+<button aria-label="Toggle dark mode" class="w-8 h-4 rounded-full bg-outline-variant relative flex items-center p-0.5">
+<span class="w-3 h-3 rounded-full bg-surface-container-lowest shadow-sm"></span>
+</button>
+</div>
+</div>
+</div>
+</aside>
+<!-- ========================================================================= -->
+<!-- SHARED COMPONENT 2: TopNavBar (Docked Full-Width Top Bar ml-64)          -->
+<!-- ========================================================================= -->
+<header class="fixed top-0 right-0 left-64 h-16 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline shadow-sm dark:shadow-none flex justify-between items-center px-6 z-20">
+<!-- Left: Store Hub Switcher & Search Bar -->
+<div class="flex items-center gap-5 flex-1 max-w-2xl">
+<!-- Store Hub Selector -->
+<div class="relative">
+<button class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low hover:bg-surface-container-high transition-colors duration-150 active:scale-95 text-left">
+<span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="text-label-md font-label-md font-bold text-on-surface">Koramangala Hub 04</span>
+<span class="text-[10px] uppercase tracking-wider px-1.5 py-0.2 rounded bg-primary-fixed text-on-primary-fixed font-bold">Open</span>
+</div>
+<span class="text-[11px] text-on-surface-variant block leading-none">Bengaluru South • 14 min SLA</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">expand_more</span>
+</button>
+</div>
+<!-- Global Search Bar with Shortcut -->
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">search</span>
+<input class="w-full pl-9 pr-14 py-2 bg-surface-container-low border border-outline-variant rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Search categories, subcategories, SKUs... (Ctrl+K)" type="text"/>
+<span class="absolute right-2.5 top-2.5 px-1.5 py-0.5 rounded border border-outline-variant bg-surface-container-lowest text-[10px] font-mono text-outline">⌘K</span>
+</div>
+</div>
+<!-- Right: Operational Controls, Audio Alert, Notifications, Profile -->
+<div class="flex items-center gap-3">
+<!-- Audio Dispatch Wave Alarm (Active status) -->
+<button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-primary hover:bg-surface-container-high transition-colors duration-150 active:scale-95 text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[18px] text-primary" data-weight="fill" style="font-variation-settings: 'FILL' 1;">volume_up</span>
+<span class="hidden sm:inline font-bold">Audio Alert ON</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+</button>
+<!-- Notifications Bell with Badge -->
+<button class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 active:scale-95" title="Notifications">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-tertiary text-on-tertiary text-[10px] font-bold flex items-center justify-center">4</span>
+</button>
+<!-- Quick Support/Help -->
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 active:scale-95" title="Operations Manual">
+<span class="material-symbols-outlined text-[22px]">help</span>
+</button>
+<div class="h-6 w-[1px] bg-outline-variant mx-1"></div>
+<!-- Store Manager User Badge -->
+<div class="flex items-center gap-2.5 pl-1 cursor-pointer">
+<div class="relative">
+<img alt="Rajeev Gowda store manager profile avatar" class="w-9 h-9 rounded-full object-cover border-2 border-primary" data-alt="Close up photographic corporate portrait of Rajeev Gowda, an Indian dark store logistics operations manager in a high-tech grocery fulfillment warehouse wearing an emerald green Fresh Basket operations vest, looking focused and confident with clean warm lighting and warehouse shelves softly blurred in the background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkTpa9pynXNrz7NaUqgmFkYGOJyyLl64UD33Nh63Ynfsd6jUz5a3LdGGY7iDHdLwntDlYx6DPdHgYG_elctG43WfPE2ig5yfmvqqhKcWKxn8wwAjD4J-Tr6GR7u52krgrS9npsYg38lNu1wpjjPzubEEq0gC1eRyOjAHUjF0jhciqTo8TKBJcm5perYeJ-HgA2fjltKnFOXdArSlMnrzheBOZy5PQG1pTv96Psx_YPy3aZRhjB-Q37"/>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-white"></span>
+</div>
+<div class="text-left hidden lg:block leading-tight">
+<p class="text-label-md font-label-md text-on-surface font-bold">Rajeev Gowda</p>
+<p class="text-[11px] text-on-surface-variant">Shift Lead • Pod 04</p>
+</div>
+</div>
+</div>
+</header>
+<!-- ========================================================================= -->
+<!-- MAIN STAGE / CONTENT CANVAS (Margin-left 64 to offset fixed sidebar)       -->
+<!-- ========================================================================= -->
+<main class="ml-64 pt-20 pb-16 px-8 min-h-screen bg-background">
+<!-- Breadcrumb & Top Title Area -->
+<div class="mb-6">
+<nav class="flex items-center gap-1.5 text-label-sm font-label-sm text-outline mb-1.5">
+<a class="hover:text-primary transition-colors" href="#">Catalog</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">Categories</span>
+</nav>
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div>
+<h1 class="text-headline-lg font-headline-lg text-on-surface font-bold tracking-tight">Category Management</h1>
+<p class="text-body-md font-body-md text-on-surface-variant mt-0.5">
+            Organize catalog taxonomy, subcategories, shelf priority, and quick-commerce display ordering.
+          </p>
+</div>
+<!-- Action Row -->
+<div class="flex items-center gap-2.5 flex-wrap">
+<button class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">unfold_more</span>
+<span>Expand All</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">unfold_less</span>
+<span>Collapse All</span>
+</button>
+<!-- Bulk Action Menu -->
+<div class="relative">
+<button class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">checklist</span>
+<span>Bulk Actions</span>
+<span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+</button>
+</div>
+<!-- Primary Add Category CTA Button (Triggers Dialog) -->
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-semibold transition-all duration-150 active:scale-98 shadow-sm" onclick="document.getElementById('add-category-modal').classList.remove('hidden')">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>+ Add Category</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Metric Pills / Chips Cluster -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-3.5 shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">category</span>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Parent Categories</span>
+<span class="text-headline-md font-headline-md font-bold text-on-surface">14 Active</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">100% Synced</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-3.5 shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">account_tree</span>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Subcategories</span>
+<span class="text-headline-md font-headline-md font-bold text-on-surface">68 Nodes</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface text-[11px] font-bold">Avg 4.8 / Cat</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-3.5 shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed/50 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">inventory_2</span>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Catalog SKUs</span>
+<span class="text-headline-md font-headline-md font-bold text-on-surface">1,842 SKUs</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[11px] font-bold">98.2% In-Stock</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-3.5 shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-error-container/50 text-error flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">visibility_off</span>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Disabled Categories</span>
+<span class="text-headline-md font-headline-md font-bold text-on-surface">3 Inactive</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-[11px] font-bold">Seasonal Off</span>
+</div>
+</div>
+<!-- Tree Filter & Search Bar Strip -->
+<div class="bg-surface-container-lowest border border-outline-variant/70 rounded-t-xl px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm border-b-0">
+<div class="flex items-center gap-3 flex-1 max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">filter_alt</span>
+<input class="w-full pl-9 pr-3 py-1.5 bg-surface-container-low border border-outline-variant/70 rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary" placeholder="Filter taxonomy tree by name, slug or GST..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4 text-label-sm font-label-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span>Published to App</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-outline-variant"></span>
+<span>Draft / Hidden</span>
+</div>
+<span class="text-outline">|</span>
+<span class="text-outline">Drag handles <span class="material-symbols-outlined inline text-[14px] align-middle">drag_indicator</span> to reorder app carousel sequence</span>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- TREE LIST TABLE CONTAINER                                                 -->
+<!-- ========================================================================= -->
+<div class="bg-surface-container-lowest border border-outline-variant/70 rounded-b-xl shadow-sm divide-y divide-outline-variant/40 overflow-hidden">
+<!-- Table Header Bar -->
+<div class="grid grid-cols-12 px-5 py-2.5 bg-surface-container-low text-label-sm font-label-sm text-outline uppercase tracking-wider font-bold">
+<div class="col-span-5 flex items-center gap-2">
+<span>Hierarchy &amp; Category Name</span>
+</div>
+<div class="col-span-2 text-center">Shelf Position</div>
+<div class="col-span-2 text-center">Taxonomy Count</div>
+<div class="col-span-1 text-center">Status</div>
+<div class="col-span-2 text-right pr-2">Quick Operations</div>
+</div>
+<!-- ======================================================================= -->
+<!-- CATEGORY 1: Fresh Vegetables & Fruits (EXPANDED)                        -->
+<!-- ======================================================================= -->
+<div class="group hover:bg-surface-container-low/40 transition-colors">
+<!-- Category Parent Row -->
+<div class="grid grid-cols-12 items-center px-5 py-3.5 bg-surface-container-lowest">
+<!-- Column 1: Reorder Handle, Chevron, Image Thumbnail, Name & Slug -->
+<div class="col-span-5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-outline/70 hover:text-on-surface cursor-grab active:cursor-grabbing text-[20px]" title="Drag to reorder hierarchy">drag_indicator</span>
+<button class="p-0.5 rounded hover:bg-surface-container-high transition-colors" title="Collapse Category">
+<span class="material-symbols-outlined text-primary text-[20px]">expand_more</span>
+</button>
+<!-- Thumbnail -->
+<div class="w-10 h-10 rounded-lg overflow-hidden border border-outline-variant flex-shrink-0 bg-surface-container-high relative">
+<img alt="Fresh Vegetables &amp; Fruits Category Badge" class="w-full h-full object-cover" data-alt="Vibrant studio shot of fresh organic Indian vegetables including ripe red tomatoes, crisp green bell peppers, fresh coriander cilantro leaves, and red onions arranged neatly on a clean white surface with natural soft green grocery lighting and ultra sharp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcFbu4Jx9Ai-CK-tiGxmx-5Lpg_LszkUj48zKGnPgQ-Efli-vMQZ96Z2_FzJRspsa6WU6OI0TMge2YTLR2x_AKwQtqbjebG_g-5Sd89Mo3q0I3JdUAjODBfkUGGg6p2XCwX0VcIT5uamX3nuG27alrnqxhOWj-W67sNb90_ayC3JYUcs4jjHe9ujD-GmFA-PrH8Xa6AYhyncjIftg7ktRLk2dLv2bdtNUQLyl327pMCGIyCZMwL8FG"/>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface truncate">Fresh Vegetables &amp; Fruits</span>
+<span class="px-1.5 py-0.2 rounded bg-primary-fixed/60 text-on-primary-fixed text-[10px] font-bold">Farm Direct</span>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface-variant font-mono text-[11px] block">/fresh-produce</span>
+</div>
+</div>
+<!-- Column 2: Shelf Position Priority -->
+<div class="col-span-2 flex justify-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed/40 text-on-primary-fixed font-label-sm text-label-sm font-bold border border-primary/20">
+<span class="material-symbols-outlined text-[14px]">star</span>
+              Pos #1 - Hero Slot
+            </span>
+</div>
+<!-- Column 3: Count Chips -->
+<div class="col-span-2 flex flex-col items-center gap-0.5">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">6 Subcategories</span>
+<a class="px-2 py-0.5 rounded bg-surface-container-low text-primary hover:underline text-[11px] font-bold" href="#">342 SKUs</a>
+</div>
+<span class="text-[10px] text-outline">18 Fast-Moving Bestsellers</span>
+</div>
+<!-- Column 4: Toggle Switch (ON) -->
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<!-- Column 5: Action Buttons -->
+<div class="col-span-2 flex items-center justify-end gap-1.5 pr-1">
+<button class="flex items-center gap-1 px-2 py-1 rounded border border-primary/40 bg-primary/5 hover:bg-primary/10 text-primary text-[11px] font-label-md font-bold transition-colors">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Subcategory</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors" title="Edit Category">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors" title="Delete Category">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors" title="More Options">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Nested Subcategories Container (Branches for Fresh Veggies & Fruits) -->
+<div class="bg-surface-container-low/20 border-t border-outline-variant/30 py-1 pl-10 pr-5 space-y-1">
+<!-- Subcategory 1.1 -->
+<div class="tree-connector tree-connector-leaf grid grid-cols-12 items-center py-2 px-3 rounded-lg hover:bg-surface-container-lowest transition-all">
+<div class="col-span-5 flex items-center gap-3 pl-8">
+<span class="material-symbols-outlined text-outline/50 hover:text-on-surface cursor-grab text-[18px]">drag_indicator</span>
+<div class="w-7 h-7 rounded bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0 text-[14px]">
+<span class="material-symbols-outlined text-[16px]">nutrition</span>
+</div>
+<div class="min-w-0">
+<span class="text-body-md font-body-md font-semibold text-on-surface truncate block">Daily Veggies - Onion, Potato, Tomato (POT)</span>
+<span class="text-[10px] text-outline font-mono">/fresh-produce/daily-staple-veggies</span>
+</div>
+</div>
+<div class="col-span-2 text-center">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Slot #1.1</span>
+</div>
+<div class="col-span-2 flex items-center justify-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">84 SKUs</span>
+<span class="px-2 py-0.2 rounded-full bg-primary-fixed text-on-primary-fixed text-[10px] font-bold">0% GST (Exempt)</span>
+</div>
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="col-span-2 flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+<span>Edit</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">drive_file_move</span>
+<span>Reassign</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-error text-[12px]">
+<span class="material-symbols-outlined text-[15px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Subcategory 1.2 -->
+<div class="tree-connector tree-connector-leaf grid grid-cols-12 items-center py-2 px-3 rounded-lg hover:bg-surface-container-lowest transition-all">
+<div class="col-span-5 flex items-center gap-3 pl-8">
+<span class="material-symbols-outlined text-outline/50 hover:text-on-surface cursor-grab text-[18px]">drag_indicator</span>
+<div class="w-7 h-7 rounded bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">eco</span>
+</div>
+<div class="min-w-0">
+<span class="text-body-md font-body-md font-semibold text-on-surface truncate block">Leafy Greens &amp; Herbs - Coriander, Mint, Palak</span>
+<span class="text-[10px] text-outline font-mono">/fresh-produce/leafy-greens-herbs</span>
+</div>
+</div>
+<div class="col-span-2 text-center">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Slot #1.2</span>
+</div>
+<div class="col-span-2 flex items-center justify-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">42 SKUs</span>
+<span class="px-2 py-0.2 rounded-full bg-primary-fixed text-on-primary-fixed text-[10px] font-bold">0% GST (Exempt)</span>
+</div>
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="col-span-2 flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+<span>Edit</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">drive_file_move</span>
+<span>Reassign</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-error text-[12px]">
+<span class="material-symbols-outlined text-[15px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Subcategory 1.3 -->
+<div class="tree-connector tree-connector-leaf grid grid-cols-12 items-center py-2 px-3 rounded-lg hover:bg-surface-container-lowest transition-all">
+<div class="col-span-5 flex items-center gap-3 pl-8">
+<span class="material-symbols-outlined text-outline/50 hover:text-on-surface cursor-grab text-[18px]">drag_indicator</span>
+<div class="w-7 h-7 rounded bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">spa</span>
+</div>
+<div class="min-w-0">
+<span class="text-body-md font-body-md font-semibold text-on-surface truncate block">Exotic &amp; Hydroponic - Broccoli, Bell Peppers, Zucchini</span>
+<span class="text-[10px] text-outline font-mono">/fresh-produce/exotic-hydroponics</span>
+</div>
+</div>
+<div class="col-span-2 text-center">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Slot #1.3</span>
+</div>
+<div class="col-span-2 flex items-center justify-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">56 SKUs</span>
+<span class="px-2 py-0.2 rounded-full bg-surface-container-high text-on-surface text-[10px] font-bold">5% GST</span>
+</div>
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="col-span-2 flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+<span>Edit</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">drive_file_move</span>
+<span>Reassign</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-error text-[12px]">
+<span class="material-symbols-outlined text-[15px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ======================================================================= -->
+<!-- CATEGORY 2: Dairy, Bread & Eggs (EXPANDED)                              -->
+<!-- ======================================================================= -->
+<div class="group hover:bg-surface-container-low/40 transition-colors">
+<!-- Category Parent Row -->
+<div class="grid grid-cols-12 items-center px-5 py-3.5 bg-surface-container-lowest">
+<!-- Column 1: Reorder Handle, Chevron, Image Thumbnail, Name & Slug -->
+<div class="col-span-5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-outline/70 hover:text-on-surface cursor-grab active:cursor-grabbing text-[20px]" title="Drag to reorder hierarchy">drag_indicator</span>
+<button class="p-0.5 rounded hover:bg-surface-container-high transition-colors" title="Collapse Category">
+<span class="material-symbols-outlined text-primary text-[20px]">expand_more</span>
+</button>
+<!-- Thumbnail -->
+<div class="w-10 h-10 rounded-lg overflow-hidden border border-outline-variant flex-shrink-0 bg-surface-container-high relative">
+<img alt="Dairy, Bread &amp; Eggs Category Badge" class="w-full h-full object-cover" data-alt="Editorial commercial product photograph of fresh pasteurized milk bottles, traditional Indian Malai paneer block, whole brown eggs in an eco carton, and sliced sourdough bread arranged on a clean wooden breakfast kitchen counter with soft morning illumination." src="https://lh3.googleusercontent.com/aida-public/AB6AXuADiIBPouHc2p1YUKfSzlYq7i8dxaxOUrX3QYENSC8d7wz73R0E9byZtpJY-21xc5yZpUUdbw-yauR-fiFAYOUH-DcfetVZRt4FHn4uTkZJujo3YdXCnBUvKUrp6eS5gKmDGuiJ9NprddGdX3w-6y2yX7sZCYSyMdqBD9tbxrd-qPv5M2re8nvES-eva6x696neOtal2XFj_kxXv3eHFv3gKqRA3a_Z41QGe7VBszXbpF8dE0_2EOkA"/>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface truncate">Dairy, Bread &amp; Eggs</span>
+<span class="px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold">Chilled Chain</span>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface-variant font-mono text-[11px] block">/dairy-breakfast</span>
+</div>
+</div>
+<!-- Column 2: Shelf Position Priority -->
+<div class="col-span-2 flex justify-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-bold border border-outline-variant/60">
+<span class="material-symbols-outlined text-[14px]">push_pin</span>
+              Pos #2 - Top Shelf
+            </span>
+</div>
+<!-- Column 3: Count Chips -->
+<div class="col-span-2 flex flex-col items-center gap-0.5">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">5 Subcategories</span>
+<a class="px-2 py-0.5 rounded bg-surface-container-low text-primary hover:underline text-[11px] font-bold" href="#">218 SKUs</a>
+</div>
+<span class="text-[10px] text-outline">Amul, Nandini, Epigamia</span>
+</div>
+<!-- Column 4: Toggle Switch (ON) -->
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<!-- Column 5: Action Buttons -->
+<div class="col-span-2 flex items-center justify-end gap-1.5 pr-1">
+<button class="flex items-center gap-1 px-2 py-1 rounded border border-primary/40 bg-primary/5 hover:bg-primary/10 text-primary text-[11px] font-label-md font-bold transition-colors">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Subcategory</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors" title="Edit Category">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors" title="Delete Category">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors" title="More Options">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Nested Subcategories Container (Branches for Dairy) -->
+<div class="bg-surface-container-low/20 border-t border-outline-variant/30 py-1 pl-10 pr-5 space-y-1">
+<!-- Subcategory 2.1 -->
+<div class="tree-connector tree-connector-leaf grid grid-cols-12 items-center py-2 px-3 rounded-lg hover:bg-surface-container-lowest transition-all">
+<div class="col-span-5 flex items-center gap-3 pl-8">
+<span class="material-symbols-outlined text-outline/50 hover:text-on-surface cursor-grab text-[18px]">drag_indicator</span>
+<div class="w-7 h-7 rounded bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">local_drink</span>
+</div>
+<div class="min-w-0">
+<span class="text-body-md font-body-md font-semibold text-on-surface truncate block">Fresh Milk, Curd &amp; Chilled Dahi</span>
+<span class="text-[10px] text-outline font-mono">/dairy-breakfast/fresh-milk-curd</span>
+</div>
+</div>
+<div class="col-span-2 text-center">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Slot #2.1</span>
+</div>
+<div class="col-span-2 flex items-center justify-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">94 SKUs</span>
+<span class="px-2 py-0.2 rounded-full bg-primary-fixed text-on-primary-fixed text-[10px] font-bold">0% GST (Exempt)</span>
+</div>
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="col-span-2 flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+<span>Edit</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">drive_file_move</span>
+<span>Reassign</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-error text-[12px]">
+<span class="material-symbols-outlined text-[15px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Subcategory 2.2 -->
+<div class="tree-connector tree-connector-leaf grid grid-cols-12 items-center py-2 px-3 rounded-lg hover:bg-surface-container-lowest transition-all">
+<div class="col-span-5 flex items-center gap-3 pl-8">
+<span class="material-symbols-outlined text-outline/50 hover:text-on-surface cursor-grab text-[18px]">drag_indicator</span>
+<div class="w-7 h-7 rounded bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">egg</span>
+</div>
+<div class="min-w-0">
+<span class="text-body-md font-body-md font-semibold text-on-surface truncate block">Farm Fresh Eggs &amp; Artisanal Paneer</span>
+<span class="text-[10px] text-outline font-mono">/dairy-breakfast/eggs-paneer</span>
+</div>
+</div>
+<div class="col-span-2 text-center">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Slot #2.2</span>
+</div>
+<div class="col-span-2 flex items-center justify-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">52 SKUs</span>
+<span class="px-2 py-0.2 rounded-full bg-surface-container-high text-on-surface text-[10px] font-bold">5% GST</span>
+</div>
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="col-span-2 flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+<span>Edit</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-outline hover:text-on-surface text-[12px] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[15px]">drive_file_move</span>
+<span>Reassign</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-error text-[12px]">
+<span class="material-symbols-outlined text-[15px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ======================================================================= -->
+<!-- CATEGORY 3: Snacks & Munchies (COLLAPSED STATE)                        -->
+<!-- ======================================================================= -->
+<div class="grid grid-cols-12 items-center px-5 py-3.5 bg-surface-container-lowest hover:bg-surface-container-low/40 transition-colors">
+<div class="col-span-5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-outline/70 hover:text-on-surface cursor-grab active:cursor-grabbing text-[20px]" title="Drag to reorder hierarchy">drag_indicator</span>
+<button class="p-0.5 rounded hover:bg-surface-container-high transition-colors" title="Expand Category">
+<span class="material-symbols-outlined text-outline text-[20px]">chevron_right</span>
+</button>
+<!-- Thumbnail -->
+<div class="w-10 h-10 rounded-lg overflow-hidden border border-outline-variant flex-shrink-0 bg-surface-container-high relative">
+<img alt="Snacks &amp; Munchies Category Badge" class="w-full h-full object-cover" data-alt="Crisp high definition product photography of Indian namkeen mixtures, roasted makhana fox nuts, and artisan potato crisps spilling out of packaging with bright vibrant saffron and gold tones against a pristine white studio backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMZ8Jvhyzeqru6NZ6qYywRQPy2SLt8F7zFek-nrNaonzkY5yuvgI5ZR4nVh1qNU99yJkXoNosWUBtmp-TonMbfYG2T91qSziZQFw3fw_c3WN3QFZ3YzQsh1aQB7PMa3gFWjJEplTavZWSIn6sFGxM5T9gRVc01WgCHZj0d9nGjcTpncztxTD-gUk9YO52vDyLNfhD_UMChKzo1Q1jzn8RxDpLn9XcwQ0Vb6ZCKcDTBU9IZd9miX8jT"/>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface truncate">Snacks &amp; Munchies</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface text-[10px] font-bold">Impulse Buy</span>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface-variant font-mono text-[11px] block">/snacks-munchies</span>
+</div>
+</div>
+<div class="col-span-2 flex justify-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-bold border border-outline-variant/60">
+            Pos #3 - Mid Shelf
+          </span>
+</div>
+<div class="col-span-2 flex flex-col items-center gap-0.5">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">8 Subcategories</span>
+<a class="px-2 py-0.5 rounded bg-surface-container-low text-primary hover:underline text-[11px] font-bold" href="#">412 SKUs</a>
+</div>
+<span class="text-[10px] text-outline">Haldiram, Balaji, Lays</span>
+</div>
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="col-span-2 flex items-center justify-end gap-1.5 pr-1">
+<button class="flex items-center gap-1 px-2 py-1 rounded border border-primary/40 bg-primary/5 hover:bg-primary/10 text-primary text-[11px] font-label-md font-bold transition-colors">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Subcategory</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- ======================================================================= -->
+<!-- CATEGORY 4: Staples, Atta & Dals (COLLAPSED STATE)                      -->
+<!-- ======================================================================= -->
+<div class="grid grid-cols-12 items-center px-5 py-3.5 bg-surface-container-lowest hover:bg-surface-container-low/40 transition-colors">
+<div class="col-span-5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-outline/70 hover:text-on-surface cursor-grab active:cursor-grabbing text-[20px]" title="Drag to reorder hierarchy">drag_indicator</span>
+<button class="p-0.5 rounded hover:bg-surface-container-high transition-colors" title="Expand Category">
+<span class="material-symbols-outlined text-outline text-[20px]">chevron_right</span>
+</button>
+<!-- Thumbnail -->
+<div class="w-10 h-10 rounded-lg overflow-hidden border border-outline-variant flex-shrink-0 bg-surface-container-high relative">
+<img alt="Staples, Atta &amp; Dals Category Badge" class="w-full h-full object-cover" data-alt="Commercial grocery catalog still-life photograph featuring raw Basmati rice grains, golden Toor Dal, whole wheat Chakki atta flour in rustic jute bowls on a clean modern countertop with soft natural warm lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMeDN1gaH9NCCr2aPbvG_ytqHmkCUCpSUDrOAYCX5VRh4KLVLySdxp0iUxepBoPhHYLZVCqSf1QXH_qiKJ8SwURK07Iq8064qYyU5wTzpBXTeccuj5Zl-nQ25LCl76ehTOadR4IR7bDxEaqC9BqY3NW1XMeoOQLqSf3Ead2Q8HUMgE2Ul6bukd2LXBXpfqpdNyBZBiCYigsHoeuelMeDHzIdpfzzWlCHPhppoEF5a4sA7uckRQGIdS"/>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface truncate">Staples, Atta &amp; Dals</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface text-[10px] font-bold">Heavy Bulk</span>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface-variant font-mono text-[11px] block">/staples-atta-dal</span>
+</div>
+</div>
+<div class="col-span-2 flex justify-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-bold border border-outline-variant/60">
+            Pos #4 - High Volume
+          </span>
+</div>
+<div class="col-span-2 flex flex-col items-center gap-0.5">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">7 Subcategories</span>
+<a class="px-2 py-0.5 rounded bg-surface-container-low text-primary hover:underline text-[11px] font-bold" href="#">295 SKUs</a>
+</div>
+<span class="text-[10px] text-outline">Aashirvaad, Fortune, Tata Sampann</span>
+</div>
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="col-span-2 flex items-center justify-end gap-1.5 pr-1">
+<button class="flex items-center gap-1 px-2 py-1 rounded border border-primary/40 bg-primary/5 hover:bg-primary/10 text-primary text-[11px] font-label-md font-bold transition-colors">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Subcategory</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- ======================================================================= -->
+<!-- CATEGORY 5: Cold Drinks & Juices (COLLAPSED & INACTIVE BADGE TEST)       -->
+<!-- ======================================================================= -->
+<div class="grid grid-cols-12 items-center px-5 py-3.5 bg-surface-container-lowest hover:bg-surface-container-low/40 transition-colors opacity-80">
+<div class="col-span-5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-outline/50 hover:text-on-surface cursor-grab text-[20px]">drag_indicator</span>
+<button class="p-0.5 rounded hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-outline text-[20px]">chevron_right</span>
+</button>
+<!-- Thumbnail -->
+<div class="w-10 h-10 rounded-lg overflow-hidden border border-outline-variant flex-shrink-0 bg-surface-container-high relative filter grayscale-[30%]">
+<img alt="Cold Drinks &amp; Juices Category Badge" class="w-full h-full object-cover" data-alt="Chilled condensation water droplets on bottles of Indian cold pressed juices and mango lassi bottles set against an ice cube bed in clean product catalog lighting with vibrant emerald and orange tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCf--S8kr3KFpVxyTeZEkVfK6E8582oZMnZ08qTtAeV-xkS7oDWB3Xmffdcp7D7qeI-0lepiVz0legG5v8yPbIbENJSFP98dXJBUDg21kP-MURier6dJJ7yl9gMAMOUcHnWK1NahcZhdPl4FIOMdxuAWYi-EgZU25Hf2DoPdEX0qfgqSPJDgj784IZaMMtdFKu6QwVBY5KVqyS_1XBe7G018X8IOzFTI9bGZKMVzGtyU9DnNP6XJdq8"/>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface truncate">Cold Drinks &amp; Summer Juices</span>
+<span class="px-1.5 py-0.2 rounded bg-error-container text-on-error-container text-[10px] font-bold">Store Off-Peak</span>
+</div>
+<span class="text-body-sm font-body-sm text-outline font-mono text-[11px] block">/cold-drinks-beverages</span>
+</div>
+</div>
+<div class="col-span-2 flex justify-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-outline font-label-sm text-label-sm font-bold border border-outline-variant/40">
+            Pos #9 - Seasonal
+          </span>
+</div>
+<div class="col-span-2 flex flex-col items-center gap-0.5">
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[11px] font-bold">4 Subcategories</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-low text-outline text-[11px]">88 SKUs</span>
+</div>
+<span class="text-[10px] text-outline">Paper Boat, Real, Thums Up</span>
+</div>
+<!-- Inactive Switch -->
+<div class="col-span-1 flex justify-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="col-span-2 flex items-center justify-end gap-1.5 pr-1">
+<button class="flex items-center gap-1 px-2 py-1 rounded border border-outline-variant text-outline text-[11px] font-label-md font-bold hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Subcategory</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-outline transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-outline transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-outline transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Tree Pagination & Dark Store Sync Indicator -->
+<div class="mt-4 flex flex-col sm:flex-row items-center justify-between text-body-sm font-body-sm text-on-surface-variant gap-3 px-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span>Catalog hierarchy synchronized across all 12 Floor Picker guns (Gun OS v3.8.2)</span>
+</div>
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm">
+<span class="text-outline">Showing 5 of 14 Parent Categories</span>
+<button class="px-2 py-1 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-high text-on-surface ml-2">Previous</button>
+<button class="px-2 py-1 rounded bg-primary text-on-primary font-bold">1</button>
+<button class="px-2 py-1 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-high text-on-surface">2</button>
+<button class="px-2 py-1 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-high text-on-surface">Next</button>
+</div>
+</div>
+</main>
+<!-- ========================================================================= -->
+<!-- MODAL / DIALOG OVERLAY: "Add New Category"                                  -->
+<!-- ========================================================================= -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" id="add-category-modal">
+<!-- Modal Card (Elevation Level 3) -->
+<div class="bg-surface-container-lowest w-full max-w-2xl rounded-2xl shadow-2xl border border-outline-variant overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+<!-- Modal Header -->
+<div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant/60 bg-surface-container-low/40">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+</div>
+<div>
+<h2 class="text-headline-md font-headline-md font-bold text-on-surface">Add New Category</h2>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Create top-level taxonomy or nested quick-commerce sub-aisle.</p>
+</div>
+</div>
+<button class="p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors" onclick="document.getElementById('add-category-modal').classList.add('hidden')">
+<span class="material-symbols-outlined text-[22px]">close</span>
+</button>
+</div>
+<!-- Modal Form Body -->
+<div class="p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+<!-- Category Level Radio Selector -->
+<div>
+<label class="text-label-md font-label-md font-bold text-on-surface block mb-2">Category Taxonomy Level *</label>
+<div class="grid grid-cols-2 gap-3">
+<label class="flex items-center gap-3 p-3 rounded-xl border-2 border-primary bg-primary/5 cursor-pointer">
+<input checked="" class="text-primary focus:ring-primary h-4 w-4" name="cat_level" type="radio"/>
+<div>
+<span class="text-label-md font-label-md font-bold text-primary block">Parent Category</span>
+<span class="text-[11px] text-on-surface-variant">Top-level department on customer app homepage</span>
+</div>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer">
+<input class="text-primary focus:ring-primary h-4 w-4" name="cat_level" type="radio"/>
+<div>
+<span class="text-label-md font-label-md font-bold text-on-surface block">Subcategory</span>
+<span class="text-[11px] text-on-surface-variant">Nested child aisle under existing parent</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Parent Category Selector (When Subcategory is toggled) -->
+<div class="space-y-1">
+<label class="text-label-md font-label-md font-bold text-on-surface block">Parent Category Association</label>
+<select class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+<option value="none">-- Set as Root Parent (None) --</option>
+<option selected="" value="veg">Fresh Vegetables &amp; Fruits (/fresh-produce)</option>
+<option value="dairy">Dairy, Bread &amp; Eggs (/dairy-breakfast)</option>
+<option value="snacks">Snacks &amp; Munchies (/snacks-munchies)</option>
+<option value="staples">Staples, Atta &amp; Dals (/staples-atta-dal)</option>
+<option value="beverages">Cold Drinks &amp; Juices (/cold-drinks-beverages)</option>
+</select>
+<span class="text-[11px] text-outline">Will be displayed under the selected category shelf if nested.</span>
+</div>
+<!-- Name & Slug Row -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="space-y-1">
+<label class="text-label-md font-label-md font-bold text-on-surface block">Category Name (English &amp; Hindi) *</label>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="e.g. Organic Staples &amp; Cold-Pressed Oils" type="text" value="Organic Staples &amp; Cold-Pressed Oils"/>
+</div>
+<div class="space-y-1">
+<label class="text-label-md font-label-md font-bold text-on-surface block">Slug / URL Identifier *</label>
+<div class="relative">
+<span class="absolute left-3 top-2.5 text-outline text-[12px] font-mono">/</span>
+<input class="w-full pl-6 pr-3 py-2 bg-surface-container-low border border-outline-variant rounded-lg text-body-md font-body-md font-mono text-on-surface focus:outline-none focus:border-primary" type="text" value="organic-staples-oils"/>
+</div>
+</div>
+</div>
+<!-- Display Order & GST Slab -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="space-y-1">
+<label class="text-label-md font-label-md font-bold text-on-surface block">Display Order / Shelf Priority *</label>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary" max="99" min="1" type="number" value="5"/>
+<span class="text-[11px] text-outline">Lower number = Higher placement on customer app homepage carousel.</span>
+</div>
+<div class="space-y-1">
+<label class="text-label-md font-label-md font-bold text-on-surface block">Default GST Slab *</label>
+<select class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary">
+<option value="0">0% - Fresh Farm Produce (Exempt)</option>
+<option selected="" value="5">5% Essentials &amp; Edible Oils</option>
+<option value="12">12% Standard Grocery</option>
+<option value="18">18% Packaged / Personal Care</option>
+</select>
+</div>
+</div>
+<!-- Category Image Dropzone Area -->
+<div class="space-y-1.5">
+<label class="text-label-md font-label-md font-bold text-on-surface block">Category Icon / Tile Thumbnail *</label>
+<div class="border-2 border-dashed border-outline-variant rounded-xl p-5 text-center bg-surface-container-low/40 hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="w-12 h-12 mx-auto rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
+<span class="material-symbols-outlined text-[24px]">cloud_upload</span>
+</div>
+<p class="text-label-md font-label-md font-bold text-on-surface">Click to upload or drag &amp; drop</p>
+<p class="text-[11px] text-outline mt-0.5">Upload 1:1 SVG or PNG icon (Max 2MB, recommended 512x512 transparent background)</p>
+</div>
+</div>
+<!-- Immediate Publish Toggle Switch -->
+<div class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant bg-surface-container-low/50">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+</div>
+<div>
+<span class="text-label-md font-label-md font-bold text-on-surface block">Publish immediately to consumer app</span>
+<span class="text-[11px] text-on-surface-variant">Live sync to Koramangala Hub and nearby Bangalore customer caches</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant/60 flex items-center justify-between">
+<span class="text-[11px] text-outline font-mono">Taxonomy ID: CAT-BLR-0491</span>
+<div class="flex items-center gap-2.5">
+<button class="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold transition-colors" onclick="document.getElementById('add-category-modal').classList.add('hidden')">
+            Cancel
+          </button>
+<button class="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-sm transition-all duration-150 active:scale-95" onclick="document.getElementById('add-category-modal').classList.add('hidden')">
+<span class="material-symbols-outlined text-[18px]">check</span>
+<span>Save Category</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</body></html>

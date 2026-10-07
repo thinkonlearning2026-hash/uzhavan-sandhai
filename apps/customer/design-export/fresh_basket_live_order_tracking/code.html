@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Live Order Tracking - Fresh Basket</title>
+<!-- Material Symbols & Typography -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed": "#231b00",
+            "outline-variant": "#bdcaba",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed": "#341100",
+            "surface-container": "#eaedff",
+            "tertiary-fixed-dim": "#eec200",
+            "background": "#faf8ff",
+            "secondary-fixed": "#ffdbca",
+            "surface-tint": "#006e2d",
+            "surface-container-highest": "#dae2fd",
+            "error-container": "#ffdad6",
+            "on-tertiary-container": "#4e3e00",
+            "primary-container": "#00873a",
+            "error": "#ba1a1a",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed": "#7ffc97",
+            "on-error": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-surface": "#131b2e",
+            "surface-container-high": "#e2e7ff",
+            "secondary-fixed-dim": "#ffb690",
+            "inverse-on-surface": "#eef0ff",
+            "primary-fixed-dim": "#62df7d",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#002109",
+            "inverse-surface": "#283044",
+            "on-surface-variant": "#3e4a3d",
+            "surface-variant": "#dae2fd",
+            "tertiary-container": "#cea700",
+            "on-tertiary-fixed-variant": "#574500",
+            "primary": "#006b2c",
+            "tertiary-fixed": "#ffe083",
+            "surface-container-low": "#f2f3ff",
+            "inverse-primary": "#62df7d",
+            "secondary-container": "#fd761a",
+            "on-primary": "#ffffff",
+            "surface": "#faf8ff",
+            "on-background": "#131b2e",
+            "on-secondary-fixed-variant": "#783200",
+            "outline": "#6e7b6c",
+            "tertiary": "#735c00",
+            "secondary": "#9d4300",
+            "surface-dim": "#d2d9f4",
+            "on-secondary-container": "#5c2400",
+            "on-primary-fixed-variant": "#005320",
+            "surface-bright": "#faf8ff",
+            "on-primary-container": "#f7fff2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-lg": "1rem",
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "price-md": ["Plus Jakarta Sans"],
+            "price-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "price-md": ["14px", { "lineHeight": "18px", "fontWeight": "800" }],
+            "price-lg": ["18px", { "lineHeight": "22px", "fontWeight": "800" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "700" }],
+            "headline-sm": ["16px", { "lineHeight": "22px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.03em", "fontWeight": "800" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.35); opacity: 0.2; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    @keyframes scoot-path {
+      0% { offset-distance: 12%; }
+      50% { offset-distance: 68%; }
+      100% { offset-distance: 12%; }
+    }
+    .scooter-motion {
+      offset-path: path('M 50 160 C 110 130, 160 140, 210 100 S 290 60, 320 40');
+      animation: scoot-path 12s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased flex justify-center min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Mobile Viewport Wrapper (390px base constraint) -->
+<div class="w-full max-w-[390px] min-h-screen bg-[#F8FAF5] flex flex-col relative pb-10 shadow-2xl">
+<!-- Top Bar (Focused journey: Back button, Order status, Help) -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md px-space-lg py-space-sm flex items-center justify-between shadow-sm">
+<button aria-label="Go back" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<div class="flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-outline tracking-wider">ORDER TRACKING</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-black">#FB-89421</span>
+</div>
+<button class="flex items-center gap-1 px-space-sm py-1 rounded-full border border-outline-variant/50 text-primary font-label-md text-label-md hover:bg-primary-fixed/20 active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined text-[18px]" data-icon="help">help</span>
+<span>Help</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col gap-space-md p-space-margin">
+<!-- Delivery Estimate Banner -->
+<section class="bg-primary text-on-primary rounded-2xl p-space-lg shadow-md relative overflow-hidden">
+<!-- Ambient leafy background graphic shapes -->
+<div class="absolute -right-8 -bottom-10 w-32 h-32 rounded-full bg-primary-container/40 pointer-events-none"></div>
+<div class="absolute right-12 -top-6 w-20 h-20 rounded-full bg-primary-fixed/10 pointer-events-none"></div>
+<div class="relative z-10 flex items-start justify-between">
+<div class="flex flex-col gap-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FEF9C3] border border-[#FDE047] w-fit">
+<span class="material-symbols-outlined text-[#F59E0B] text-[16px]" data-icon="bolt" data-weight="fill" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="font-label-sm text-label-sm text-[#854D0E] font-black tracking-wide">10 MINS DELIVERY</span>
+</div>
+<h1 class="font-display-lg text-[28px] leading-tight font-extrabold tracking-tight mt-1 text-on-primary">
+              Arriving in <span class="text-primary-fixed">7 Mins</span>
+</h1>
+</div>
+<!-- Pulsing Radar Animation Widget -->
+<div class="relative w-12 h-12 flex items-center justify-center">
+<div class="absolute inset-0 rounded-full bg-primary-fixed/30 animate-pulse-ring"></div>
+<div class="w-10 h-10 rounded-full bg-primary-container border-2 border-primary-fixed flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-primary-fixed text-[22px]" data-icon="radar">radar</span>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-primary-container flex items-center gap-2 text-on-primary-container">
+<span class="material-symbols-outlined text-[18px] text-primary-fixed" data-icon="pin_drop" data-weight="fill" style="font-variation-settings: 'FILL' 1;">pin_drop</span>
+<p class="font-body-sm text-body-sm truncate text-white/90">
+            Delivering to: <span class="font-bold text-white">Flat 402, Green Glen Layout, Bellandur</span>
+</p>
+</div>
+</section>
+<!-- Live Map Section (Vector/Canvas Styling) -->
+<section class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm border border-outline-variant/30 flex flex-col relative">
+<div class="relative w-full h-[220px] bg-[#E8F3E9] overflow-hidden" data-location="Bangalore" style="">
+<!-- Stylized road layout grid (SVG Vector representation) -->
+<svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" viewbox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+<!-- Road background lines -->
+<path d="M-20 60 L380 60" stroke="#FFFFFF" stroke-linecap="round" stroke-width="12"></path>
+<path d="M-10 180 L390 150" stroke="#FFFFFF" stroke-linecap="round" stroke-width="16"></path>
+<path d="M120 -20 L120 240" stroke="#FFFFFF" stroke-linecap="round" stroke-width="10"></path>
+<path d="M260 -10 L280 230" stroke="#FFFFFF" stroke-linecap="round" stroke-width="12"></path>
+<path d="M50 220 C 130 180, 200 200, 350 120" fill="none" stroke="#DFE9DE" stroke-width="8"></path>
+<!-- Active Route Transit Curve -->
+<path class="opacity-90" d="M 50 160 C 110 130, 160 140, 210 100 S 290 60, 320 40" fill="none" id="route-path" stroke="#16A34A" stroke-dasharray="7 5" stroke-linecap="round" stroke-width="5"></path>
+<!-- Origin: Dark Store Marker -->
+<g transform="translate(50, 160)">
+<circle fill="#006b2c" r="14"></circle>
+<circle fill="#FFFFFF" r="6"></circle>
+</g>
+<!-- Destination: Customer Pin Marker -->
+<g transform="translate(320, 40)">
+<circle class="animate-ping" fill="#FD761A" opacity="0.2" r="16"></circle>
+<circle fill="#FD761A" r="12"></circle>
+<circle fill="#FFFFFF" r="5"></circle>
+</g>
+</svg>
+<!-- Origin Badge -->
+<div class="absolute left-3 bottom-4 bg-surface-container-lowest/95 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-outline-variant/40 shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[16px]" data-icon="storefront">storefront</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-[9px] uppercase tracking-wider text-outline">Dark Store</span>
+<span class="font-label-md text-label-md text-on-surface">HSR Hub #4</span>
+</div>
+</div>
+<!-- Destination Badge -->
+<div class="absolute right-3 top-2 bg-surface-container-lowest/95 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-outline-variant/40 shadow-sm flex items-center gap-1.5">
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-[9px] uppercase tracking-wider text-secondary">Your Home</span>
+<span class="font-label-md text-label-md text-on-surface">ETA 10:52 AM</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px]" data-icon="home" data-weight="fill" style="font-variation-settings: 'FILL' 1;">home</span>
+</div>
+<!-- Dynamic Scooter Moving Marker along the path -->
+<div class="absolute scooter-motion z-20 -ml-4 -mt-4 w-9 h-9 rounded-full bg-primary border-2 border-white shadow-lg flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[20px]" data-icon="two_wheeler">two_wheeler</span>
+</div>
+<!-- Live telemetry badge -->
+<div class="absolute bottom-2 right-2 bg-on-surface/80 backdrop-blur-md px-2 py-0.5 rounded text-white font-label-sm text-[10px] flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed animate-ping"></span>
+<span>Live GPS Active</span>
+</div>
+</div>
+<!-- Rider Profile Card Component -->
+<div class="p-space-md bg-surface-container-lowest flex items-center justify-between gap-space-sm border-t border-outline-variant/20">
+<div class="flex items-center gap-3">
+<div class="relative">
+<img class="w-12 h-12 rounded-full object-cover border-2 border-primary-fixed shadow-sm" data-alt="Close up realistic portrait photo of an Indian male delivery driver named Ramesh Kumar, mid-30s, warm genuine smile, wearing a professional green collared delivery polo shirt and neat black cap. Bright outdoor natural morning lighting with a soft blurred urban street background. High clarity, friendly and trustworthy look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAD5Pu_zYVKTq96RBMtyX54oM5mQvatL3nFVY1zDudEkmUZ8U3yA-zLQHZZhRm3pjPH-hgGIzh9ATuquNeExhfUDhBM7mNuEnSalPZ4s41cqfC5szS4FbJIAqiYkxBs9JH1miB_9ef-EyjyC5I2sH7cnQN2NyQ0RWOYM4fLkuu9cit_jJYHhFkfbhXhiND1LRPn_6w49Qbb2GqZll5Ht3_XA117S_AJFhLrKrfNk3c0XLQB-n-L0ZI7"/>
+<div class="absolute -bottom-1 -right-1 bg-surface-container-lowest rounded-full p-0.5 shadow-sm">
+<span class="material-symbols-outlined text-primary text-[14px]" data-icon="verified" data-weight="fill" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-sm text-[15px] font-bold text-on-surface">Ramesh Kumar</h3>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded bg-surface-container text-on-surface font-label-sm text-[10px] gap-0.5">
+<span class="material-symbols-outlined text-[#F59E0B] text-[12px]" data-icon="star" data-weight="fill" style="font-variation-settings: 'FILL' 1;">star</span>
+                  4.9
+                </span>
+</div>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="font-label-sm text-[10px] text-primary font-bold bg-primary-fixed/20 px-1.5 py-0.5 rounded-full">
+                  Fresh Basket Express
+                </span>
+<span class="font-body-sm text-[11px] text-outline">• Vaccinated</span>
+</div>
+</div>
+</div>
+<!-- Rider Actions: Call & Message -->
+<div class="flex items-center gap-2">
+<button aria-label="Message Rider" class="w-10 h-10 rounded-full border border-primary text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors duration-150 active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[20px]" data-icon="chat">chat</span>
+</button>
+<button aria-label="Call Rider" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary-container transition-colors duration-150 active:scale-95 shadow-md shadow-primary/20">
+<span class="material-symbols-outlined text-[20px]" data-icon="call" data-weight="fill" style="font-variation-settings: 'FILL' 1;">call</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Stepper / Order Timeline Card -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm border border-outline-variant/30">
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-space-md">Order Progress</h2>
+<div class="relative pl-6 space-y-6">
+<!-- Timeline Vertical Track -->
+<div class="absolute left-[11px] top-2 bottom-4 w-[2px] bg-outline-variant/30"></div>
+<!-- Step 1: Placed -->
+<div class="relative flex items-start gap-3">
+<div class="absolute -left-6 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white shadow-sm ring-4 ring-white">
+<span class="material-symbols-outlined text-[14px]" data-icon="check">check</span>
+</div>
+<div class="flex-1 flex justify-between items-center">
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Order Placed</p>
+<p class="font-body-sm text-body-sm text-outline">Confirmed by Fresh Basket</p>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-outline">10:42 AM</span>
+</div>
+</div>
+<!-- Step 2: Packed -->
+<div class="relative flex items-start gap-3">
+<div class="absolute -left-6 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white shadow-sm ring-4 ring-white">
+<span class="material-symbols-outlined text-[14px]" data-icon="check">check</span>
+</div>
+<div class="flex-1 flex justify-between items-center">
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Packed at Dark Store</p>
+<p class="font-body-sm text-body-sm text-outline">Hygiene & temperature checked</p>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-outline">10:44 AM</span>
+</div>
+</div>
+<!-- Step 3: Out for Delivery (Active) -->
+<div class="relative flex items-start gap-3">
+<div class="absolute -left-6 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white shadow-md ring-4 ring-primary-fixed/40">
+<span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+</div>
+<div class="flex-1 flex justify-between items-start">
+<div>
+<div class="flex items-center gap-1.5">
+<p class="font-label-lg text-label-lg text-primary font-black">Out for Delivery</p>
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant font-medium">Ramesh is 1.2 km away from your location</p>
+</div>
+<span class="font-label-md text-label-md text-primary font-bold bg-primary-fixed/20 px-1.5 py-0.5 rounded">10:46 AM</span>
+</div>
+</div>
+<!-- Step 4: Final Step (Pending) -->
+<div class="relative flex items-start gap-3 opacity-60">
+<div class="absolute -left-6 w-6 h-6 rounded-full bg-surface-container-high border-2 border-outline-variant flex items-center justify-center text-outline ring-4 ring-white">
+<span class="material-symbols-outlined text-[12px]" data-icon="schedule">schedule</span>
+</div>
+<div class="flex-1 flex justify-between items-center">
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">Delivered at Doorstep</p>
+<p class="font-body-sm text-body-sm text-outline">Contactless drop-off</p>
+</div>
+<span class="font-body-sm text-body-sm text-outline font-medium">Est 10:52 AM</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Safety & Contactless Delivery Preference Switch -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm border border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]" data-icon="door_front">door_front</span>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface">Leave at door / Security gate</h4>
+<p class="font-body-sm text-body-sm text-outline">Rider will ring bell & step back</p>
+</div>
+</div>
+<!-- Toggle Switch UI -->
+<label class="relative inline-flex items-center cursor-pointer select-none">
+<input checked="" class="sr-only peer" id="contactless-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</section>
+<!-- Order Summary Collapsible Accordion -->
+<section class="bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/30 overflow-hidden">
+<details class="group" open="">
+<summary class="flex justify-between items-center p-space-md cursor-pointer list-none select-none hover:bg-surface-container-low transition-colors duration-150">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline" data-icon="shopping_basket">shopping_basket</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Order Details (3 items)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-price-md text-price-md text-primary font-black">₹113</span>
+<span class="material-symbols-outlined text-outline transition-transform duration-200 group-open:rotate-180" data-icon="expand_more">expand_more</span>
+</div>
+</summary>
+<div class="px-space-md pb-space-md pt-space-xs border-t border-outline-variant/20 flex flex-col gap-3">
+<!-- Item 1 -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center p-1 border border-outline-variant/20">
+<img class="w-full h-full object-contain" data-alt="Fresh vibrant red vine tomatoes with green stems, studio product shot against clean neutral off-white surface, soft natural studio light, crisp fresh grocery commerce image." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLGnw6AoVZ5k6Qxy1FWncrY2264m4G1reCHIEZDAIt6BE06LQfnqM4L5YZtrvblWu_u29CCd93N1B_iUsnWX4yQNfuO22RtuXG6A-Dhody5v4NkJphf7FKcw2vs_2Hrx1kNlVhDMjYjJKRR84ViTrcO6D9nvhwG6H-2zWgsjRPg6LVCITVs5aXCSfDZi-PyvGxkZb6djqfzVhFfwLg9bO2ZUrbJ7tNjvxoKWalFEN9Db05y8pLiNyA"/>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Country Tomatoes (Hybrid)</p>
+<p class="font-body-sm text-body-sm text-outline">500 g • Qty: 1</p>
+</div>
+</div>
+<span class="font-price-md text-price-md text-on-surface">₹24</span>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center p-1 border border-outline-variant/20">
+<img class="w-full h-full object-contain" data-alt="Carton pouch of fresh organic toned whole milk, clear product branding in green and white colors, bright pristine e-commerce product photography on plain background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjzhR4nK9F0sB0C6LgRa_CHGtrnCrN-hZazPwPItseFnOjQSS_LHGjbhR0PwqTbOa_tV8fjdaPJX3L3jsPxVkDStSDkSteI8RO0hu06DgKMrKaZ-VqioxeU-nIT5-88_RMFMuENndcNT2aNM_lmJhdi-i96nZIKVrGjoiUSV7LJn7SaR4W1fcgTJ4JoBaffOE_o3Pe8yvf2jQdO-DUlnkMFVwQeMhFR7Lw_6D6Jbsr3AEEE37Nbg5v"/>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Nandini Toned Fresh Milk</p>
+<p class="font-body-sm text-body-sm text-outline">500 ml • Qty: 2</p>
+</div>
+</div>
+<span class="font-price-md text-price-md text-on-surface">₹56</span>
+</div>
+<!-- Item 3 -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center p-1 border border-outline-variant/20">
+<img class="w-full h-full object-contain" data-alt="A bundle of crisp fragrant green fresh coriander cilantro leaves tied with eco string, farm picked freshness, clear lighting on minimalist pale background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBr5aD9zEKihqkxSW89IweMmeRG4hZHhlARcm5Moz9Ih03fH-tKUFJ4ABntOXnhbjHP66snj_6gHH3K1O3VwbsCWESKAyHWoc395VBRosQ2iIuIw_6oVTKMaImTOfjUU6EZZKSZJYgoc6D49zhHxUXJ9-Q4d8T-kU3PN3jYPDH7MA0mrPhj31UwzDJ0M2EZh24m4-LD4eBY67Rvgy_DtwHrSZXaRDhD2_PuoBswyxjq4CyHzEDwmVVx"/>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Fresh Coriander Leaves</p>
+<p class="font-body-sm text-body-sm text-outline">1 bunch (100g) • Qty: 1</p>
+</div>
+</div>
+<span class="font-price-md text-price-md text-on-surface">₹18</span>
+</div>
+<!-- Payment Badge Line -->
+<div class="mt-2 pt-2 border-t border-dashed border-outline-variant/40 flex items-center justify-between text-outline">
+<div class="flex items-center gap-1.5 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Paid securely via UPI (Google Pay)</span>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded text-on-surface">Invoice PDF</span>
+</div>
+</div>
+</details>
+</section>
+<!-- Bottom Help & Support Action -->
+<div class="pt-2 flex flex-col items-center">
+<button class="w-full py-3 px-4 rounded-xl border border-outline-variant/40 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-sm">
+<span class="material-symbols-outlined text-outline text-[20px]" data-icon="support_agent">support_agent</span>
+<span>Need help with this order?</span>
+</button>
+<p class="font-body-sm text-[11px] text-outline mt-2 text-center">Fresh Basket 100% Quality & Freshness Guarantee</p>
+</div>
+</main>
+</div>
+<script>
+    // Lightweight tactile toggle reaction
+    const toggle = document.getElementById('contactless-toggle');
+    if (toggle) {
+      toggle.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          console.log('Contactless preference: ON');
+        } else {
+          console.log('Contactless preference: OFF');
+        }
+      });
+    }
+  </script>
+</body></html>

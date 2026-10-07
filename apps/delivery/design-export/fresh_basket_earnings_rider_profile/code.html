@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket Rider - Earnings &amp; Profile</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#bdcaba",
+            "on-tertiary": "#ffffff",
+            "on-surface-variant": "#3e4a3d",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "primary-container": "#00873a",
+            "surface-container-high": "#e2e7ff",
+            "tertiary-fixed-dim": "#ffb3ad",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#002109",
+            "on-surface": "#131b2e",
+            "surface-container-highest": "#dae2fd",
+            "outline": "#6e7b6c",
+            "primary-fixed": "#7ffc97",
+            "primary-fixed-dim": "#62df7d",
+            "inverse-on-surface": "#eef0ff",
+            "on-primary-container": "#f7fff2",
+            "surface-bright": "#faf8ff",
+            "surface-dim": "#d2d9f4",
+            "error": "#ba1a1a",
+            "secondary-container": "#fd761a",
+            "surface-variant": "#dae2fd",
+            "tertiary": "#b61722",
+            "surface": "#faf8ff",
+            "on-tertiary-fixed": "#410004",
+            "on-secondary-fixed": "#341100",
+            "on-tertiary-container": "#fffbff",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#783200",
+            "tertiary-container": "#da3437",
+            "secondary-fixed-dim": "#ffb690",
+            "tertiary-fixed": "#ffdad7",
+            "surface-tint": "#006e2d",
+            "inverse-surface": "#283044",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#5c2400",
+            "on-primary-fixed-variant": "#005320",
+            "on-tertiary-fixed-variant": "#930013",
+            "secondary-fixed": "#ffdbca",
+            "on-background": "#131b2e",
+            "surface-container-low": "#f2f3ff",
+            "inverse-primary": "#62df7d",
+            "background": "#faf8ff",
+            "secondary": "#9d4300",
+            "surface-container": "#eaedff",
+            "error-container": "#ffdad6",
+            "primary": "#006b2c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "display-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "metric-huge": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "800" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "metric-huge": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "700" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-outlined.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 700, 'GRAD' 0, 'opsz' 24;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#F8FAF5] text-on-surface antialiased flex justify-center min-h-screen">
+<!-- Mobile 390px Viewport Frame -->
+<div class="w-full max-w-[390px] min-h-screen flex flex-col relative pb-24 shadow-2xl bg-[#F8FAF5] overflow-x-hidden">
+<!-- TopAppBar (from Shared Components JSON) -->
+<header class="fixed top-0 left-0 w-full max-w-[390px] z-50 flex justify-between items-center px-space-md py-space-sm h-16 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none mx-auto right-0">
+<div class="flex items-center space-x-3">
+<!-- Leading Avatar -->
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center border-2 border-primary overflow-hidden relative shadow-sm">
+<img alt="Rider Profile Avatar" class="w-full h-full object-cover" data-alt="Close up outdoor portrait of a young Indian courier delivery driver wearing a green quick commerce rider jacket with reflective strips. The bright morning sunlight illuminates his warm smile, professional helmet strapped cleanly, and clean high contrast modern urban delivery depot in the blurred background with vibrant natural green tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDM5D_AbMvmkBFM58zB605Ap2x4Nf3uI6grWTmD5PyfUMWirw7N1YSsrGMsn4ZtgCM5skkN_MAIQfg7Qskc0RU4PIcWkR6yOWlY5td05s8vttynL4YPcugRC5gnfv_5p4K--3ZqCOCxMSB3deEawHEiF5tUECBhxW_84acPepyJuR7IWXAllUxqsgqzUC4i1RAe0tRj_FK6VpFCk2ssGSR2Zz3eOvWi3J32Gqaej9Q"/>
+</div>
+<div>
+<span class="font-headline-sm text-headline-sm font-bold text-primary dark:text-primary-fixed block leading-none">Fresh Basket Rider</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary uppercase">ON DUTY</span>
+</div>
+</div>
+</div>
+<!-- Trailing Action Button: SOS -->
+<button aria-label="Emergency SOS" class="flex items-center gap-1 bg-tertiary-container text-on-tertiary px-3 py-1.5 rounded-full shadow-sm hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors duration-150 active:scale-95 transition-transform duration-100">
+<span class="material-symbols-outlined filled text-[18px]">sos</span>
+<span class="font-label-md text-label-md tracking-wider">SOS</span>
+</button>
+</header>
+<!-- Main Content Area with Safety Clearance -->
+<main class="flex-1 px-space-md pt-20">
+<!-- Segment Switcher -->
+<section class="mt-2 mb-4 bg-surface-container-lowest p-1 rounded-full flex shadow-sm border border-surface-container-highest">
+<button class="flex-1 py-2.5 rounded-full text-center font-label-lg text-label-lg transition-all duration-200 bg-primary text-on-primary shadow-sm flex items-center justify-center gap-1.5" id="tabEarningsBtn" onclick="switchTab('earnings')">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+<span>Earnings Tab</span>
+</button>
+<button class="flex-1 py-2.5 rounded-full text-center font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-primary flex items-center justify-center gap-1.5" id="tabProfileBtn" onclick="switchTab('profile')">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+<span>Profile &amp; Vehicle</span>
+</button>
+</section>
+<!-- EARNINGS CONTENT CONTAINER -->
+<div class="space-y-4 transition-opacity duration-300" id="earningsView">
+<!-- Primary KPI Hero Card (High Sunlight Readability) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_-2px_rgba(15,23,42,0.06)] relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary-fixed opacity-20 rounded-bl-full pointer-events-none"></div>
+<div class="flex justify-between items-start">
+<div>
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider block">Weekly Net Earnings</span>
+<h1 class="font-metric-huge text-metric-huge text-on-surface mt-1 tracking-tight">₹6,420.00</h1>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +14.2%
+            </span>
+</div>
+<!-- Mini Stats Row in Bento Layout -->
+<div class="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-surface-container-high">
+<div class="bg-surface-container-low p-2.5 rounded-lg">
+<span class="font-label-sm text-label-sm text-outline block">COMPLETED TRIPS</span>
+<span class="font-headline-sm text-headline-sm text-on-surface mt-0.5 block">42 Drops</span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-lg">
+<span class="font-label-sm text-label-sm text-outline block">TOTAL INCENTIVES</span>
+<span class="font-headline-sm text-headline-sm text-secondary-container mt-0.5 block">₹850.00</span>
+</div>
+</div>
+</div>
+<!-- Payout Details Banner -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_-2px_rgba(15,23,42,0.06)] border-l-4 border-secondary-container">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined filled text-[20px]">account_balance</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-secondary font-bold">Direct Bank Transfer</span>
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-bold">AUTOMATIC</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-1 font-bold">
+                Tomorrow, 10:00 AM
+              </p>
+<p class="font-body-sm text-body-sm text-outline mt-0.5">
+                Payout routed to HDFC Bank •••• 4812
+              </p>
+</div>
+</div>
+</div>
+<!-- Daily Breakdown Section Header -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]">calendar_view_week</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Daily Breakdown</h2>
+</div>
+<span class="font-label-md text-label-md text-outline">Mon – Sun</span>
+</div>
+<!-- Daily Cards List with 4px Indicative Borders -->
+<div class="space-y-2.5">
+<!-- Wednesday (Today) Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_-2px_rgba(15,23,42,0.06)] border-l-4 border-primary relative">
+<div class="flex justify-between items-start">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">Today (Wednesday)</span>
+<span class="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed rounded-full font-label-sm text-label-sm font-bold">Active</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  8 deliveries <span class="text-outline-variant">•</span> <span class="text-secondary font-bold">₹150 incentive</span>
+</p>
+</div>
+<div class="text-right">
+<span class="font-headline-md text-headline-md text-on-surface block font-bold">₹928.50</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Earned</span>
+</div>
+</div>
+</div>
+<!-- Tuesday (Yesterday) Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_-2px_rgba(15,23,42,0.06)] border-l-4 border-primary relative">
+<div class="flex justify-between items-start">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface">Yesterday (Tuesday)</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  10 deliveries <span class="text-outline-variant">•</span> <span class="text-secondary font-bold">₹200 incentive</span>
+</p>
+</div>
+<div class="text-right">
+<span class="font-headline-md text-headline-md text-on-surface block font-bold">₹1,140.00</span>
+<span class="font-label-sm text-label-sm text-outline font-bold">Settled</span>
+</div>
+</div>
+</div>
+<!-- Monday Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_-2px_rgba(15,23,42,0.06)] border-l-4 border-on-surface relative">
+<div class="flex justify-between items-start">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface">Monday</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  7 deliveries <span class="text-outline-variant">•</span> Regular rate
+                </p>
+</div>
+<div class="text-right">
+<span class="font-headline-md text-headline-md text-on-surface block font-bold">₹880.00</span>
+<span class="font-label-sm text-label-sm text-outline font-bold">Settled</span>
+</div>
+</div>
+</div>
+<!-- Upcoming Days (Subdued) -->
+<div class="bg-surface-container-low/60 rounded-xl p-3 flex justify-between items-center text-outline">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">event_upcoming</span>
+<span class="font-label-md text-label-md">Thursday to Sunday</span>
+</div>
+<span class="font-label-sm text-label-sm italic">In Progress</span>
+</div>
+</div>
+<!-- Primary Action Trigger for Instant Cashout -->
+<div class="pt-2">
+<button class="w-full h-14 rounded-full bg-secondary-container text-on-secondary font-headline-sm text-headline-sm flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform duration-100">
+<span class="material-symbols-outlined filled">bolt</span>
+<span>Request Instant Cashout</span>
+</button>
+</div>
+</div>
+<!-- PROFILE & VEHICLE CONTENT CONTAINER -->
+<div class="space-y-4 hidden transition-opacity duration-300" id="profileView">
+<!-- Rider Identity Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_-2px_rgba(15,23,42,0.06)] relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex gap-3.5">
+<div class="w-14 h-14 rounded-full bg-primary-fixed border-2 border-primary flex items-center justify-center overflow-hidden">
+<img alt="Rahul S Rider Profile" class="w-full h-full object-cover" data-alt="A confident 25 year old Indian male food delivery partner in rider uniform standing next to his delivery bag. High contrast bright daylight, authentic daylight aesthetic, professional portrait styling with deep charcoal and leafy green tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYcBk3UXfzV-Kpud7XugAPF20Aljv3A2jej8QnMl9gxgvH01rEDlixUH_ff2bn69_AzrE4IPw6rP2zoYIydlLHG_a2X-u_uL17HqJf8xvrT77kyYaz9HZwvg6iwerYcTW_2imnf0XT5cR4d_ZQfXGUrHtiYSomZ7nJWgYxBlHnyQGAvwSqB1uELg6lY3gjRetb_rHMja67H68v3_eJW2EiXKwqjdAY_t3DWZ81urQ"/>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<h2 class="font-headline-md text-headline-md text-on-surface">Rahul S.</h2>
+<span class="material-symbols-outlined filled text-primary text-[18px]" title="Fully Verified Partner">verified</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline block mt-0.5">Fresh Rider ID: <strong class="text-on-surface font-bold">#FB-IND-10492</strong></span>
+<div class="flex items-center gap-2 mt-1.5">
+<span class="inline-flex items-center gap-0.5 text-secondary font-bold font-label-md text-label-md">
+<span class="material-symbols-outlined filled text-[16px]">star</span> 4.94
+                  </span>
+<span class="text-outline text-body-sm">•</span>
+<span class="font-label-sm text-label-sm text-outline">Tier: Gold Pilot</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Vehicle Details Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_-2px_rgba(15,23,42,0.06)] border-l-4 border-primary">
+<div class="flex justify-between items-start">
+<div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">two_wheeler</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Ather 450X Electric Scooter</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-bold mt-1 tracking-wider">
+                Reg: KA 01 EK 8842
+              </p>
+</div>
+</div>
+<div class="mt-3.5 pt-3 border-t border-surface-container-high flex items-center justify-between">
+<!-- EV Green Rider Badge -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined filled text-[16px]">eco</span>
+<span>EV Green Rider Badge</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Zero Emissions Hero</span>
+</div>
+</div>
+<!-- Documents Verification Status Section -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_-2px_rgba(15,23,42,0.06)]">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Documents Verified</h3>
+<span class="font-label-sm text-label-sm text-primary font-bold">ALL VALID</span>
+</div>
+<div class="space-y-2.5">
+<!-- Driving License -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">id_card</span>
+<span class="font-body-md text-body-md font-bold text-on-surface">Driving License</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-bold">
+                Verified <span class="material-symbols-outlined filled text-[16px]">check_circle</span>
+</span>
+</div>
+<!-- RC Book -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">description</span>
+<span class="font-body-md text-body-md font-bold text-on-surface">RC Book</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-bold">
+                Verified <span class="material-symbols-outlined filled text-[16px]">check_circle</span>
+</span>
+</div>
+<!-- Police Verification -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">verified_user</span>
+<span class="font-body-md text-body-md font-bold text-on-surface">Police Verification</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-bold">
+                Completed <span class="material-symbols-outlined filled text-[16px]">check_circle</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Emergency Contact & 24x7 Support Trigger -->
+<div class="pt-1 pb-2">
+<button class="w-full h-14 rounded-full bg-primary text-on-primary font-headline-sm text-headline-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition-transform duration-100">
+<span class="material-symbols-outlined filled">support_agent</span>
+<span>Emergency Contact &amp; Support 24x7</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar (Constructed directly from Shared Components JSON) -->
+<!-- Destination count: 3, Labels: ["Orders", "Earnings", "Profile"], Icons: ["moped", "account_balance_wallet", "person"] -->
+<!-- Contextual Match: "Earnings" is active for this screen view, toggles seamlessly with "Profile" -->
+<nav aria-label="Bottom Navigation" class="fixed bottom-0 left-0 w-full max-w-[390px] z-50 flex justify-around items-center h-16 px-space-md bg-surface-container-lowest dark:bg-inverse-surface shadow-lg dark:shadow-none mx-auto right-0">
+<!-- Destination 1: Orders (Inactive) -->
+<button class="flex flex-col items-center justify-center text-outline dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150 active:scale-95 transition-transform duration-100" onclick="handleNavClick('Orders')">
+<span class="material-symbols-outlined">moped</span>
+<span class="font-label-md text-label-md">Orders</span>
+</button>
+<!-- Destination 2: Earnings (Active State as per JSON style_active_navigation) -->
+<button class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed font-bold relative after:content-[''] after:w-1.5 after:h-1.5 after:bg-primary dark:after:bg-primary-fixed after:rounded-full after:mt-1 active:scale-95 transition-transform duration-100" id="navEarningsBtn" onclick="switchTab('earnings')">
+<span class="material-symbols-outlined filled">account_balance_wallet</span>
+<span class="font-label-md text-label-md">Earnings</span>
+</button>
+<!-- Destination 3: Profile (Inactive or Linked State) -->
+<button class="flex flex-col items-center justify-center text-outline dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150 active:scale-95 transition-transform duration-100" id="navProfileBtn" onclick="switchTab('profile')">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md">Profile</span>
+</button>
+</nav>
+</div>
+<!-- Inline Tab Switching Micro-interaction Script -->
+<script>
+    function switchTab(tab) {
+      const earningsView = document.getElementById('earningsView');
+      const profileView = document.getElementById('profileView');
+      const tabEarningsBtn = document.getElementById('tabEarningsBtn');
+      const tabProfileBtn = document.getElementById('tabProfileBtn');
+      const navEarningsBtn = document.getElementById('navEarningsBtn');
+      const navProfileBtn = document.getElementById('navProfileBtn');
+
+      if (tab === 'earnings') {
+        // Toggle view
+        earningsView.classList.remove('hidden');
+        profileView.classList.add('hidden');
+
+        // Toggle segment switcher buttons
+        tabEarningsBtn.className = "flex-1 py-2.5 rounded-full text-center font-label-lg text-label-lg transition-all duration-200 bg-primary text-on-primary shadow-sm flex items-center justify-center gap-1.5";
+        tabProfileBtn.className = "flex-1 py-2.5 rounded-full text-center font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-primary flex items-center justify-center gap-1.5";
+
+        // Toggle bottom nav bar active classes matching JSON spec
+        navEarningsBtn.className = "flex flex-col items-center justify-center text-primary dark:text-primary-fixed font-bold relative after:content-[''] after:w-1.5 after:h-1.5 after:bg-primary dark:after:bg-primary-fixed after:rounded-full after:mt-1 active:scale-95 transition-transform duration-100";
+        navEarningsBtn.querySelector('.material-symbols-outlined').classList.add('filled');
+
+        navProfileBtn.className = "flex flex-col items-center justify-center text-outline dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150 active:scale-95 transition-transform duration-100";
+        navProfileBtn.querySelector('.material-symbols-outlined').classList.remove('filled');
+
+      } else if (tab === 'profile') {
+        // Toggle view
+        earningsView.classList.add('hidden');
+        profileView.classList.remove('hidden');
+
+        // Toggle segment switcher buttons
+        tabEarningsBtn.className = "flex-1 py-2.5 rounded-full text-center font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-primary flex items-center justify-center gap-1.5";
+        tabProfileBtn.className = "flex-1 py-2.5 rounded-full text-center font-label-lg text-label-lg transition-all duration-200 bg-primary text-on-primary shadow-sm flex items-center justify-center gap-1.5";
+
+        // Toggle bottom nav bar active classes matching JSON spec
+        navProfileBtn.className = "flex flex-col items-center justify-center text-primary dark:text-primary-fixed font-bold relative after:content-[''] after:w-1.5 after:h-1.5 after:bg-primary dark:after:bg-primary-fixed after:rounded-full after:mt-1 active:scale-95 transition-transform duration-100";
+        navProfileBtn.querySelector('.material-symbols-outlined').classList.add('filled');
+
+        navEarningsBtn.className = "flex flex-col items-center justify-center text-outline dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150 active:scale-95 transition-transform duration-100";
+        navEarningsBtn.querySelector('.material-symbols-outlined').classList.remove('filled');
+      }
+    }
+
+    function handleNavClick(tabName) {
+      if (tabName === 'Orders') {
+        alert('Switching to Active Orders & Live Route Radar...');
+      }
+    }
+  </script>
+</body></html>

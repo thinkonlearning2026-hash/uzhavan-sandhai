@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket Supermarket - Counter POS Settings</title>
+<!-- Google Fonts & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline": "#6e7b6c",
+            "secondary-fixed-dim": "#ffb690",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-tertiary-fixed": "#131b2e",
+            "primary": "#006b2c",
+            "tertiary-fixed-dim": "#bec6e0",
+            "on-error-container": "#93000a",
+            "tertiary-fixed": "#dae2fd",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#5c2400",
+            "on-surface": "#0b1c30",
+            "secondary": "#9d4300",
+            "on-error": "#ffffff",
+            "background": "#f8f9ff",
+            "secondary-fixed": "#ffdbca",
+            "surface-dim": "#cbdbf5",
+            "tertiary": "#545c72",
+            "outline-variant": "#bdcaba",
+            "on-tertiary-fixed-variant": "#3f465c",
+            "surface-container": "#e5eeff",
+            "surface-container-low": "#eff4ff",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#fefcff",
+            "on-primary-fixed-variant": "#005320",
+            "surface": "#f8f9ff",
+            "on-secondary-fixed-variant": "#783200",
+            "on-primary-fixed": "#002109",
+            "on-background": "#0b1c30",
+            "on-secondary-fixed": "#341100",
+            "inverse-on-surface": "#eaf1ff",
+            "on-surface-variant": "#3e4a3d",
+            "on-secondary": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#62df7d",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#213145",
+            "on-primary-container": "#f7fff2",
+            "surface-bright": "#f8f9ff",
+            "surface-variant": "#d3e4fe",
+            "surface-tint": "#006e2d",
+            "secondary-container": "#fd761a",
+            "primary-fixed-dim": "#62df7d",
+            "tertiary-container": "#6c748b",
+            "primary-container": "#00873a",
+            "primary-fixed": "#7ffc97",
+            "surface-container-lowest": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin-mobile": "0.75rem",
+            "space-md": "1rem",
+            "gutter-compact": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "receipt-mono": ["JetBrains Mono"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "display-bill-mobile": ["Plus Jakarta Sans"],
+            "display-bill": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-shortcut": ["JetBrains Mono"],
+            "label-numeric": ["JetBrains Mono"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "receipt-mono": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "500" }],
+            "headline-sm": ["1.125rem", { "lineHeight": "1.5rem", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "display-bill-mobile": ["1.75rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-bill": ["2.25rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["1.25rem", { "lineHeight": "1.75rem", "fontWeight": "600" }],
+            "body-md": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "label-shortcut": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "label-numeric": ["1rem", { "lineHeight": "1.25rem", "fontWeight": "600" }],
+            "body-lg": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "500" }],
+            "headline-lg": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eff4ff;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #bdcaba;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6e7b6c;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased font-body-md text-body-md min-h-screen flex flex-col select-none overflow-hidden">
+<!-- TOP APP BAR -->
+<header class="w-full h-14 px-4 flex items-center justify-between border-b border-outline-variant bg-surface-container-lowest z-30 flex-shrink-0">
+<!-- Brand / Title Cluster -->
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[20px]" data-icon="shopping_basket">shopping_basket</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight leading-tight">Fresh Basket Supermarket</span>
+<div class="flex items-center gap-1.5 font-label-shortcut text-label-shortcut text-on-surface-variant">
+<span>Terminal #802</span>
+<span>•</span>
+<span>Quick Checkout Engine v2.4</span>
+</div>
+</div>
+</div>
+<!-- Status Badge -->
+<span class="ml-3 hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-primary border border-outline-variant font-receipt-mono text-receipt-mono">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+        Settings &amp; Counter Configuration
+      </span>
+</div>
+<!-- Actions & User Profile Cluster -->
+<div class="flex items-center gap-2">
+<!-- [F2] New Bill Primary Action -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container text-on-primary-container hover:bg-primary font-headline-sm text-body-sm font-semibold active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span>
+<span>[F2] New Bill</span>
+</button>
+<!-- Shift Badge -->
+<div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-shortcut text-label-shortcut border border-outline-variant">
+<span class="material-symbols-outlined text-[14px] text-primary" data-icon="schedule">schedule</span>
+<span>Shift #1 Active</span>
+</div>
+<!-- Icon Actions -->
+<div class="flex items-center border-l border-outline-variant pl-2 ml-1 gap-1 text-on-surface-variant">
+<div class="p-1.5 rounded hover:bg-surface-container transition-colors relative" title="WiFi Connected - 100 Mbps">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="wifi">wifi</span>
+<span class="absolute top-1 right-1 w-1.5 h-1.5 bg-primary rounded-full"></span>
+</div>
+<div class="p-1.5 rounded hover:bg-surface-container transition-colors relative" title="Notifications">
+<span class="material-symbols-outlined text-[18px]" data-icon="notifications">notifications</span>
+</div>
+<div class="p-1.5 rounded hover:bg-surface-container transition-colors" title="Account">
+<span class="material-symbols-outlined text-[18px]" data-icon="account_circle">account_circle</span>
+</div>
+</div>
+<!-- Cashier Avatar & Meta -->
+<div class="flex items-center gap-2 pl-2 border-l border-outline-variant">
+<div class="w-7 h-7 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold flex items-center justify-center font-receipt-mono text-receipt-mono border border-secondary">
+          RK
+        </div>
+<div class="hidden xl:flex flex-col text-left">
+<span class="font-headline-sm text-body-sm font-semibold text-on-surface leading-tight">Rajesh K.</span>
+<span class="font-label-shortcut text-label-shortcut text-outline">#CSH-4091</span>
+</div>
+</div>
+</div>
+</header>
+<!-- BODY CANVAS: SIDEBAR + SCROLLABLE MAIN CONTENT -->
+<div class="flex flex-1 overflow-hidden relative">
+<!-- DOCKED LEFT SIDEBAR -->
+<aside class="w-20 md:w-24 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between z-20 flex-shrink-0">
+<!-- Top Section of Sidebar: Station Info & Nav Tabs -->
+<div class="flex flex-col w-full">
+<!-- Station Mini Badge -->
+<div class="py-2.5 px-1 border-b border-outline-variant text-center bg-surface-container-low">
+<div class="font-headline-sm text-[0.7rem] font-bold text-on-surface leading-tight">POS Station 04</div>
+<div class="font-label-shortcut text-[0.625rem] text-outline">Terminal #802</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex flex-col mt-1 space-y-0.5">
+<!-- Billing -->
+<a class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low active:scale-[0.96] transition-transform" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="point_of_sale">point_of_sale</span>
+<span class="font-body-sm text-body-sm text-center mt-1 leading-tight">Billing</span>
+</a>
+<!-- Bills History -->
+<a class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low active:scale-[0.96] transition-transform" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="receipt_long">receipt_long</span>
+<span class="font-body-sm text-body-sm text-center mt-1 leading-tight">Bills History</span>
+</a>
+<!-- Returns -->
+<a class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low active:scale-[0.96] transition-transform" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="assignment_return">assignment_return</span>
+<span class="font-body-sm text-body-sm text-center mt-1 leading-tight">Returns</span>
+</a>
+<!-- My Shift -->
+<a class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low active:scale-[0.96] transition-transform" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="badge">badge</span>
+<span class="font-body-sm text-body-sm text-center mt-1 leading-tight">My Shift</span>
+</a>
+<!-- ACTIVE TAB: Settings -->
+<a class="flex flex-col items-center justify-center py-3 px-1 text-primary bg-surface-container border-l-4 border-primary font-semibold active:scale-[0.96] transition-transform" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="settings" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-body-sm text-body-sm text-center mt-1 leading-tight">Settings</span>
+</a>
+</nav>
+</div>
+<!-- Footer of Sidebar -->
+<div class="p-2 border-t border-outline-variant">
+<button class="w-full flex flex-col items-center justify-center py-2 px-1 text-error hover:bg-error-container hover:text-on-error-container rounded transition-colors active:scale-[0.96]">
+<span class="material-symbols-outlined text-[20px]" data-icon="logout">logout</span>
+<span class="font-body-sm text-body-sm mt-0.5 font-medium">Logout</span>
+</button>
+</div>
+</aside>
+<!-- MAIN SCROLLABLE CONTENT CANVAS -->
+<main class="flex-1 overflow-y-auto pb-24 p-4 lg:p-6 bg-background">
+<!-- FLOATING TOAST NOTIFICATION -->
+<div class="fixed top-16 right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-lg bg-surface-container-lowest border border-primary shadow-lg text-on-surface animate-bounce duration-1000">
+<div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[14px]" data-icon="check">check</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-sm font-bold text-primary">Settings Saved Successfully</span>
+<span class="font-label-shortcut text-label-shortcut text-outline">Terminal #802 parameters synced to local cache</span>
+</div>
+<button class="text-outline hover:text-on-surface ml-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="close">close</span>
+</button>
+</div>
+<!-- HEADER SECTION -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 mb-5 border-b border-outline-variant">
+<div>
+<div class="flex items-center gap-3">
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Counter POS Settings</h1>
+<span class="px-2.5 py-0.5 rounded bg-surface-container-high text-primary border border-outline-variant font-label-shortcut text-label-shortcut font-bold">
+              Counter POS Station 04 • Lane 02
+            </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+            Configure local receipt printer, barcode reader, weighing scale, and billing counter preferences
+          </p>
+</div>
+<!-- Quick Header Actions -->
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-lowest border border-outline text-on-surface hover:bg-surface-container transition-colors active:scale-[0.98]">
+<span class="material-symbols-outlined text-[18px]" data-icon="restart_alt">restart_alt</span>
+<span class="font-body-md text-body-sm font-semibold">Reset to Defaults</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-body-sm font-bold shadow-sm active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined text-[18px]" data-icon="save">save</span>
+<span>Save Changes</span>
+<span class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-receipt-mono text-[0.625rem] border border-on-primary/30">[Ctrl + S]</span>
+</button>
+</div>
+</div>
+<!-- BENTO / MODULAR GRID OF SETTINGS (3-Column Layout) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+<!-- CARD 1: PRINTER SETTINGS (Thermal ESC/POS) -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<!-- Card Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="print">print</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Printer Settings</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container text-primary font-label-shortcut text-label-shortcut border border-outline-variant">ESC/POS Thermal</span>
+</div>
+<!-- Content Controls -->
+<div class="space-y-4 pt-3">
+<!-- Printer Dropdown -->
+<div>
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface mb-1">Receipt Printer Model / Port</label>
+<select class="w-full bg-surface-container-lowest border border-outline rounded px-2.5 py-2 font-receipt-mono text-receipt-mono text-on-surface focus:outline-none focus:border-primary">
+<option selected="">EPSON TM-T82III Thermal (USB/LAN) - Default</option>
+<option>TVS RP-3200 Star USB Printer</option>
+<option>Citizen CT-S310II High-Speed LAN</option>
+<option>Virtual PDF Receipt Simulator</option>
+</select>
+</div>
+<!-- Paper Size Pills -->
+<div>
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface mb-1">Paper Roll Width</label>
+<div class="grid grid-cols-2 gap-2">
+<label class="flex items-center justify-center gap-2 p-2 border-2 border-primary bg-surface-container-low rounded-lg cursor-pointer">
+<input checked="" class="text-primary focus:ring-0" name="paper_size" type="radio"/>
+<span class="font-receipt-mono text-receipt-mono font-bold text-on-surface">80 mm (Standard)</span>
+</label>
+<label class="flex items-center justify-center gap-2 p-2 border border-outline-variant bg-surface-container-lowest rounded-lg cursor-pointer hover:bg-surface-container-low">
+<input class="text-primary focus:ring-0" name="paper_size" type="radio"/>
+<span class="font-receipt-mono text-receipt-mono text-on-surface-variant">58 mm (Compact)</span>
+</label>
+</div>
+</div>
+<!-- Copies Pills -->
+<div>
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface mb-1">Receipt Copies</label>
+<div class="grid grid-cols-2 gap-2 font-body-sm">
+<label class="flex items-center justify-center gap-1.5 p-1.5 border border-primary bg-surface-container-low rounded cursor-pointer">
+<input checked="" class="text-primary focus:ring-0 text-xs" name="copies" type="radio"/>
+<span class="font-semibold text-on-surface">1 Copy (Customer)</span>
+</label>
+<label class="flex items-center justify-center gap-1.5 p-1.5 border border-outline-variant rounded cursor-pointer hover:bg-surface-container-low">
+<input class="text-primary focus:ring-0 text-xs" name="copies" type="radio"/>
+<span class="text-on-surface-variant">2 Copies (Cust + Store)</span>
+</label>
+</div>
+</div>
+<!-- Switches -->
+<div class="space-y-2.5 pt-1 border-t border-outline-variant">
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-sm text-on-surface">Auto-print receipt after saving bill</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-sm text-on-surface">Open cash drawer automatically</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Card Action Footer -->
+<div class="pt-4 mt-4 border-t border-outline-variant flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 text-primary font-receipt-mono text-[0.75rem]">
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+              Printer Ready (Online)
+            </span>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold active:scale-[0.98]">
+<span class="material-symbols-outlined text-[16px]" data-icon="receipt">receipt</span>
+<span>Print Test Receipt</span>
+</button>
+</div>
+</div>
+<!-- CARD 2: SCANNER & WEIGHING SCALE -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<!-- Card Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="barcode_scanner">barcode_scanner</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Scanner &amp; Weighing Scale</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container text-primary font-label-shortcut text-label-shortcut border border-outline-variant">COM3 9600 Bd</span>
+</div>
+<!-- Scanner Box Area -->
+<div class="pt-3 space-y-3">
+<div>
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface mb-1">Test Barcode Reader (USB HID)</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low border border-outline rounded pl-8 pr-2 py-1.5 font-receipt-mono text-receipt-mono text-on-surface focus:outline-none focus:border-primary" placeholder="Scan any item barcode to test reader..." type="text" value="890103038372"/>
+<span class="material-symbols-outlined absolute left-2 top-2 text-[18px] text-outline" data-icon="qr_code_scanner">qr_code_scanner</span>
+</div>
+<!-- Last Scanned Readout -->
+<div class="mt-1.5 p-2 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between text-xs font-receipt-mono">
+<div class="flex items-center gap-1.5 text-primary font-semibold">
+<span class="material-symbols-outlined text-[16px]" data-icon="check_circle">check_circle</span>
+<span>Tata Salt 1kg [EAN-13 Verified]</span>
+</div>
+<span class="text-outline">Latency: 12ms</span>
+</div>
+</div>
+<!-- Scanner Audio Toggles -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-sm text-on-surface">Beep on successful barcode scan</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-sm text-on-surface">Beep on SKU not found (Alert)</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+<!-- Weighing Scale Module -->
+<div class="p-2.5 rounded-lg bg-surface-container border border-outline-variant">
+<div class="flex items-center justify-between mb-1">
+<span class="font-headline-sm text-body-sm font-semibold text-on-surface">CAS PDN Scale Interlock</span>
+<span class="font-label-shortcut text-label-shortcut text-primary font-bold">PORT: COM3</span>
+</div>
+<!-- Live Readout Box -->
+<div class="bg-surface-container-lowest p-2 rounded border border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-receipt-mono text-headline-sm font-bold text-on-surface">0.000 kg</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-shortcut text-label-shortcut font-bold">
+                    [STABLE TARE]
+                  </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card Action Footer -->
+<div class="pt-3 mt-3 border-t border-outline-variant flex items-center justify-between gap-2">
+<button class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high font-body-sm text-body-sm text-on-surface font-semibold active:scale-[0.98]">
+<span class="material-symbols-outlined text-[16px]" data-icon="exposure_zero">exposure_zero</span>
+<span>Zero Platter</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-1 py-1.5 px-2 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high font-body-sm text-body-sm text-on-surface font-semibold active:scale-[0.98]">
+<span class="material-symbols-outlined text-[16px]" data-icon="sync">sync</span>
+<span>Reconnect</span>
+</button>
+</div>
+</div>
+<!-- CARD 3: BILLING PREFERENCES -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<!-- Card Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="tune">tune</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Billing Preferences</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container text-primary font-label-shortcut text-label-shortcut border border-outline-variant">Speed Engine</span>
+</div>
+<div class="space-y-3.5 pt-3">
+<!-- Customer phone toggle -->
+<div class="flex items-center justify-between">
+<div>
+<span class="font-body-md text-body-sm font-semibold text-on-surface block">Customer Mobile Prompt</span>
+<span class="text-outline font-body-sm text-[0.7rem] block">Prompt phone before scanning items</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<!-- Default Payment Method -->
+<div>
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface mb-1">Default Payment Tender Mode</label>
+<select class="w-full bg-surface-container-lowest border border-outline rounded px-2.5 py-1.5 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary">
+<option selected="">Cash (Default Auto-Select)</option>
+<option>UPI / Instant Dynamic QR Code</option>
+<option>Card POS Terminal (Pine Labs / EDC)</option>
+<option>Split Tender (Cash + UPI / Card)</option>
+</select>
+</div>
+<!-- Confirm Before Clear Toggle -->
+<div class="flex items-center justify-between">
+<div>
+<span class="font-body-md text-body-sm font-semibold text-on-surface block">Confirm Cart Clear [F8]</span>
+<span class="text-outline font-body-sm text-[0.7rem] block">Prevents accidental cart wipes</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<!-- Display Scale / Font size -->
+<div>
+<label class="block font-body-sm text-body-sm font-semibold text-on-surface mb-1">Touch Screen Text Scale</label>
+<div class="grid grid-cols-3 gap-1.5 text-center">
+<label class="border-2 border-primary bg-surface-container-low rounded p-1.5 cursor-pointer">
+<input checked="" class="sr-only" name="font_scale" type="radio"/>
+<span class="font-headline-sm text-body-sm font-bold text-primary block">Normal</span>
+<span class="text-[0.625rem] text-outline">100% (Standard)</span>
+</label>
+<label class="border border-outline-variant bg-surface-container-lowest rounded p-1.5 cursor-pointer hover:bg-surface-container-low">
+<input class="sr-only" name="font_scale" type="radio"/>
+<span class="font-headline-sm text-body-sm font-medium text-on-surface block">Large</span>
+<span class="text-[0.625rem] text-outline">115% Zoom</span>
+</label>
+<label class="border border-outline-variant bg-surface-container-lowest rounded p-1.5 cursor-pointer hover:bg-surface-container-low">
+<input class="sr-only" name="font_scale" type="radio"/>
+<span class="font-headline-sm text-body-sm font-medium text-on-surface block">Extra Large</span>
+<span class="text-[0.625rem] text-outline">130% Zoom</span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Display Mode selector -->
+<div class="pt-3 mt-3 border-t border-outline-variant flex items-center justify-between">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Screen Theme</span>
+<div class="flex items-center gap-1 bg-surface-container p-0.5 rounded border border-outline-variant font-label-shortcut text-label-shortcut">
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-primary font-bold shadow-xs">Light Mode</button>
+<button class="px-2 py-1 rounded text-outline hover:text-on-surface">Dark Mode</button>
+</div>
+</div>
+</div>
+<!-- CARD 4: CLOUD SYNC & DATA INTEGRITY -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<!-- Card Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="cloud_sync">cloud_sync</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Cloud Sync &amp; Data</h2>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-primary font-label-shortcut text-label-shortcut border border-outline-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Live Active
+              </span>
+</div>
+<!-- Content items -->
+<div class="space-y-3 pt-3">
+<div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant space-y-2">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-outline">Internet Connection:</span>
+<span class="font-receipt-mono text-receipt-mono font-bold text-primary">● Online (100 Mbps LAN)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-outline">Cloud Master Synced:</span>
+<span class="font-receipt-mono text-receipt-mono text-on-surface">Today, 14:32:05 (2 mins ago)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-outline">Pending Transactions:</span>
+<span class="font-receipt-mono text-receipt-mono font-bold text-primary">0 bills (All Reconciled)</span>
+</div>
+</div>
+<!-- Cache status row -->
+<div class="flex items-center justify-between p-2 rounded border border-outline-variant font-receipt-mono text-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]" data-icon="inventory_2">inventory_2</span>
+<span class="text-on-surface">Local Product Catalog</span>
+</div>
+<span class="text-outline">14,280 SKUs Cached</span>
+</div>
+</div>
+</div>
+<!-- Sync Buttons -->
+<div class="pt-3 mt-3 border-t border-outline-variant space-y-2">
+<button class="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-body-sm font-semibold active:scale-[0.98]">
+<span class="material-symbols-outlined text-[16px]" data-icon="sync">sync</span>
+<span>Sync Now (Push Local Bills)</span>
+</button>
+<button class="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold active:scale-[0.98]">
+<span class="material-symbols-outlined text-[16px]" data-icon="download">download</span>
+<span>Refresh Products &amp; Prices Catalog</span>
+</button>
+</div>
+</div>
+<!-- CARD 5: STORE & SHOP DETAILS (LOCKED READ-ONLY) -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<!-- Card Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[22px]" data-icon="store">store</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Store &amp; Shop Details</h2>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label-shortcut text-label-shortcut">
+<span class="material-symbols-outlined text-[12px]" data-icon="lock">lock</span> Locked
+              </span>
+</div>
+<!-- Admin Notice Banner -->
+<div class="mt-2.5 p-2 rounded bg-surface-container-low border border-outline-variant flex items-center gap-2 text-outline font-body-sm text-[0.7rem]">
+<span class="material-symbols-outlined text-[16px] text-tertiary flex-shrink-0" data-icon="admin_panel_settings">admin_panel_settings</span>
+<span>Managed by Store Admin. Contact floor manager or Head Office to modify retail details.</span>
+</div>
+<!-- Locked Fields -->
+<div class="space-y-2 pt-2.5">
+<div>
+<label class="block font-label-shortcut text-label-shortcut text-outline">Registered Retail Entity</label>
+<div class="p-1.5 bg-surface-container-low border border-outline-variant rounded font-body-sm text-body-sm font-semibold text-on-surface">
+                  Fresh Basket Supermarket Retail Ltd.
+                </div>
+</div>
+<div>
+<label class="block font-label-shortcut text-label-shortcut text-outline">Counter Address &amp; Store Location</label>
+<div class="p-1.5 bg-surface-container-low border border-outline-variant rounded font-body-sm text-xs text-on-surface">
+                  Shop #104, 12th Main, 100ft Ring Road, Indiranagar, Bengaluru - 560038
+                </div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block font-label-shortcut text-label-shortcut text-outline">GSTIN Number</label>
+<div class="p-1.5 bg-surface-container-low border border-outline-variant rounded font-receipt-mono text-xs font-semibold text-on-surface">
+                    29AABCU9603R1ZM
+                  </div>
+</div>
+<div>
+<label class="block font-label-shortcut text-label-shortcut text-outline">FSSAI Licence</label>
+<div class="p-1.5 bg-surface-container-low border border-outline-variant rounded font-receipt-mono text-xs font-semibold text-on-surface">
+                    11220334001928
+                  </div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block font-label-shortcut text-label-shortcut text-outline">Bill Prefix Series</label>
+<div class="p-1.5 bg-surface-container-low border border-outline-variant rounded font-receipt-mono text-xs text-on-surface">
+                    FB-5000 / Station 04
+                  </div>
+</div>
+<div>
+<label class="block font-label-shortcut text-label-shortcut text-outline">Max Floor Discount</label>
+<div class="p-1.5 bg-surface-container-low border border-outline-variant rounded font-receipt-mono text-xs text-secondary font-bold">
+                    5.00% (Strict Limit)
+                  </div>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-2 mt-2 text-right">
+<span class="font-body-sm text-[0.6875rem] text-outline">Store Helpline: +91 80 49120300</span>
+</div>
+</div>
+<!-- CARD 6: KEYBOARD SHORTCUTS REFERENCE -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<!-- Card Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="keyboard">keyboard</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Keyboard Shortcuts Reference</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container text-primary font-label-shortcut text-label-shortcut border border-outline-variant">Hardware Kbd</span>
+</div>
+<!-- Quick Table of Hotkeys -->
+<div class="pt-3">
+<div class="grid grid-cols-2 gap-2">
+<!-- F2 -->
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<span class="font-body-sm text-xs font-medium text-on-surface">New Bill</span>
+<kbd class="px-2 py-0.5 bg-surface-container-lowest border-b-2 border-outline rounded font-receipt-mono text-receipt-mono font-bold text-on-surface shadow-xs">[F2]</kbd>
+</div>
+<!-- F3 -->
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<span class="font-body-sm text-xs font-medium text-on-surface">Focus SKU Scan</span>
+<kbd class="px-2 py-0.5 bg-surface-container-lowest border-b-2 border-outline rounded font-receipt-mono text-receipt-mono font-bold text-on-surface shadow-xs">[F3]</kbd>
+</div>
+<!-- F5 -->
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<span class="font-body-sm text-xs font-medium text-on-surface">Hold Current Bill</span>
+<kbd class="px-2 py-0.5 bg-surface-container-lowest border-b-2 border-outline rounded font-receipt-mono text-receipt-mono font-bold text-on-surface shadow-xs">[F5]</kbd>
+</div>
+<!-- F6 -->
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<span class="font-body-sm text-xs font-medium text-on-surface">Recall Held Bill</span>
+<kbd class="px-2 py-0.5 bg-surface-container-lowest border-b-2 border-outline rounded font-receipt-mono text-receipt-mono font-bold text-on-surface shadow-xs">[F6]</kbd>
+</div>
+<!-- F8 -->
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<span class="font-body-sm text-xs font-medium text-error">Clear Active Cart</span>
+<kbd class="px-2 py-0.5 bg-surface-container-lowest border-b-2 border-outline rounded font-receipt-mono text-receipt-mono font-bold text-error shadow-xs">[F8]</kbd>
+</div>
+<!-- F9 -->
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<span class="font-body-sm text-xs font-bold text-primary">Charge &amp; Print</span>
+<kbd class="px-2 py-0.5 bg-surface-container-lowest border-b-2 border-outline rounded font-receipt-mono text-receipt-mono font-bold text-primary shadow-xs">[F9]</kbd>
+</div>
+<!-- Esc -->
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<span class="font-body-sm text-xs font-medium text-on-surface">Close Modal</span>
+<kbd class="px-2 py-0.5 bg-surface-container-lowest border-b-2 border-outline rounded font-receipt-mono text-receipt-mono font-bold text-on-surface shadow-xs">[Esc]</kbd>
+</div>
+<!-- Ctrl + S -->
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-low border border-outline-variant">
+<span class="font-body-sm text-xs font-medium text-on-surface">Save Settings</span>
+<kbd class="px-2 py-0.5 bg-surface-container-lowest border-b-2 border-outline rounded font-receipt-mono text-receipt-mono font-bold text-on-surface shadow-xs">[Ctrl+S]</kbd>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-3 mt-3 border-t border-outline-variant flex items-center justify-between text-xs text-outline">
+<span>Mechanical N-Key Rollover Active</span>
+<span class="font-receipt-mono">USB Keyboard #01</span>
+</div>
+</div>
+<!-- CARD 7: ABOUT THIS TERMINAL (Full Width / Spanned in 3rd col or standard) -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm md:col-span-2 xl:col-span-3">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<!-- Terminal Hardware Metadata -->
+<div class="flex flex-wrap items-center gap-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary border border-outline-variant">
+<span class="material-symbols-outlined text-[24px]" data-icon="terminal">terminal</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">Fresh Basket POS v2.4.8</div>
+<div class="font-label-shortcut text-label-shortcut text-outline">Build: 202410-Release • Linux Retail Embedded</div>
+</div>
+</div>
+<div class="h-8 w-px bg-outline-variant hidden md:block"></div>
+<div>
+<span class="block font-label-shortcut text-label-shortcut text-outline">Station &amp; Counter Lane</span>
+<span class="font-receipt-mono text-receipt-mono font-semibold text-on-surface">Station 04 (Counter 02 / Lane 02)</span>
+</div>
+<div>
+<span class="block font-label-shortcut text-label-shortcut text-outline">Registered Hardware MAC</span>
+<span class="font-receipt-mono text-receipt-mono font-semibold text-on-surface">HW-BLR-04-T802 (4A:21:F0:8B:11)</span>
+</div>
+<div>
+<span class="block font-label-shortcut text-label-shortcut text-outline">Logged-In Cashier Operator</span>
+<span class="font-receipt-mono text-receipt-mono font-semibold text-on-surface">Rajesh Kumar (#CSH-4091) • Shift #1</span>
+</div>
+</div>
+<!-- Terminal Actions -->
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded border border-error text-error hover:bg-error-container hover:text-on-error-container font-headline-sm text-body-sm font-semibold active:scale-[0.98] transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="logout">logout</span>
+<span>Logout from Counter</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- FLOATING / DOCKED ACTION BAR (Above Footer) -->
+<div class="absolute bottom-8 left-20 md:left-24 right-0 h-12 bg-surface-container-lowest/95 backdrop-blur-sm border-t border-outline-variant px-6 flex items-center justify-between z-30 shadow-md">
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-outline">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="info">info</span>
+<span>Local hardware changes are committed instantly to this register's offline storage.</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-4 py-1.5 rounded bg-surface-container border border-outline text-on-surface hover:bg-surface-container-high font-headline-sm text-body-sm font-semibold active:scale-[0.98]">
+          Discard Changes
+        </button>
+<button class="flex items-center gap-2 px-5 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-body-sm font-bold shadow active:scale-[0.98]">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span>
+<span>Save Settings</span>
+<span class="px-1.5 py-0.5 rounded bg-on-primary/20 text-on-primary font-receipt-mono text-[0.625rem]">[Ctrl + S]</span>
+</button>
+</div>
+</div>
+</div>
+<!-- DOCKED BOTTOM FOOTER (SHARED HOTKEY BAR) -->
+<footer class="fixed bottom-0 left-0 w-full h-8 px-3 flex items-center justify-between z-50 border-t border-outline-variant bg-surface-container select-none">
+<!-- Server Status Readout -->
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-receipt-mono text-receipt-mono text-on-surface-variant font-medium">Fresh Basket POS v2.4 • Connected to Store Server (192.168.1.10)</span>
+</div>
+<!-- Hotkey Cheatsheet Links -->
+<div class="flex items-center gap-3 font-label-shortcut text-label-shortcut">
+<span class="text-on-surface-variant hover:text-on-surface cursor-pointer">[F1] Help</span>
+<span class="text-outline-variant">|</span>
+<span class="text-on-surface-variant hover:text-on-surface cursor-pointer">[F2] New Bill</span>
+<span class="text-outline-variant">|</span>
+<span class="text-on-surface-variant hover:text-on-surface cursor-pointer">[F5] Hold</span>
+<span class="text-outline-variant">|</span>
+<span class="text-on-surface-variant hover:text-on-surface cursor-pointer">[F6] Recall</span>
+<span class="text-outline-variant">|</span>
+<span class="text-on-surface-variant hover:text-on-surface cursor-pointer text-error">[F8] Clear</span>
+<span class="text-outline-variant">|</span>
+<span class="text-primary font-bold hover:underline cursor-pointer">[F9] Save &amp; Print</span>
+</div>
+</footer>
+<!-- Light Vanilla Script for Shortcut Interactivity Simulation -->
+<script>
+    document.addEventListener('keydown', function(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === 's') {
+        event.preventDefault();
+        alert('Settings saved successfully for POS Terminal #802!');
+      }
+      if (event.key === 'F2') {
+        event.preventDefault();
+        alert('Starting New Billing Session [F2]');
+      }
+    });
+  </script>
+</body></html>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket - 10 Min Grocery Delivery</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Script -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#62df7d",
+            "tertiary": "#755800",
+            "on-surface-variant": "#3e4a3d",
+            "on-secondary-fixed-variant": "#783200",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#005320",
+            "error-container": "#ffdad6",
+            "outline": "#6e7b6c",
+            "tertiary-container": "#936f00",
+            "tertiary-fixed": "#ffdf9a",
+            "secondary-fixed-dim": "#ffb690",
+            "on-surface": "#111c2d",
+            "error": "#ba1a1a",
+            "on-primary-container": "#f7fff2",
+            "outline-variant": "#bdcaba",
+            "surface-container-highest": "#d8e3fb",
+            "primary-fixed-dim": "#62df7d",
+            "on-primary": "#ffffff",
+            "surface-container": "#e7eeff",
+            "on-tertiary-fixed-variant": "#5a4300",
+            "secondary": "#9d4300",
+            "secondary-container": "#fd761a",
+            "secondary-fixed": "#ffdbca",
+            "surface-container-high": "#dee8ff",
+            "background": "#f9f9ff",
+            "on-background": "#111c2d",
+            "surface-container-low": "#f0f3ff",
+            "inverse-surface": "#263143",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#002109",
+            "surface-bright": "#f9f9ff",
+            "inverse-on-surface": "#ecf1ff",
+            "on-secondary-container": "#5c2400",
+            "surface-variant": "#d8e3fb",
+            "surface-dim": "#cfdaf2",
+            "on-tertiary-container": "#fffbff",
+            "on-tertiary-fixed": "#251a00",
+            "surface": "#f9f9ff",
+            "primary": "#006b2c",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#341100",
+            "tertiary-fixed-dim": "#f7be1d",
+            "surface-tint": "#006e2d",
+            "primary-fixed": "#7ffc97",
+            "on-error-container": "#93000a",
+            "primary-container": "#00873a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1rem",
+            "margin": "1rem",
+            "space-md": "0.75rem",
+            "gutter-mobile": "0.5rem",
+            "gutter": "0.75rem",
+            "margin-desktop": "2rem",
+            "space-xl": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "price-strike": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-badge": ["Plus Jakarta Sans"],
+            "label-counter": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "price-lg": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "price-strike": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-badge": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "label-counter": ["15px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "price-lg": ["18px", { "lineHeight": "22px", "fontWeight": "800" }],
+            "headline-lg-mobile": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-sm": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased font-body-md min-h-screen flex justify-center selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Mobile Viewport Container (approx 390px max-w-md) -->
+<div class="w-full max-w-md bg-surface min-h-screen pb-36 relative flex flex-col shadow-xl">
+<!-- 1. Top Sticky Header (from Shared Components JSON + design tokens) -->
+<header class="sticky top-0 z-40 bg-surface shadow-sm">
+<div class="flex justify-between items-center w-full px-space-md py-space-sm max-w-md mx-auto">
+<!-- Left: Delivery Location Dropdown -->
+<div class="flex items-center space-x-1.5 flex-1 min-w-0 pr-2">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-lg" data-icon="location_on">location_on</span>
+</div>
+<div class="flex flex-col min-w-0 leading-tight">
+<div class="flex items-center space-x-1">
+<span class="font-headline-sm text-headline-sm text-primary tracking-tight">Koramangala 4th Block, Bengaluru</span>
+<span class="material-symbols-outlined text-xs text-on-surface-variant font-bold" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">560034, Koramangala 80ft Road</span>
+</div>
+</div>
+<!-- Right: 10 Mins Pill & User Avatar -->
+<div class="flex items-center space-x-2 shrink-0">
+<div class="flex items-center bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-1 rounded-full shadow-sm font-label-badge text-label-badge tracking-wider">
+<span class="material-symbols-outlined text-sm mr-1 font-bold text-tertiary" data-icon="bolt">bolt</span>
+            10 MINS
+          </div>
+<button aria-label="User Profile" class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center overflow-hidden active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined text-on-surface-variant text-xl" data-icon="person">person</span>
+</button>
+</div>
+</div>
+<!-- 2. Search & Filter Bar Section -->
+<div class="px-space-md pb-space-sm pt-space-xs">
+<div class="relative flex items-center bg-surface-container-lowest rounded-xl border border-outline-variant px-3 py-2.5 shadow-sm">
+<span class="material-symbols-outlined text-primary text-xl mr-2" data-icon="search">search</span>
+<input class="w-full bg-transparent text-on-surface placeholder:text-outline font-body-md text-body-md border-none p-0 focus:ring-0 focus:outline-none" placeholder="Search 'fresh spinach, aloo, milk, mangoes'..." type="text"/>
+<button aria-label="Voice Search" class="p-1 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="mic">mic</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Scrollable Canvas -->
+<main class="flex-1 flex flex-col space-y-space-md">
+<!-- 3. Top Offer Banner Carousel -->
+<section class="px-space-md pt-space-xs">
+<div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary via-primary-container to-secondary-container text-on-primary p-space-md shadow-md">
+<div class="relative z-10 w-2/3">
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest/20 backdrop-blur-md px-2 py-0.5 rounded-full mb-1">
+<span class="material-symbols-outlined text-xs text-tertiary-fixed font-bold" data-icon="stars">stars</span>
+<span class="font-label-badge text-label-badge text-surface-container-lowest">MEGA HARVEST SALE</span>
+</div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile leading-tight font-extrabold text-surface-container-lowest mb-1">
+              Up to 40% OFF
+            </h2>
+<p class="font-body-sm text-body-sm text-surface-container-low mb-2 leading-tight">
+              Crisp farm-picked organic veggies &amp; Alphonso mangoes
+            </p>
+<div class="inline-flex items-center space-x-1.5 bg-surface-container-lowest px-2.5 py-1 rounded-lg text-primary shadow-sm font-label-badge text-label-badge">
+<span>USE CODE:</span>
+<span class="font-black text-secondary tracking-wider">FRESH40</span>
+</div>
+</div>
+<!-- Banner Decorative Fruit Graphic -->
+<div class="absolute -right-3 -bottom-2 w-36 h-36 rounded-full overflow-hidden border-2 border-surface-container-lowest/30 shadow-inner">
+<img class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300" data-alt="A brightly lit studio basket filled with ripe vibrant Ratnagiri Alphonso mangoes, fresh leafy green spinach, and red crisp vine tomatoes. Crisp clean photographic lighting against an airy fresh botanic atmosphere with subtle water droplets. Premium modern grocery advertisement aesthetic matching the organic farm fresh brand colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMBZ3IRF8m8bQ_paaCyQ8guiTy1vARBVBBFaHtRPzLnFiCqkeypRaE86pR3wp0slGGU_SEfVcLs7Whxf9VR9cebRfC3xADHyTKDFggocb-FpgFgw_3yGr6TGprqXvvu-ANulyOLGG2xopNwxhpMl4IdsT-49Hbvp4C_TatNto6V4_aLZ2_6Qlb7S3MpDKE-ih3bCmVpcQtJGWG6OpbT6AzhsDvKuzNwkj8HPrMRX-DUgAh43RqZH1Q"/>
+</div>
+</div>
+</section>
+<!-- 4. Quick Category Icons Grid (2 rows x 4 items) -->
+<section class="px-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Explore Categories</h2>
+<span class="font-label-badge text-label-badge text-primary font-bold cursor-pointer">VIEW ALL</span>
+</div>
+<div class="grid grid-cols-4 gap-2 pt-1">
+<!-- Category 1 -->
+<div class="flex flex-col items-center text-center group cursor-pointer active:scale-95 transition-transform duration-150">
+<div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center p-2 mb-1 border border-outline-variant/40 group-hover:border-primary transition-colors">
+<span class="text-2xl">🥦</span>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface leading-tight">Fresh Veggies</span>
+</div>
+<!-- Category 2 -->
+<div class="flex flex-col items-center text-center group cursor-pointer active:scale-95 transition-transform duration-150">
+<div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center p-2 mb-1 border border-outline-variant/40 group-hover:border-primary transition-colors">
+<span class="text-2xl">🍎</span>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface leading-tight">Crisp Fruits</span>
+</div>
+<!-- Category 3 -->
+<div class="flex flex-col items-center text-center group cursor-pointer active:scale-95 transition-transform duration-150">
+<div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center p-2 mb-1 border border-outline-variant/40 group-hover:border-primary transition-colors">
+<span class="text-2xl">🥛</span>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface leading-tight">Milk &amp; Bread</span>
+</div>
+<!-- Category 4 -->
+<div class="flex flex-col items-center text-center group cursor-pointer active:scale-95 transition-transform duration-150">
+<div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center p-2 mb-1 border border-outline-variant/40 group-hover:border-primary transition-colors">
+<span class="text-2xl">🌾</span>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface leading-tight">Atta &amp; Dals</span>
+</div>
+<!-- Category 5 -->
+<div class="flex flex-col items-center text-center group cursor-pointer active:scale-95 transition-transform duration-150">
+<div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center p-2 mb-1 border border-outline-variant/40 group-hover:border-primary transition-colors">
+<span class="text-2xl">🍟</span>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface leading-tight">Snacks</span>
+</div>
+<!-- Category 6 -->
+<div class="flex flex-col items-center text-center group cursor-pointer active:scale-95 transition-transform duration-150">
+<div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center p-2 mb-1 border border-outline-variant/40 group-hover:border-primary transition-colors">
+<span class="text-2xl">🥤</span>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface leading-tight">Cold Drinks</span>
+</div>
+<!-- Category 7 -->
+<div class="flex flex-col items-center text-center group cursor-pointer active:scale-95 transition-transform duration-150">
+<div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center p-2 mb-1 border border-outline-variant/40 group-hover:border-primary transition-colors">
+<span class="text-2xl">🌶️</span>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface leading-tight">Masalas</span>
+</div>
+<!-- Category 8 -->
+<div class="flex flex-col items-center text-center group cursor-pointer active:scale-95 transition-transform duration-150">
+<div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center p-2 mb-1 border border-outline-variant/40 group-hover:border-primary transition-colors">
+<span class="text-2xl">🧼</span>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface leading-tight">Cleaning</span>
+</div>
+</div>
+</section>
+<!-- 5. Horizontal Product Row 1: Fresh Vegetables -->
+<section class="pt-space-xs">
+<div class="flex items-center justify-between px-space-md mb-2">
+<div class="flex items-center space-x-1.5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Fresh Vegetables</h2>
+<span class="text-lg">🥦</span>
+</div>
+<button class="font-label-badge text-label-badge text-primary flex items-center hover:underline">
+            See all <span class="material-symbols-outlined text-sm ml-0.5" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Snap Horizontal Rail -->
+<div class="flex overflow-x-auto space-x-3 px-space-md no-scrollbar snap-x snap-mandatory pb-1">
+<!-- Card 1: Tomato -->
+<div class="snap-start shrink-0 w-36 bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-space-sm flex flex-col justify-between shadow-sm relative">
+<div class="absolute top-2 left-2 z-10">
+<span class="bg-primary-fixed text-on-primary-fixed font-label-badge text-[10px] px-1.5 py-0.5 rounded-full font-bold">25% OFF</span>
+</div>
+<!-- Veg Dot Indicator -->
+<div class="absolute top-2 right-2 z-10 w-3.5 h-3.5 border border-primary flex items-center justify-center bg-surface-container-lowest rounded-sm">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+<!-- Media Container -->
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-xl overflow-hidden flex items-center justify-center mb-2">
+<img class="w-full h-full object-cover" data-alt="Close up studio shot of fresh ripe local hybrid red tomatoes with vibrant green stems resting on a clean white surface with natural soft shadows. Light reflections highlighting the plump fresh farm texture. Modern clean supermarket grocery photography with bright green and red tonal contrast." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDIJM2ZNXV0IV8nU3AgOrBFaGIv9JuVIY3PqJHXpbUv4yQ3KiCgsrxPQE5_zkKrh79ITokU8o5lRNnYnhN8gkX7ultFNfyPz1yv3sDcosDFwyrgt0mtZ0r5G6oVG3Gqv1DU93XriXtuZQAOE0wYY6FE9zGmv-FGJdj2njHwzvFnGXsMrQ-OyQa4tV1IObYnYAl2u57H1g1gvxbKv91HXdXyQWKduIg8f_nHHMdjAWUsCEDqrna7pgLG"/>
+</div>
+<div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">500 g</span>
+<h3 class="font-body-md text-body-md font-bold text-on-surface leading-tight line-clamp-1">Tomato (Local)</h3>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-surface-container-low">
+<div class="flex flex-col">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹24</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹32</span>
+</div>
+<button class="bg-surface-container-lowest border-2 border-primary text-primary font-bold text-xs px-3.5 py-1.5 rounded-full hover:bg-primary hover:text-on-primary transition-all active:scale-95 shadow-sm">
+                ADD
+              </button>
+</div>
+</div>
+<!-- Card 2: Fresh Palak (Spinach) - With Stepper [ - 2 + ] -->
+<div class="snap-start shrink-0 w-36 bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-space-sm flex flex-col justify-between shadow-sm relative">
+<div class="absolute top-2 right-2 z-10 w-3.5 h-3.5 border border-primary flex items-center justify-center bg-surface-container-lowest rounded-sm">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+<!-- Media Container -->
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-xl overflow-hidden flex items-center justify-center mb-2">
+<img class="w-full h-full object-cover" data-alt="A bunch of vibrant crisp green spinach palak leaves tied neatly with a natural twine string. Water droplets glistening on the dark green botanical surface under studio high-key illumination. Fresh, organic farm grocery display with crisp aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBImShV-MjWQHFu9eRjHqwTRkM5VIm7o5ABLQnnjzGon5tkgupoBz1CgPGfA_h81F0EOjCzDKpjfC_Cq6NO4e4dNwk2O-dHMqrQVwsl1_Jhb38RnsO9Fo2gWO_PFC28I7mB2J6k-diiOe-tshQ_1PEcBalt5AhZx_2Aw9-Rwj7X9QHP5t2EkCgw0I7gvopkKj1f8Hm1P_DmdnC1CUlpLpehRWcN0aljhecmM22o5fYT818HeQDmF0Lx"/>
+</div>
+<div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">250g bunch</span>
+<h3 class="font-body-md text-body-md font-bold text-on-surface leading-tight line-clamp-1">Fresh Palak</h3>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-surface-container-low">
+<div class="flex flex-col">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹18</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹25</span>
+</div>
+<!-- Stepper Active State -->
+<div class="flex items-center justify-between bg-primary text-on-primary rounded-full px-2 py-1 h-[34px] w-[68px] shadow-sm">
+<button class="text-xs font-bold leading-none active:scale-75 transition-transform">-</button>
+<span class="font-label-counter text-label-counter text-xs">2</span>
+<button class="text-xs font-bold leading-none active:scale-75 transition-transform">+</button>
+</div>
+</div>
+</div>
+<!-- Card 3: Farm Fresh Onions -->
+<div class="snap-start shrink-0 w-36 bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-space-sm flex flex-col justify-between shadow-sm relative">
+<div class="absolute top-2 left-2 z-10">
+<span class="bg-primary-fixed text-on-primary-fixed font-label-badge text-[10px] px-1.5 py-0.5 rounded-full font-bold">20% OFF</span>
+</div>
+<div class="absolute top-2 right-2 z-10 w-3.5 h-3.5 border border-primary flex items-center justify-center bg-surface-container-lowest rounded-sm">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-xl overflow-hidden flex items-center justify-center mb-2">
+<img class="w-full h-full object-cover" data-alt="A clean display of crisp reddish-purple Indian onions with golden papery skin against a neutral soft studio background. High clarity lighting showcasing the layered texture and freshness. Commercial quick-commerce style grocery visual." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUvPtwxQu7G4AUw_LpZiSIxalv9Bz2wKxZHNJJ19UcTSb5pxP_TwazD5-z0a2KYZ82fi5UVnYYvmBLZuCJg0Rout3wn5VPx4XapOHH_YLkq3byO3naBWOHbI4Fsyc1tT5H2RD_Ja1Z3z4dQ6t2V6CPMsPmANBVs4XD_23m1Jz-JmhrIf9YBd5PFNvtXe3WYIpmxapTIyyaCuOPFr_Z7hU9porhNPDL4xqi9ULORWdDZsSVv9SQdqZQ"/>
+</div>
+<div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">1 kg</span>
+<h3 class="font-body-md text-body-md font-bold text-on-surface leading-tight line-clamp-1">Farm Onions</h3>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-surface-container-low">
+<div class="flex flex-col">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹38</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹48</span>
+</div>
+<button class="bg-surface-container-lowest border-2 border-primary text-primary font-bold text-xs px-3.5 py-1.5 rounded-full hover:bg-primary hover:text-on-primary transition-all active:scale-95 shadow-sm">
+                ADD
+              </button>
+</div>
+</div>
+<!-- Card 4: Shimla Green Capsicum -->
+<div class="snap-start shrink-0 w-36 bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-space-sm flex flex-col justify-between shadow-sm relative">
+<div class="absolute top-2 left-2 z-10">
+<span class="bg-primary-fixed text-on-primary-fixed font-label-badge text-[10px] px-1.5 py-0.5 rounded-full font-bold">28% OFF</span>
+</div>
+<div class="absolute top-2 right-2 z-10 w-3.5 h-3.5 border border-primary flex items-center justify-center bg-surface-container-lowest rounded-sm">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-xl overflow-hidden flex items-center justify-center mb-2">
+<img class="w-full h-full object-cover" data-alt="Glossy vibrant green bell peppers Shimla capsicum with dew droplets resting on a light mint green surface. Professional clean food photography with directional softbox studio illumination showing glossy texture and deep green skin." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMOVJX4FmnPYVP5L2jHnqWkbCN9e6NOUg76D9DRgeBba1NB-8UbT_1ywHt6gS8zjzA706D04WM6auWf5UwqSknLlzT8-lqfbtaDzTVXDMV8lBUXd70glN_EOqR9OnvotHf9RiCcCdunNaB7T16aWfaKGk74Dfgu0L-IFjgs_izR4wsaBsFZ0pucvD3C0BjXgWmYCVbqikK4-1vDRIcDpewKOF86i6RZIPyWZZqEwjIVB-yrOFklxCV"/>
+</div>
+<div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">500 g</span>
+<h3 class="font-body-md text-body-md font-bold text-on-surface leading-tight line-clamp-1">Shimla Capsicum</h3>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-surface-container-low">
+<div class="flex flex-col">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹32</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹45</span>
+</div>
+<button class="bg-surface-container-lowest border-2 border-primary text-primary font-bold text-xs px-3.5 py-1.5 rounded-full hover:bg-primary hover:text-on-primary transition-all active:scale-95 shadow-sm">
+                ADD
+              </button>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Horizontal Product Row 2: Best Sellers & Mango Season -->
+<section class="pt-space-xs">
+<div class="flex items-center justify-between px-space-md mb-2">
+<div class="flex items-center space-x-1.5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Mango Season &amp; Best Sellers</h2>
+<span class="text-lg">🥭</span>
+</div>
+<button class="font-label-badge text-label-badge text-primary flex items-center hover:underline">
+            See all <span class="material-symbols-outlined text-sm ml-0.5" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<div class="flex overflow-x-auto space-x-3 px-space-md no-scrollbar snap-x snap-mandatory pb-1">
+<!-- Card 1: Alphonso Mangoes -->
+<div class="snap-start shrink-0 w-40 bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-space-sm flex flex-col justify-between shadow-sm relative">
+<div class="absolute top-2 left-2 z-10">
+<span class="bg-secondary-container text-on-secondary font-label-badge text-[10px] px-1.5 py-0.5 rounded-full font-bold">23% OFF</span>
+</div>
+<div class="absolute top-2 right-2 z-10 w-3.5 h-3.5 border border-primary flex items-center justify-center bg-surface-container-lowest rounded-sm">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+<div class="w-full aspect-square bg-[#FFFBEB] rounded-xl overflow-hidden flex items-center justify-center mb-2">
+<img class="w-full h-full object-cover" data-alt="A curated wooden carton box containing 6 golden-yellow Ratnagiri Alphonso mangoes nestled in golden straw. Crisp warm summer morning sunlight highlighting the rich saffron skin and natural sweet blush of authentic Indian mangoes." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCvvAa7bDbymUPp5txyU7Kh8FHFAzPaRE4Y8GM9HzKZYuXzW5sdOf2eVY-iCTLiY5rqxW80eaQarryi8rErPDyDj0eZ-lamkXF7GCKU-dJlFBZsPHw1141IIfl024vhNzsypN6ffKBEAX10uoy_EcvgzIs-lkoW2HYgnHx-4PRAQ9vEgFayRVtqWLNFGy8_OGzhE6sqKAQsRxuYT1A59aqLb5CROaPYDBxs9xyNnviL7DCN5tMBpwj"/>
+</div>
+<div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">6 pcs box (Ratnagiri)</span>
+<h3 class="font-body-md text-body-md font-bold text-on-surface leading-tight line-clamp-1">Alphonso Mango</h3>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-surface-container-low">
+<div class="flex flex-col">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹499</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹650</span>
+</div>
+<button class="bg-surface-container-lowest border-2 border-primary text-primary font-bold text-xs px-3.5 py-1.5 rounded-full hover:bg-primary hover:text-on-primary transition-all active:scale-95 shadow-sm">
+                ADD
+              </button>
+</div>
+</div>
+<!-- Card 2: Nandini Milk -->
+<div class="snap-start shrink-0 w-36 bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-space-sm flex flex-col justify-between shadow-sm relative">
+<div class="absolute top-2 right-2 z-10 w-3.5 h-3.5 border border-primary flex items-center justify-center bg-surface-container-lowest rounded-sm">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-xl overflow-hidden flex items-center justify-center mb-2">
+<img class="w-full h-full object-cover" data-alt="A chilled fresh packet of Nandini GoodLife pure cow milk pouch with condensation droplets against a pristine minimalist kitchen counter background. Bright white and crisp blue accents representing purity and morning freshness." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4k0upLxWP8qmUos9jJESDjoa00rDHsVHhkrq7qD5HTNeVwbEdF7ReibY-AX7EOm5Z0otiuYjLe45Bbb2PkMj2xdKC4XO28uiz9vlxtIJEWvY2PsB1GJf7cOQgUCSeCZyMHxB4uaI1zudk0kAG9yOVkvAuOgC2IuH2AF42R_lHZ8pcuuowJ2I0RQgTT7Z_c0jwXCCFtN0ORf5r_3UsiMdAZH5v30G3gM8B8nyjGJd6ZnU4r4ZavUY5"/>
+</div>
+<div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">500 ml</span>
+<h3 class="font-body-md text-body-md font-bold text-on-surface leading-tight line-clamp-1">Nandini Cow Milk</h3>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-surface-container-low">
+<div class="flex flex-col">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹28</span>
+</div>
+<button class="bg-surface-container-lowest border-2 border-primary text-primary font-bold text-xs px-3.5 py-1.5 rounded-full hover:bg-primary hover:text-on-primary transition-all active:scale-95 shadow-sm">
+                ADD
+              </button>
+</div>
+</div>
+<!-- Card 3: Farm Fresh Eggs -->
+<div class="snap-start shrink-0 w-36 bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-space-sm flex flex-col justify-between shadow-sm relative">
+<!-- Non-veg red indicator -->
+<div class="absolute top-2 right-2 z-10 w-3.5 h-3.5 border border-secondary flex items-center justify-center bg-surface-container-lowest rounded-sm">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary"></div>
+</div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-xl overflow-hidden flex items-center justify-center mb-2">
+<img class="w-full h-full object-cover" data-alt="A clean cardboard carton containing six fresh brown farm eggs arranged neatly on a modern light wooden breakfast table setting. Soft natural ambient lighting emphasizing natural organic food quality and wholesome simplicity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyv1ZqrkEc-eVTA7OQKGlYGHYiCMzEfn6rbVbhfQCUU0gtmflWd4zzQ0LiH6F7EuFEMnAMgcRYBZQHq9cAGwkTFO3mpGQgpnNJJpOLePFVDQV3ooaoOZGD-IvgGBpAyyzkydYeL4l3QrJfNPEX9IEXLZL7_hjd1DsrZWSDkPgeboU-JuD_wfJ2faG-oK7fGPjY-y2AIbLOKGzJvkyfU6PemusDicOW02lBTAfa6eyAAUpSzZ9Yg55P"/>
+</div>
+<div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">6 pcs pack</span>
+<h3 class="font-body-md text-body-md font-bold text-on-surface leading-tight line-clamp-1">Farm Fresh Eggs</h3>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-surface-container-low">
+<div class="flex flex-col">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹52</span>
+</div>
+<button class="bg-surface-container-lowest border-2 border-primary text-primary font-bold text-xs px-3.5 py-1.5 rounded-full hover:bg-primary hover:text-on-primary transition-all active:scale-95 shadow-sm">
+                ADD
+              </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Trust Badges & Guarantee Banner -->
+<section class="px-space-md py-space-sm">
+<div class="bg-surface-container-low rounded-2xl p-space-md flex items-center justify-around border border-outline-variant/40">
+<div class="flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary text-2xl mb-1" data-icon="verified">verified</span>
+<span class="font-label-badge text-[10px] text-on-surface font-bold uppercase">100% Quality</span>
+</div>
+<div class="h-8 w-px bg-outline-variant/60"></div>
+<div class="flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary text-2xl mb-1" data-icon="electric_bolt">electric_bolt</span>
+<span class="font-label-badge text-[10px] text-on-surface font-bold uppercase">10 Min Delivery</span>
+</div>
+<div class="h-8 w-px bg-outline-variant/60"></div>
+<div class="flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary text-2xl mb-1" data-icon="support_agent">support_agent</span>
+<span class="font-label-badge text-[10px] text-on-surface font-bold uppercase">24x7 Support</span>
+</div>
+</div>
+</section>
+<!-- 8. Footer Note -->
+<footer class="px-space-md py-space-lg text-center text-on-surface-variant flex flex-col items-center space-y-1 pb-16">
+<div class="flex items-center space-x-1.5">
+<span class="font-headline-sm text-headline-sm text-primary font-extrabold tracking-tight">Fresh Basket</span>
+<span class="text-xs bg-primary-fixed text-on-primary-fixed font-bold px-1.5 py-0.2 rounded">HQ</span>
+</div>
+<p class="font-body-sm text-[11px] text-outline">
+          FSSAI Lic. No. 11223344556677 • 100% Genuine Quality Guaranteed
+        </p>
+<p class="font-body-sm text-[10px] text-outline-variant">
+          Serving Koramangala, Indiranagar, HSR Layout &amp; Bellandur
+        </p>
+</footer>
+</main>
+<!-- 7. Floating Sticky Bottom Bar (Mini Cart Strip + Shared BottomNavBar) -->
+<div class="fixed bottom-0 left-0 w-full z-50 flex flex-col items-center max-w-md mx-auto pointer-events-none">
+<!-- Mini Cart Strip Peek -->
+<div class="w-full px-space-md mb-2 pointer-events-auto">
+<div class="bg-primary text-on-primary rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-xl">
+<div class="flex items-center space-x-2">
+<div class="flex -space-x-1.5 overflow-hidden">
+<div class="inline-block h-6 w-6 rounded-full ring-2 ring-surface-container-lowest bg-[#F1F5F0] flex items-center justify-center text-[10px]">🥬</div>
+<div class="inline-block h-6 w-6 rounded-full ring-2 ring-surface-container-lowest bg-[#FFFBEB] flex items-center justify-center text-[10px]">🥭</div>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm text-[11px] leading-none text-surface-container-low">2 items in basket</span>
+<span class="font-headline-sm text-sm font-bold text-surface-container-lowest">₹74 total</span>
+</div>
+</div>
+<button class="bg-secondary-container text-on-secondary px-3.5 py-1.5 rounded-lg font-bold text-xs flex items-center space-x-1 active:scale-95 transition-transform shadow-md">
+<span>View Cart</span>
+<span class="material-symbols-outlined text-sm font-bold" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Shared Component: BottomNavBar -->
+<nav class="w-full bg-surface-container-lowest shadow-lg flex justify-around items-center px-space-sm py-space-xs pointer-events-auto">
+<!-- Tab 1: Home (Active based on Intent Hierarchy) -->
+<a class="flex flex-col items-center justify-center text-primary py-space-xs active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-2xl font-bold" data-icon="home" data-weight="fill" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="text-label-badge font-label-badge font-bold mt-0.5">Home</span>
+</a>
+<!-- Tab 2: Categories -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-primary active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="grid_view">grid_view</span>
+<span class="text-label-badge font-label-badge mt-0.5">Categories</span>
+</a>
+<!-- Tab 3: Offers -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-primary active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="local_offer">local_offer</span>
+<span class="text-label-badge font-label-badge mt-0.5">Offers</span>
+</a>
+<!-- Tab 4: Cart -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-primary active:scale-95 transition-all duration-150 relative" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="shopping_bag">shopping_bag</span>
+<span class="text-label-badge font-label-badge mt-0.5">Cart</span>
+<span class="absolute top-0 right-1 bg-secondary text-on-secondary text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">2</span>
+</a>
+<!-- Tab 5: Profile -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-primary active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="person">person</span>
+<span class="text-label-badge font-label-badge mt-0.5">Profile</span>
+</a>
+</nav>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket Fulfillment - Hub & Store Settings</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#faf8ff",
+            "surface-container-highest": "#dae2fd",
+            "tertiary-container": "#e02928",
+            "tertiary-fixed-dim": "#ffb4ab",
+            "error": "#ba1a1a",
+            "on-secondary-fixed-variant": "#783200",
+            "outline": "#6e7b6c",
+            "surface-tint": "#006e2d",
+            "inverse-primary": "#62df7d",
+            "on-tertiary-fixed-variant": "#93000b",
+            "on-tertiary-container": "#fffbff",
+            "secondary-fixed": "#ffdbca",
+            "surface-bright": "#faf8ff",
+            "primary-container": "#00873a",
+            "surface-variant": "#dae2fd",
+            "inverse-surface": "#283044",
+            "on-secondary-container": "#5c2400",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed-dim": "#ffb690",
+            "primary-fixed-dim": "#62df7d",
+            "secondary-container": "#fd761a",
+            "on-secondary-fixed": "#341100",
+            "outline-variant": "#bdcaba",
+            "secondary": "#9d4300",
+            "on-tertiary-fixed": "#410002",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#005320",
+            "on-error-container": "#93000a",
+            "primary-fixed": "#7ffc97",
+            "surface": "#faf8ff",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d2d9f4",
+            "on-primary-fixed": "#002109",
+            "on-secondary": "#ffffff",
+            "on-surface-variant": "#3e4a3d",
+            "on-surface": "#131b2e",
+            "surface-container-high": "#e2e7ff",
+            "tertiary": "#bb0112",
+            "surface-container": "#eaedff",
+            "on-primary-container": "#f7fff2",
+            "primary": "#006b2c",
+            "on-background": "#131b2e",
+            "tertiary-fixed": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "inverse-on-surface": "#eef0ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1.25rem",
+            "gutter-desktop": "1.5rem",
+            "gutter": "1rem",
+            "margin-desktop": "2rem",
+            "margin": "1rem",
+            "space-md": "0.75rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "numeric-metric": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-md": ["0.75rem", { lineHeight: "1rem", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-lg": ["1rem", { lineHeight: "1.5rem", fontWeight: "400" }],
+            "body-sm": ["0.75rem", { lineHeight: "1rem", fontWeight: "400" }],
+            "body-md": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "400" }],
+            "headline-md": ["1.25rem", { lineHeight: "1.75rem", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "label-sm": ["0.6875rem", { lineHeight: "0.875rem", letterSpacing: "0.04em", fontWeight: "600" }],
+            "numeric-metric": ["1.75rem", { lineHeight: "2rem", letterSpacing: "-0.03em", fontWeight: "800" }],
+            "headline-lg": ["1.5rem", { lineHeight: "2rem", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-xl": ["2rem", { lineHeight: "2.5rem", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["1.125rem", { lineHeight: "1.5rem", fontWeight: "600" }],
+            "headline-xl-mobile": ["1.5rem", { lineHeight: "2rem", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "label-lg": ["0.875rem", { lineHeight: "1.25rem", letterSpacing: "0.01em", fontWeight: "600" }]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background text-on-surface antialiased font-body-md min-h-screen">
+<!-- TOP APP BAR -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline shadow-sm docked full-width top-0 z-40 sticky">
+<div class="flex items-center justify-between px-gutter-desktop h-16 w-full">
+<!-- Left Anchor: Brand & Store Selector -->
+<div class="flex items-center gap-space-lg">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-2xl" style="font-variation-settings: 'FILL' 1;">eco</span>
+<span class="text-headline-sm font-headline-sm font-bold text-primary dark:text-inverse-primary tracking-tight">Fresh Basket Fulfillment</span>
+</div>
+<div class="h-6 w-px bg-outline-variant"></div>
+<!-- Location Badge Selector -->
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors duration-150 border border-outline-variant">
+<span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">location_on</span>
+<span class="text-label-md font-label-md text-on-surface font-semibold">Koramangala Hub 04 • Bengaluru</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">arrow_drop_down</span>
+</button>
+<!-- Live Status Pill -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+<span class="text-label-sm font-label-sm text-primary font-bold">Live 🟢 Open for Dispatch</span>
+</div>
+</div>
+<!-- Center Search Bar -->
+<div class="hidden xl:flex items-center w-80">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-lg">search</span>
+<input class="w-full pl-9 pr-12 py-1.5 bg-surface rounded-lg border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant" placeholder="Search SKUs, bin numbers, riders..." type="text"/>
+<span class="absolute right-2.5 top-2 px-1.5 py-0.5 text-label-sm font-label-sm bg-surface-container-high text-on-surface-variant rounded border border-outline-variant font-mono">⌘K</span>
+</div>
+</div>
+<!-- Right Trailing Actions & Floor Manager Profile -->
+<div class="flex items-center gap-space-md">
+<!-- Emergency Batch Button -->
+<button class="hidden sm:inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-lg bg-secondary-container text-on-secondary-container text-label-md font-label-md font-bold shadow-sm hover:opacity-90 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-base">emergency_home</span>
+<span>Create Emergency Batch</span>
+</button>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<button class="p-2 rounded-lg hover:bg-surface-container-high transition-colors" title="Toggle Audio Chimes">
+<span class="material-symbols-outlined text-xl">volume_up</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high transition-colors relative" title="Store Alerts">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-tertiary rounded-full"></span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high transition-colors" title="Dark Store POS Portal">
+<span class="material-symbols-outlined text-xl">storefront</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high transition-colors" title="Quick Filters">
+<span class="material-symbols-outlined text-xl">tune</span>
+</button>
+</div>
+<div class="h-6 w-px bg-outline-variant"></div>
+<!-- User Profile Pill -->
+<div class="flex items-center gap-space-sm pl-space-xs">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-label-md font-label-md">
+            RG
+          </div>
+<div class="hidden lg:block text-left">
+<div class="text-label-md font-label-md font-bold text-on-surface leading-tight">Rajesh Gowda</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant leading-tight">Floor Manager Koramangala Hub</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- APP SHELL CONTAINER (Sidebar + Main Canvas) -->
+<div class="flex min-h-[calc(100vh-4rem)]">
+<!-- SIDEBAR NAVIGATION -->
+<aside class="w-60 flex flex-col justify-between py-space-md px-space-sm border-r border-outline-variant dark:border-outline bg-surface-container-low dark:bg-surface-container-lowest h-[calc(100vh-4rem)] fixed left-0 top-16 z-30 shrink-0">
+<!-- Top Section of Sidebar -->
+<div class="space-y-space-md">
+<!-- Hub Card Header -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest border border-outline-variant shadow-xs">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">warehouse</span>
+</div>
+<div class="overflow-hidden">
+<h2 class="text-label-md font-label-md font-bold text-on-surface truncate">Koramangala Hub 04</h2>
+<p class="text-label-sm font-label-sm text-on-surface-variant truncate">Dark Store #04 • Active SLA 98.4%</p>
+</div>
+</div>
+</div>
+<!-- Add SKU CTA -->
+<button class="w-full flex items-center justify-center gap-space-xs py-2 px-space-md rounded-lg bg-surface-container-lowest border border-primary text-primary hover:bg-primary/5 active:scale-[0.98] transition-all text-label-md font-label-md font-bold shadow-xs">
+<span class="material-symbols-outlined text-sm">add_circle</span>
+<span>Add New SKU</span>
+</button>
+<!-- Primary 10 Tabs (Settings is explicitly marked active per prompt intent) -->
+<nav class="space-y-0.5">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">bolt</span>
+<span>Live Queue</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">local_mall</span>
+<span>Orders</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">inventory_2</span>
+<span>Inventory</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">shopping_basket</span>
+<span>Products</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">category</span>
+<span>Categories</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">pedal_bike</span>
+<span>Riders</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">local_shipping</span>
+<span>Fleet Dispatch</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">bar_chart</span>
+<span>Analytics</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">badge</span>
+<span>Staff</span>
+</a>
+<!-- ACTIVE ITEM -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-sm" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Footer Tabs of SideNavBar -->
+<div class="border-t border-outline-variant pt-space-sm space-y-1">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-lg">support_agent</span>
+<span>Help Desk</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-lg text-emerald-600" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="flex-1">System Status</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+</a>
+</div>
+</aside>
+<!-- MAIN SETTINGS STAGE -->
+<main class="flex-1 ml-60 p-gutter-desktop min-w-0 max-w-[1580px]">
+<!-- Top Action Bar & Header Breadcrumb Area -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between pb-space-lg gap-4 border-b border-outline-variant">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Operations Console</span>
+<span class="text-on-surface-variant text-label-sm font-label-sm">/</span>
+<span class="text-label-sm font-label-sm text-primary font-semibold">Store Setup</span>
+</div>
+<h1 class="text-headline-xl font-headline-xl text-on-surface tracking-tight">Hub & Store Settings</h1>
+<p class="text-body-md font-body-md text-on-surface-variant mt-0.5">
+            Configure dark store profile, delivery radius, automated pricing rules, invoices, and warehouse role permissions for Koramangala Hub 04.
+          </p>
+</div>
+<!-- Sticky action controls -->
+<div class="flex items-center gap-space-sm self-start lg:self-center shrink-0">
+<button class="px-space-md py-2 rounded-lg border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors active:scale-[0.98]">
+            Discard Changes
+          </button>
+<button class="flex items-center gap-1.5 px-space-lg py-2 rounded-lg bg-primary hover:bg-primary-container text-white font-label-md text-label-md font-semibold shadow-sm active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-base">check</span>
+<span>Save Settings</span>
+<span class="ml-1 text-xs opacity-80 px-1 py-0.5 bg-black/20 rounded font-mono">[Ctrl+S]</span>
+</button>
+</div>
+</div>
+<!-- Settings Horizontal Sub-Navigation Tabs -->
+<div class="flex items-center border-b border-outline-variant mt-4 gap-2 overflow-x-auto">
+<button class="flex items-center gap-2 py-3 px-space-md border-b-2 border-primary text-primary font-label-md text-label-md font-bold whitespace-nowrap">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">storefront</span>
+<span>Store Profile</span>
+<span class="px-1.5 py-0.5 text-label-sm font-label-sm bg-emerald-100 text-emerald-800 rounded font-medium">Configured</span>
+</button>
+<button class="flex items-center gap-2 py-3 px-space-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-lg">near_me</span>
+<span>Delivery & Geofence</span>
+<span class="px-1.5 py-0.5 text-label-sm font-label-sm bg-surface-container-high text-on-surface-variant rounded font-medium">3.5 km</span>
+</button>
+<button class="flex items-center gap-2 py-3 px-space-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-lg">payments</span>
+<span>Payment Gateways</span>
+</button>
+<button class="flex items-center gap-2 py-3 px-space-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-lg">receipt_long</span>
+<span>Invoice & Tax (GST)</span>
+<span class="px-1.5 py-0.5 text-label-sm font-label-sm bg-blue-50 text-blue-700 rounded font-medium">FSSAI Active</span>
+</button>
+<button class="flex items-center gap-2 py-3 px-space-md border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-lg">group</span>
+<span>Staff & Roles</span>
+<span class="px-1.5 py-0.5 text-label-sm font-label-sm bg-surface-container text-on-surface-variant rounded">46 Active</span>
+</button>
+</div>
+<!-- MAIN CONTENT GRID (Asymmetric Operational Bento Layout) -->
+<div class="mt-6 grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
+<!-- LEFT 8 COLUMNS: Detailed Store Configuration & Dispatch Health -->
+<div class="xl:col-span-8 space-y-space-lg">
+<!-- Dispatch Status Card (High-Impact Banner) -->
+<div class="bg-surface-container-lowest rounded-xl border border-emerald-300 p-space-lg shadow-sm relative overflow-hidden bg-gradient-to-r from-emerald-50/60 via-white to-white">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-3">
+<div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">power_settings_new</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-emerald-800 font-bold">Store Dispatch Status</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      LIVE • DISPATCH ACTIVE
+                    </span>
+</div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface font-bold mt-0.5">STORE ONLINE & ACCEPTING ORDERS</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+                    Orders from Zepto/Blinkit partner channels are routing directly to the picking guns in aisles A1 through F4.
+                  </p>
+</div>
+</div>
+<!-- Emergency Pause Controls -->
+<div class="flex items-center gap-3 bg-surface-container p-2 rounded-lg border border-outline-variant shrink-0">
+<div class="text-right pr-1">
+<div class="text-label-md font-label-md font-bold text-on-surface">Emergency Pause</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">SLA safety trigger</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary-container"></div>
+</label>
+</div>
+</div>
+<!-- Temporary Surge Reason Dropdown Notice (shown in muted state) -->
+<div class="mt-4 pt-3 border-t border-emerald-200/80 flex flex-wrap items-center justify-between text-body-sm font-body-sm text-on-surface-variant gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-base text-amber-600">thunderstorm</span>
+<span>Automatic trigger reason when paused:</span>
+<span class="font-semibold text-on-surface bg-surface-container px-2 py-0.5 rounded border border-outline-variant">Rain surge / Picker backlog</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant font-mono">Last SLA audit: 4 mins ago (99.1% on-time)</span>
+</div>
+</div>
+<!-- Store Identity & Operating Hours Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-md border-b border-outline-variant mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">badge</span>
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Dark Store Identity & Metadata</h3>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Primary Identifier BLR-KRM-04</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Dark Store Name -->
+<div>
+<label class="block text-label-md font-label-md text-on-surface font-semibold mb-1">
+                  Dark Store Name <span class="text-tertiary">*</span>
+</label>
+<div class="relative">
+<input class="w-full rounded-lg border-outline-variant bg-surface text-body-md font-body-md text-on-surface focus:border-primary focus:ring-primary py-2 px-3" type="text" value="Fresh Basket - Koramangala Hub 04"/>
+<span class="material-symbols-outlined absolute right-3 top-2.5 text-emerald-600 text-lg">check_circle</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-1">Displayed on customer app receipt and dispatch bag tags.</p>
+</div>
+<!-- Store Code / Hub ID -->
+<div>
+<label class="block text-label-md font-label-md text-on-surface font-semibold mb-1">
+                  Store Code / Hub ID
+                </label>
+<div class="flex">
+<span class="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-outline-variant bg-surface-container text-on-surface-variant text-body-sm font-mono font-semibold">
+                    HUB-
+                  </span>
+<input class="w-full rounded-r-lg border-outline-variant bg-surface text-body-md font-body-md font-mono text-on-surface focus:border-primary focus:ring-primary py-2 px-3" type="text" value="BLR-KRM-04"/>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-1">Internal routing code for SAP & WMS synchronisation.</p>
+</div>
+<!-- Operating Hours -->
+<div>
+<label class="block text-label-md font-label-md text-on-surface font-semibold mb-1">
+                  Daily Operating Hours
+                </label>
+<div class="relative">
+<input class="w-full rounded-lg border-outline-variant bg-surface text-body-md font-body-md text-on-surface focus:border-primary focus:ring-primary py-2 px-3" type="text" value="06:00 AM - 02:00 AM (Next Day)"/>
+<span class="material-symbols-outlined absolute right-3 top-2.5 text-on-surface-variant text-lg">schedule</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-1">20 Hours active fulfillment schedule with 4h sanitization window.</p>
+</div>
+<!-- Dispatch Phone & Email -->
+<div>
+<label class="block text-label-md font-label-md text-on-surface font-semibold mb-1">
+                  Hub Dispatch Contact
+                </label>
+<div class="relative">
+<input class="w-full rounded-lg border-outline-variant bg-surface text-body-md font-body-md text-on-surface focus:border-primary focus:ring-primary py-2 px-3 font-mono" type="text" value="+91 80 4912 3456"/>
+<span class="material-symbols-outlined absolute right-3 top-2.5 text-on-surface-variant text-lg">call</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-1">Direct desk line for rider fleet support & emergency escalation.</p>
+</div>
+</div>
+<!-- Dark Store Branding Emblem Upload Box -->
+<div class="mt-space-md pt-space-md border-t border-outline-variant">
+<label class="block text-label-md font-label-md text-on-surface font-semibold mb-2">
+                Hub Digital Signage & Printable Bag Logo
+              </label>
+<div class="flex items-center gap-space-md p-3 rounded-lg border-2 border-dashed border-outline-variant bg-surface">
+<div class="w-14 h-14 rounded-lg bg-primary-container text-white flex items-center justify-center font-bold text-xl shadow-xs">
+                  FB
+                </div>
+<div class="flex-1 min-w-0">
+<div class="text-body-sm font-body-sm font-semibold text-on-surface">freshbasket-hub04-monochrome.svg</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">SVG, PNG or WEBP up to 2MB • 512x512 recommended for thermal printing</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container text-label-md font-label-md font-semibold text-on-surface transition-colors">
+                    Replace
+                  </button>
+<button class="p-1.5 rounded-lg text-tertiary hover:bg-tertiary-fixed/30 transition-colors" title="Delete">
+<span class="material-symbols-outlined text-lg">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Legal, Regulatory & Tax Credentials (FSSAI, GSTIN, Trade License) -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-md border-b border-outline-variant mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">gavel</span>
+<div>
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Legal & Regulatory Credentials (India Quick-Commerce)</h3>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Required for statutory e-invoice generation and mandatory packaging printouts.</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+                Audit Verified
+              </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- GSTIN Verification Card -->
+<div class="p-space-sm rounded-lg bg-surface border border-outline-variant">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant font-bold">STATE GSTIN (KARNATAKA)</span>
+<span class="material-symbols-outlined text-emerald-600 text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<input class="w-full bg-white rounded border border-outline-variant text-label-md font-label-md font-mono py-1.5 px-2 text-on-surface focus:ring-1 focus:ring-primary" type="text" value="29AAAAA0000A1Z5"/>
+<div class="flex items-center justify-between mt-2 text-label-sm font-label-sm text-emerald-700">
+<span>Regular Taxpayer</span>
+<span class="font-bold">Active 29-BLR</span>
+</div>
+</div>
+<!-- FSSAI License Number (Mandatory Food Safety) -->
+<div class="p-space-sm rounded-lg bg-surface border border-outline-variant">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant font-bold">FSSAI LICENSE (14-DIGIT)</span>
+<span class="text-label-sm font-label-sm text-primary font-bold">Valid: Dec 2026</span>
+</div>
+<input class="w-full bg-white rounded border border-outline-variant text-label-md font-label-md font-mono py-1.5 px-2 text-on-surface focus:ring-1 focus:ring-primary" type="text" value="11223334000567"/>
+<div class="flex items-center justify-between mt-2 text-label-sm font-label-sm text-on-surface-variant">
+<span>Mandatory for Perishables</span>
+<span class="text-emerald-700 font-semibold font-mono">FSSAI.gov.in ✓</span>
+</div>
+</div>
+<!-- Trade License / Shops Act -->
+<div class="p-space-sm rounded-lg bg-surface border border-outline-variant">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant font-bold">BBMP SHOPS & ESTABLISHMENT</span>
+<span class="material-symbols-outlined text-emerald-600 text-sm">verified_user</span>
+</div>
+<input class="w-full bg-white rounded border border-outline-variant text-label-md font-label-md font-mono py-1.5 px-2 text-on-surface focus:ring-1 focus:ring-primary" type="text" value="KA/BLR/SE/2023/8891"/>
+<div class="flex items-center justify-between mt-2 text-label-sm font-label-sm text-on-surface-variant">
+<span>Ward 151 - Koramangala</span>
+<span class="text-on-surface font-semibold">Renew: Oct 2025</span>
+</div>
+</div>
+</div>
+<!-- Tax Invoice Footer Note Preview -->
+<div class="mt-space-md p-space-sm rounded-lg bg-surface-container border border-outline-variant text-body-sm font-body-sm text-on-surface-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-base">receipt</span>
+<span>Automated B2C GST Invoice prints with QR code linking to NIC Portal on all grocery sacks.</span>
+</div>
+<button class="text-primary hover:underline text-label-md font-label-md font-bold">
+                Configure HSN Rules →
+              </button>
+</div>
+</div>
+<!-- Physical Address & Map Geo-Pin Coordinates -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-md border-b border-outline-variant mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">map</span>
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Physical Hub Address & Navigation Pin</h3>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant font-mono">12.9345° N, 77.6189° E</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<div class="lg:col-span-7 space-y-space-md">
+<div>
+<label class="block text-label-md font-label-md text-on-surface font-semibold mb-1">
+                    Complete Dark Store Physical Address
+                  </label>
+<textarea class="w-full rounded-lg border-outline-variant bg-surface text-body-md font-body-md text-on-surface focus:border-primary focus:ring-primary p-3" rows="3">Plot 48, 17th Main Rd, KHB Colony, 5th Block, Koramangala, Bengaluru, Karnataka 560095</textarea>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface-variant font-semibold mb-1">Latitude</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface text-body-sm font-body-sm font-mono py-1.5 px-3" type="text" value="12.934538"/>
+</div>
+<div>
+<label class="block text-label-sm font-label-sm text-on-surface-variant font-semibold mb-1">Longitude</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface text-body-sm font-body-sm font-mono py-1.5 px-3" type="text" value="77.618921"/>
+</div>
+</div>
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-sm text-emerald-600">navigation</span>
+<span>Rider app navigation waypoint is pinned to rear loading bay gate #2.</span>
+</div>
+</div>
+<!-- Map Widget Preview Card -->
+<div class="lg:col-span-5 flex flex-col">
+<div class="flex-1 rounded-xl border border-outline-variant overflow-hidden relative min-h-[170px] bg-slate-100 flex flex-col justify-between p-3">
+<img class="absolute inset-0 w-full h-full object-cover opacity-85" data-alt="Clean aerial satellite map view of Koramangala Bengaluru showing grid roads, dark store pin, green dispatch delivery geofence circle, sharp modern vector aesthetic with lush Bangalore urban greenery and high contrast logistics navigation accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQlNSA_qNkDAbtpcOcA77KDBffa8pyp7grUi3ChIDftV5Lyfo1EQsR36csfk-bwqozGIwSKMZ0Sb8stBOV9J-CF2piNo8DDbCC-8F6AW1yy_b8sR6zBgvbI50RdsaHx0_JNpYRXe_bLk9g5G2MyFCvpayLcCSf1RO1g9Qn1kUCU40otmhijNXS0oazBCG6B6Xm0Ckuu5TT0jvfT8iwq2dyXQxqlYUloIKpK6xPq_r6qJ5VfldK6A8d"/>
+<div class="relative z-10 flex items-center justify-between">
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest/90 font-mono text-label-sm font-label-sm font-bold shadow-xs">
+                      BLR Hub 04 Zone
+                    </span>
+<span class="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center shadow">
+<span class="material-symbols-outlined text-xs">pin_drop</span>
+</span>
+</div>
+<div class="relative z-10 bg-surface-container-lowest/95 backdrop-blur-sm p-2 rounded-lg border border-outline-variant">
+<div class="text-label-sm font-label-sm font-bold text-on-surface">Bengaluru South Ward 151</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">Avg Rider Ingress: 2.1 mins</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT 4 COLUMNS: Service Rules, Geofence, Pricing & Staff Preview -->
+<div class="xl:col-span-4 space-y-space-lg">
+<!-- Delivery Radius & Geofence Matrix Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-md border-b border-outline-variant mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-container text-xl" style="font-variation-settings: 'FILL' 1;">speed</span>
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">10-Min SLA Geofence</h3>
+</div>
+<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-label-sm font-label-sm font-bold border border-amber-200">
+                Peak Auto-Tune
+              </span>
+</div>
+<!-- SLA Zone Slider -->
+<div class="space-y-4">
+<div>
+<div class="flex justify-between items-center mb-1.5">
+<label class="text-label-md font-label-md font-semibold text-on-surface">Fulfillment Service Radius</label>
+<span class="text-headline-sm font-headline-sm font-bold text-primary font-mono">3.5 km</span>
+</div>
+<input class="w-full h-2 bg-surface-container rounded-lg appearance-none cursor-pointer accent-primary" max="7.0" min="1.0" step="0.5" type="range" value="3.5"/>
+<div class="flex justify-between text-label-sm font-label-sm text-on-surface-variant mt-1 font-mono">
+<span>1.0 km (Express)</span>
+<span>3.5 km (Optimal)</span>
+<span>7.0 km (Max Fleet)</span>
+</div>
+</div>
+<!-- Estimated Fleet Coverage Box -->
+<div class="p-space-sm rounded-lg bg-surface-container-low border border-outline-variant">
+<div class="text-label-sm font-label-sm text-on-surface-variant font-semibold">ESTIMATED FLEET COVERAGE</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="text-numeric-metric font-numeric-metric text-on-surface">24 Riders</span>
+<span class="text-label-md font-label-md text-emerald-700 font-bold">~8.4 min avg delivery</span>
+</div>
+<div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden mt-2">
+<div class="bg-primary h-full w-[78%] rounded-full"></div>
+</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant mt-1.5">
+                  Active zones: Koramangala 1st-8th Block, ST Bed, Ejipura, parts of HSR Layout Sector 5.
+                </div>
+</div>
+<div class="h-px bg-outline-variant my-2"></div>
+<!-- Cart Minimums & Delivery Fees -->
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<div>
+<div class="text-label-md font-label-md font-semibold text-on-surface">Minimum Order Value (MOV)</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">Below this order cannot be placed</div>
+</div>
+<div class="w-24">
+<input class="w-full text-right font-mono font-bold rounded-lg border-outline-variant bg-surface text-body-md py-1 px-2" type="text" value="₹99"/>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div>
+<div class="text-label-md font-label-md font-semibold text-on-surface">Free Delivery Threshold</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">Orders above ₹199 ship free</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between">
+<div>
+<div class="text-label-md font-label-md font-semibold text-on-surface">Base Delivery Fee</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">For carts under ₹199</div>
+</div>
+<div class="w-24">
+<input class="w-full text-right font-mono font-bold rounded-lg border-outline-variant bg-surface text-body-md py-1 px-2" type="text" value="₹25"/>
+</div>
+</div>
+<!-- Monsoon / Traffic Surge Charge Slider -->
+<div class="pt-2">
+<div class="flex justify-between items-center mb-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary-container text-base">cloud_sync</span>
+<span class="text-label-md font-label-md font-semibold text-on-surface">Monsoon Surge Override</span>
+</div>
+<span class="text-label-md font-label-md font-bold text-secondary-container font-mono">+₹15</span>
+</div>
+<input class="w-full h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer accent-secondary-container" max="40" min="0" step="5" type="range" value="15"/>
+<div class="text-label-sm font-label-sm text-on-surface-variant mt-1 flex justify-between">
+<span>Clear skies (₹0)</span>
+<span>Heavy Downpour (₹40)</span>
+</div>
+</div>
+<!-- Bag Handling Fee Toggle -->
+<div class="flex items-center justify-between pt-1">
+<div>
+<div class="text-label-md font-label-md font-semibold text-on-surface">Packaging / Eco Bag Fee</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">Mandatory paper bag charge ₹5</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Staff & Roles Access Control Preview Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-sm border-b border-outline-variant mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">admin_panel_settings</span>
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Store Staff Roster</h3>
+</div>
+<span class="text-label-sm font-label-sm font-mono text-on-surface-variant">Shift: Morning B</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-space-md">
+              Role permissions dictate WMS bin allocation, stock adjustment rights, and rider dispatch clearance.
+            </p>
+<div class="space-y-2.5">
+<!-- Hub Manager Role -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
+                    HM
+                  </div>
+<div>
+<div class="text-label-md font-label-md font-bold text-on-surface">Hub Manager (Admin)</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">1 User • Full Store Control</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-emerald-600 text-lg">check_circle</span>
+</div>
+<!-- Shift Leads -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-xs">
+                    SL
+                  </div>
+<div>
+<div class="text-label-md font-label-md font-bold text-on-surface">Shift Leads (Dispatch)</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">3 Users • Aisle Flow & SLA</div>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface font-mono font-semibold">Active</span>
+</div>
+<!-- Pickers & Packers -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">
+                    PK
+                  </div>
+<div>
+<div class="text-label-md font-label-md font-bold text-on-surface">Pickers & Packers (PWA)</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">18 Handheld Gun Devices</div>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-emerald-700 font-mono font-semibold">18 Logged In</span>
+</div>
+<!-- Fleet Riders -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-xs">
+                    RD
+                  </div>
+<div>
+<div class="text-label-md font-label-md font-bold text-on-surface">Fleet Delivery Partners</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">24 On-Ground Electric 2Ws</div>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-primary font-mono font-semibold">21 On Trips</span>
+</div>
+</div>
+<!-- Add Staff CTA Button -->
+<button class="w-full mt-4 flex items-center justify-center gap-2 py-2 px-space-md rounded-lg border border-dashed border-outline hover:border-primary hover:text-primary text-on-surface-variant transition-colors text-label-md font-label-md font-semibold">
+<span class="material-symbols-outlined text-base">person_add</span>
+<span>+ Add New Staff Member</span>
+</button>
+</div>
+<!-- Quick System Diagnostic / Hardware Health Pill Card -->
+<div class="p-space-md rounded-xl bg-surface-container border border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
+<div>
+<div class="text-label-md font-label-md font-bold text-on-surface">Zebra Barcode Printers (4x)</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">Thermal Roll 84% • Bluetooth OK</div>
+</div>
+</div>
+<button class="text-label-sm font-label-sm font-bold text-primary hover:underline">
+              Test Print
+            </button>
+</div>
+</div>
+</div>
+<!-- Bottom Floating / Docked Confirmation Sticky Bar for Fast Shift Operators -->
+<div class="mt-8 mb-4 p-4 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">sync</span>
+</div>
+<div>
+<div class="text-label-md font-label-md font-bold text-on-surface">Unsaved Configuration Cache</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">All modified parameters will instantly propagate to the Zepto/Blinkit API routing gateway.</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm self-end sm:self-center">
+<button class="px-space-md py-2 rounded-lg text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors">
+            Reset to Defaults
+          </button>
+<button class="flex items-center gap-2 px-space-lg py-2 rounded-lg bg-primary hover:bg-primary-container text-white font-label-md text-label-md font-bold shadow active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-lg">save</span>
+<span>Update Store Config</span>
+</button>
+</div>
+</div>
+</main>
+</div>
+</body></html>

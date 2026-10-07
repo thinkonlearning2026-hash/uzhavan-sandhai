@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket Supermarket - POS Returns &amp; Credit Note</title>
+<!-- Material Symbols Outlined Font -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration Verbatim -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed": "#ffdbca",
+            "surface-bright": "#f8f9ff",
+            "primary-fixed-dim": "#62df7d",
+            "outline-variant": "#bdcaba",
+            "on-tertiary-container": "#fefcff",
+            "on-secondary-fixed": "#341100",
+            "primary-fixed": "#7ffc97",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#213145",
+            "surface-container-highest": "#d3e4fe",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-container": "#5c2400",
+            "primary-container": "#00873a",
+            "tertiary-container": "#6c748b",
+            "secondary-fixed-dim": "#ffb690",
+            "on-tertiary": "#ffffff",
+            "on-background": "#0b1c30",
+            "on-tertiary-fixed-variant": "#3f465c",
+            "on-surface-variant": "#3e4a3d",
+            "secondary-container": "#fd761a",
+            "on-secondary": "#ffffff",
+            "inverse-primary": "#62df7d",
+            "on-tertiary-fixed": "#131b2e",
+            "on-primary-container": "#f7fff2",
+            "on-secondary-fixed-variant": "#783200",
+            "tertiary": "#545c72",
+            "on-primary-fixed-variant": "#005320",
+            "surface-dim": "#cbdbf5",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed": "#dae2fd",
+            "outline": "#6e7b6c",
+            "on-primary": "#ffffff",
+            "on-surface": "#0b1c30",
+            "tertiary-fixed-dim": "#bec6e0",
+            "surface-tint": "#006e2d",
+            "surface-variant": "#d3e4fe",
+            "surface": "#f8f9ff",
+            "surface-container-high": "#dce9ff",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#002109",
+            "primary": "#006b2c",
+            "surface-container": "#e5eeff",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#eaf1ff",
+            "error-container": "#ffdad6",
+            "secondary": "#9d4300",
+            "background": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "margin-mobile": "0.75rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "gutter-compact": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "display-bill": [
+              "Plus Jakarta Sans"
+            ],
+            "receipt-mono": [
+              "JetBrains Mono"
+            ],
+            "body-md": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-md": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "body-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "label-numeric": [
+              "JetBrains Mono"
+            ],
+            "headline-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "body-lg": [
+              "Plus Jakarta Sans"
+            ],
+            "label-shortcut": [
+              "JetBrains Mono"
+            ],
+            "display-bill-mobile": [
+              "Plus Jakarta Sans"
+            ]
+          },
+          "fontSize": {
+            "display-bill": [
+              "2.25rem",
+              {
+                "lineHeight": "2.5rem",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "receipt-mono": [
+              "0.8125rem",
+              {
+                "lineHeight": "1.125rem",
+                "fontWeight": "500"
+              }
+            ],
+            "body-md": [
+              "0.875rem",
+              {
+                "lineHeight": "1.25rem",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-md": [
+              "1.25rem",
+              {
+                "lineHeight": "1.75rem",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg": [
+              "1.5rem",
+              {
+                "lineHeight": "2rem",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-sm": [
+              "0.75rem",
+              {
+                "lineHeight": "1rem",
+                "fontWeight": "400"
+              }
+            ],
+            "label-numeric": [
+              "1rem",
+              {
+                "lineHeight": "1.25rem",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-sm": [
+              "1.125rem",
+              {
+                "lineHeight": "1.5rem",
+                "fontWeight": "600"
+              }
+            ],
+            "body-lg": [
+              "1rem",
+              {
+                "lineHeight": "1.5rem",
+                "fontWeight": "500"
+              }
+            ],
+            "label-shortcut": [
+              "0.6875rem",
+              {
+                "lineHeight": "0.875rem",
+                "letterSpacing": "0.05em",
+                "fontWeight": "700"
+              }
+            ],
+            "display-bill-mobile": [
+              "1.75rem",
+              {
+                "lineHeight": "2rem",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "700"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    /* Zig-zag thermal ticket bottom simulation */
+    .receipt-tear {
+      background: linear-gradient(-45deg, transparent 6px, #ffffff 0), linear-gradient(45deg, transparent 6px, #ffffff 0);
+      background-repeat: repeat-x;
+      background-position: left bottom;
+      background-size: 14px 12px;
+    }
+    /* Custom scrollbars for high-speed terminal view */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eff4ff;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #bdcaba;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6e7b6c;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased overflow-hidden select-none font-body-md text-body-md w-[1366px] h-[768px] max-w-[1366px] max-h-[768px] relative flex flex-col">
+<!-- TOP APP BAR (Shared Component Execution) -->
+<header class="w-full h-14 px-4 flex items-center justify-between border-b border-outline-variant bg-surface-container-lowest z-50 shadow-sm flex-shrink-0">
+<div class="flex items-center space-x-3">
+<div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-2xl" data-icon="shopping_basket">shopping_basket</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight leading-none">Fresh Basket Supermarket</h1>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="inline-flex items-center gap-1 font-receipt-mono text-[10px] uppercase font-bold px-1.5 py-0.2 rounded bg-surface-container text-primary">Terminal #802</span>
+<span class="font-receipt-mono text-[10px] text-tertiary">Quick Checkout Engine v2.4</span>
+</div>
+</div>
+</div>
+<!-- Center/Status Indicator & Navigation Breadcrumb -->
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 px-3 py-1 bg-surface-container-low border border-outline-variant rounded-full text-on-surface">
+<span class="inline-block w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Returns &amp; Credit Settlement Station</span>
+</div>
+</div>
+<!-- Trailing Actions & Shift Badge -->
+<div class="flex items-center space-x-3">
+<button class="px-2.5 py-1.5 bg-surface-container text-on-surface hover:bg-surface-container-high rounded border border-outline-variant flex items-center gap-1.5 transition-transform active:scale-[0.98]">
+<span class="font-label-shortcut text-label-shortcut text-on-surface-variant bg-surface-container-lowest px-1 rounded border border-outline-variant shadow-xs">[F2] New Bill</span>
+</button>
+<div class="flex items-center gap-1.5 px-2.5 py-1 bg-primary-container/10 border border-primary/30 text-primary rounded text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>Shift #1 Active</span>
+</div>
+<div class="h-5 w-[1px] bg-outline-variant"></div>
+<div class="flex items-center space-x-1 text-on-surface-variant">
+<button class="p-1.5 hover:bg-surface-container rounded-full transition-colors text-primary" title="Server Connected">
+<span class="material-symbols-outlined text-xl" data-icon="wifi">wifi</span>
+</button>
+<button class="p-1.5 hover:bg-surface-container rounded-full transition-colors" title="Notifications">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+</button>
+<div class="flex items-center gap-2 pl-2">
+<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary font-bold flex items-center justify-center font-headline-sm text-headline-sm border border-secondary-fixed">
+<span class="material-symbols-outlined text-lg" data-icon="account_circle">account_circle</span>
+</div>
+<div class="text-left text-xs leading-tight">
+<p class="font-semibold text-on-surface">Rajesh K.</p>
+<p class="font-receipt-mono text-[10px] text-tertiary">#CSH-4091</p>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- MAIN APP CONTAINER (Docked SideNav + Working Canvas) -->
+<div class="flex flex-1 overflow-hidden relative">
+<!-- SIDE NAVIGATION BAR (Shared Component Execution) -->
+<!-- 'Returns' is strictly highlighted as active state per JSON & prompt intent -->
+<aside class="w-20 md:w-24 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between z-40 flex-shrink-0">
+<div class="flex flex-col">
+<!-- Terminal Header Emblem -->
+<div class="p-2.5 text-center border-b border-outline-variant bg-surface-container-low">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface block leading-tight text-xs">POS Station 04</span>
+<span class="font-receipt-mono text-[10px] text-tertiary block">Terminal #802</span>
+</div>
+<!-- Tab 1: Billing (Inactive) -->
+<button class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors active:scale-[0.96] border-b border-outline-variant/40">
+<span class="material-symbols-outlined text-2xl" data-icon="point_of_sale">point_of_sale</span>
+<span class="font-body-sm text-body-sm font-medium mt-1">Billing</span>
+</button>
+<!-- Tab 2: Bills History (Inactive) -->
+<button class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors active:scale-[0.96] border-b border-outline-variant/40">
+<span class="material-symbols-outlined text-2xl" data-icon="receipt_long">receipt_long</span>
+<span class="font-body-sm text-body-sm font-medium mt-1">Bills History</span>
+</button>
+<!-- Tab 3: Returns (ACTIVE PER JSON SPEC) -->
+<button class="flex flex-col items-center justify-center py-3 px-1 text-primary bg-surface-container border-l-4 border-primary font-semibold transition-transform active:scale-[0.96] border-b border-outline-variant/40 shadow-inner">
+<span class="material-symbols-outlined text-2xl" data-icon="assignment_return" data-weight="fill" style="font-variation-settings: 'FILL' 1;">assignment_return</span>
+<span class="font-body-sm text-body-sm font-bold mt-1">Returns</span>
+</button>
+<!-- Tab 4: My Shift (Inactive) -->
+<button class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors active:scale-[0.96]">
+<span class="material-symbols-outlined text-2xl" data-icon="badge">badge</span>
+<span class="font-body-sm text-body-sm font-medium mt-1">My Shift</span>
+</button>
+</div>
+<!-- Side Nav Footer Action -->
+<div class="border-t border-outline-variant">
+<button class="w-full flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:bg-error-container/40 hover:text-error transition-colors active:scale-[0.96]">
+<span class="material-symbols-outlined text-2xl" data-icon="logout">logout</span>
+<span class="font-body-sm text-body-sm font-medium mt-1">Logout</span>
+</button>
+</div>
+</aside>
+<!-- WORKSPACE CANVAS (Bento Dual-Pane Layout) -->
+<main class="flex-1 flex overflow-hidden bg-surface p-3 gap-3">
+<!-- LEFT STAGE: 3-STEP GUIDED RETURNS WORKFLOW (Width 64%) -->
+<div class="w-[63%] flex flex-col gap-2.5 overflow-hidden">
+<!-- Top Navigation Sub-Tabs -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-1.5 rounded-lg border border-outline-variant shadow-sm flex-shrink-0">
+<div class="flex items-center space-x-1">
+<button class="flex items-center gap-2 px-3 py-1.5 rounded bg-primary text-on-primary font-semibold text-xs transition-transform active:scale-[0.98] shadow-sm">
+<span class="material-symbols-outlined text-base" data-icon="assignment_return">assignment_return</span>
+<span>Process New Return (Active)</span>
+</button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-medium text-xs transition-colors">
+<span class="material-symbols-outlined text-base" data-icon="history">history</span>
+<span>Returns History Ledger</span>
+</button>
+</div>
+<div class="flex items-center gap-2 text-xs text-on-surface-variant pr-2">
+<span class="font-label-shortcut text-label-shortcut bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant text-on-surface">[Esc] Cancel</span>
+<span class="font-receipt-mono text-[11px] font-semibold text-tertiary">STATION CLOCK: 14:32:08</span>
+</div>
+</div>
+<!-- SCROLLABLE WORKFLOW CONTAINER -->
+<div class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+<!-- STEP 1: BILL LOOKUP -->
+<section class="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm p-3">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary font-bold text-xs flex items-center justify-center">1</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold text-sm tracking-tight">Step 1: Bill Lookup</h2>
+</div>
+<span class="text-xs font-receipt-mono text-primary font-semibold bg-primary-container/10 px-2 py-0.5 rounded border border-primary/20 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs" data-icon="check_circle">check_circle</span> Bill Verified
+              </span>
+</div>
+<!-- Search input bar with Barcode integration -->
+<div class="flex items-center gap-2 mb-2.5">
+<div class="relative flex-1">
+<div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-tertiary">
+<span class="material-symbols-outlined text-lg" data-icon="barcode_scanner">barcode_scanner</span>
+</div>
+<input class="w-full pl-9 pr-24 py-1.5 font-receipt-mono text-sm border border-outline rounded bg-surface-bright text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary shadow-inner" placeholder="Scan Bill Barcode or enter Bill No (e.g. FB-5012)" type="text" value="FB-5012"/>
+<div class="absolute inset-y-0 right-0 pr-2 flex items-center">
+<kbd class="font-label-shortcut text-label-shortcut bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant text-tertiary">[Enter]</kbd>
+</div>
+</div>
+<button class="px-4 py-1.5 bg-primary text-on-primary font-body-sm text-body-sm font-semibold rounded hover:bg-primary-container transition-transform active:scale-[0.98] shadow-sm flex items-center gap-1.5 flex-shrink-0">
+<span class="material-symbols-outlined text-sm" data-icon="search">search</span>
+<span>Fetch Bill</span>
+</button>
+</div>
+<!-- Fetched Bill Metadata Ribbon -->
+<div class="grid grid-cols-4 gap-2 bg-surface-container-low p-2 rounded border border-outline-variant/60 font-body-sm text-body-sm">
+<div class="border-r border-outline-variant/50 pr-1">
+<p class="font-receipt-mono text-[10px] text-tertiary uppercase tracking-wider">Original Bill No</p>
+<p class="font-receipt-mono text-xs font-bold text-on-surface">#FB-5012</p>
+</div>
+<div class="border-r border-outline-variant/50 pr-1">
+<p class="font-receipt-mono text-[10px] text-tertiary uppercase tracking-wider">Date &amp; Time</p>
+<p class="font-body-sm text-xs font-bold text-on-surface">24 May 2024, 11:24 AM</p>
+</div>
+<div class="border-r border-outline-variant/50 pr-1">
+<p class="font-receipt-mono text-[10px] text-tertiary uppercase tracking-wider">Original Cashier</p>
+<p class="font-body-sm text-xs font-bold text-on-surface">Rajesh K. (Pos #04)</p>
+</div>
+<div>
+<p class="font-receipt-mono text-[10px] text-tertiary uppercase tracking-wider">Customer Details</p>
+<p class="font-body-sm text-xs font-bold text-on-surface flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="loyalty">loyalty</span>
+<span>Pooja Sundaram (+91-9845)</span>
+</p>
+</div>
+</div>
+</section>
+<!-- STEP 2: SELECT ITEMS TO RETURN -->
+<section class="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm p-3">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary font-bold text-xs flex items-center justify-center">2</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold text-sm tracking-tight">Step 2: Select Items to Return</h2>
+</div>
+<span class="text-xs text-on-surface-variant font-receipt-mono">1 of 2 line items selected for reversal</span>
+</div>
+<!-- Items Table with validation rules -->
+<div class="border border-outline-variant rounded overflow-hidden">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-surface-container font-label-shortcut text-label-shortcut text-on-surface-variant border-b border-outline-variant">
+<tr>
+<th class="py-1.5 px-2.5 w-8 text-center">
+<input checked="" class="rounded border-outline text-primary focus:ring-primary w-3.5 h-3.5" type="checkbox"/>
+</th>
+<th class="py-1.5 px-2">Item Description &amp; SKU</th>
+<th class="py-1.5 px-2 text-right">Unit Price</th>
+<th class="py-1.5 px-2 text-center">Sold Qty</th>
+<th class="py-1.5 px-2 text-center">Already Ret.</th>
+<th class="py-1.5 px-2 text-center w-36">Return Qty (Val.)</th>
+<th class="py-1.5 px-3 text-right">Refund Total</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/60 font-body-sm">
+<!-- Row 1: Selected (Nandini Milk 1L) -->
+<tr class="bg-primary/5 hover:bg-primary/10 transition-colors">
+<td class="py-2 px-2.5 text-center">
+<input checked="" class="rounded border-primary text-primary focus:ring-primary w-4 h-4" id="item-chk-1" type="checkbox"/>
+</td>
+<td class="py-2 px-2">
+<div class="font-bold text-xs text-on-surface">Nandini Pure Cow Milk 1L Pouch</div>
+<div class="font-receipt-mono text-[10px] text-tertiary">SKU: 890600102041 • Tax 0% • Dept: Dairy</div>
+</td>
+<td class="py-2 px-2 text-right font-receipt-mono text-xs font-medium">₹50.00</td>
+<td class="py-2 px-2 text-center font-receipt-mono text-xs">2 pkts</td>
+<td class="py-2 px-2 text-center font-receipt-mono text-xs text-tertiary">0 pkts</td>
+<td class="py-2 px-2">
+<div class="flex items-center justify-center space-x-1">
+<button class="w-6 h-6 rounded bg-surface-container border border-outline-variant font-bold text-on-surface hover:bg-surface-container-highest flex items-center justify-center active:scale-95 text-xs">-</button>
+<input class="w-12 text-center py-0.5 px-1 font-receipt-mono text-xs font-bold border border-primary rounded bg-surface-bright text-on-surface focus:outline-none" max="2" min="1" type="number" value="1"/>
+<button class="w-6 h-6 rounded bg-surface-container border border-outline-variant font-bold text-on-surface hover:bg-surface-container-highest flex items-center justify-center active:scale-95 text-xs">+</button>
+</div>
+<span class="block text-center font-receipt-mono text-[9px] text-primary mt-0.5 font-semibold">Max 2 eligible</span>
+</td>
+<td class="py-2 px-3 text-right font-receipt-mono text-xs font-bold text-primary">₹50.00</td>
+</tr>
+<!-- Row 2: Selected (Aashirvaad Shudh Chakki Atta 5kg) -->
+<tr class="bg-primary/5 hover:bg-primary/10 transition-colors">
+<td class="py-2 px-2.5 text-center">
+<input checked="" class="rounded border-primary text-primary focus:ring-primary w-4 h-4" id="item-chk-2" type="checkbox"/>
+</td>
+<td class="py-2 px-2">
+<div class="font-bold text-xs text-on-surface">Aashirvaad Shudh Chakki Atta 5kg</div>
+<div class="font-receipt-mono text-[10px] text-tertiary">SKU: 890103038372 • GST 5% • Dept: Staples</div>
+</td>
+<td class="py-2 px-2 text-right font-receipt-mono text-xs font-medium">₹195.00</td>
+<td class="py-2 px-2 text-center font-receipt-mono text-xs">1 bag</td>
+<td class="py-2 px-2 text-center font-receipt-mono text-xs text-tertiary">0 bag</td>
+<td class="py-2 px-2">
+<div class="flex items-center justify-center space-x-1">
+<button class="w-6 h-6 rounded bg-surface-container border border-outline-variant/40 font-bold text-tertiary flex items-center justify-center opacity-50 cursor-not-allowed text-xs" disabled="">-</button>
+<input class="w-12 text-center py-0.5 px-1 font-receipt-mono text-xs font-bold border border-primary rounded bg-surface-container-low text-on-surface" max="1" min="1" readonly="" type="number" value="1"/>
+<button class="w-6 h-6 rounded bg-surface-container border border-outline-variant/40 font-bold text-tertiary flex items-center justify-center opacity-50 cursor-not-allowed text-xs" disabled="">+</button>
+</div>
+<span class="block text-center font-receipt-mono text-[9px] text-primary mt-0.5 font-semibold">Max 1 eligible</span>
+</td>
+<td class="py-2 px-3 text-right font-receipt-mono text-xs font-bold text-primary">₹195.00</td>
+</tr>
+<!-- Row 3: Unchecked (Tata Salt 1kg - Not Returned) -->
+<tr class="opacity-60 bg-surface-container-lowest hover:opacity-90 transition-opacity">
+<td class="py-2 px-2.5 text-center">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4" id="item-chk-3" type="checkbox"/>
+</td>
+<td class="py-2 px-2">
+<div class="font-medium text-xs text-on-surface">Tata Iodised Table Salt 1kg</div>
+<div class="font-receipt-mono text-[10px] text-tertiary">SKU: 890105885213 • Tax 0% • Dept: Grocery</div>
+</td>
+<td class="py-2 px-2 text-right font-receipt-mono text-xs text-tertiary">₹28.00</td>
+<td class="py-2 px-2 text-center font-receipt-mono text-xs text-tertiary">1 pkt</td>
+<td class="py-2 px-2 text-center font-receipt-mono text-xs text-tertiary">0 pkt</td>
+<td class="py-2 px-2">
+<div class="flex items-center justify-center space-x-1 opacity-40">
+<span class="font-receipt-mono text-xs text-tertiary">0 selected</span>
+</div>
+</td>
+<td class="py-2 px-3 text-right font-receipt-mono text-xs text-tertiary">₹0.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- STEP 3: RETURN SETTLEMENT -->
+<section class="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm p-3">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary font-bold text-xs flex items-center justify-center">3</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold text-sm tracking-tight">Step 3: Return Settlement &amp; Authorization</h2>
+</div>
+<span class="font-label-shortcut text-label-shortcut text-on-secondary-container bg-secondary-fixed/50 px-2 py-0.5 rounded border border-secondary-fixed">Threshold: ₹500 Max Cashier Self-Auth</span>
+</div>
+<div class="grid grid-cols-12 gap-3 items-stretch">
+<!-- Left settlement selectors -->
+<div class="col-span-7 space-y-2.5">
+<div>
+<label class="block font-label-shortcut text-label-shortcut text-tertiary uppercase tracking-wider mb-1">Return Reason *</label>
+<select class="w-full font-body-sm text-xs py-1.5 px-2 rounded border border-outline bg-surface-bright text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+<option selected="">Quality issue (Packet torn / Seal imperfect)</option>
+<option>Damaged in transit / expired batch</option>
+<option>Wrong item billed / size variation</option>
+<option>Customer changed mind / duplicate purchase</option>
+</select>
+</div>
+<div>
+<label class="block font-label-shortcut text-label-shortcut text-tertiary uppercase tracking-wider mb-1">Select Refund Mode *</label>
+<div class="grid grid-cols-3 gap-1.5">
+<label class="flex flex-col items-center justify-center p-2 rounded border-2 border-primary bg-primary/5 cursor-pointer shadow-xs">
+<input checked="" class="sr-only" name="refund_mode" type="radio" value="cash"/>
+<span class="material-symbols-outlined text-primary text-lg" data-icon="payments">payments</span>
+<span class="font-body-sm text-xs font-bold text-primary mt-0.5">Cash</span>
+<span class="font-receipt-mono text-[9px] text-tertiary">Drawer Out</span>
+</label>
+<label class="flex flex-col items-center justify-center p-2 rounded border border-outline-variant bg-surface-container-low hover:bg-surface-container cursor-pointer">
+<input class="sr-only" name="refund_mode" type="radio" value="upi"/>
+<span class="material-symbols-outlined text-on-surface-variant text-lg" data-icon="qr_code_2">qr_code_2</span>
+<span class="font-body-sm text-xs font-semibold text-on-surface mt-0.5">UPI QR Refund</span>
+<span class="font-receipt-mono text-[9px] text-tertiary">Instant VPA</span>
+</label>
+<label class="flex flex-col items-center justify-center p-2 rounded border border-outline-variant bg-surface-container-low hover:bg-surface-container cursor-pointer">
+<input class="sr-only" name="refund_mode" type="radio" value="original"/>
+<span class="material-symbols-outlined text-on-surface-variant text-lg" data-icon="credit_card">credit_card</span>
+<span class="font-body-sm text-xs font-semibold text-on-surface mt-0.5">Original Mode</span>
+<span class="font-receipt-mono text-[9px] text-tertiary">Visa •• 4022</span>
+</label>
+</div>
+</div>
+<!-- Manager PIN Warning Banner -->
+<div class="flex items-start gap-2 p-2 bg-surface-container-low border border-outline-variant rounded text-on-surface-variant">
+<span class="material-symbols-outlined text-base text-secondary flex-shrink-0 mt-0.5" data-icon="shield">shield</span>
+<div class="text-[11px] leading-snug">
+<p class="font-semibold text-on-surface">Auto-Approved (Cashier Limit: ₹500.00)</p>
+<p class="text-tertiary">Warning note: Refunds above ₹500 require Manager PIN authorization and override slip.</p>
+</div>
+</div>
+</div>
+<!-- Right settlement summary card -->
+<div class="col-span-5 flex flex-col justify-between p-3 rounded-lg bg-surface-container border border-outline-variant">
+<div>
+<div class="flex items-center justify-between text-xs text-on-surface-variant mb-1">
+<span>Nandini Milk (1 pkt)</span>
+<span class="font-receipt-mono font-medium">₹50.00</span>
+</div>
+<div class="flex items-center justify-between text-xs text-on-surface-variant mb-1">
+<span>Aashirvaad Atta 5kg (1 bag)</span>
+<span class="font-receipt-mono font-medium">₹185.71</span>
+</div>
+<div class="flex items-center justify-between text-xs text-tertiary mb-1">
+<span>GST Reversal (CGST+SGST 5%)</span>
+<span class="font-receipt-mono font-medium">₹9.29</span>
+</div>
+<div class="h-[1px] bg-outline-variant my-1.5"></div>
+<div class="flex items-baseline justify-between">
+<span class="font-body-sm text-xs font-bold text-on-surface uppercase tracking-wider">Total Refund:</span>
+<span class="font-label-numeric text-label-numeric font-bold text-xl text-primary">₹245.00</span>
+</div>
+</div>
+<!-- Big Primary Action Button -->
+<button class="w-full mt-2 py-2.5 px-3 bg-primary text-on-primary hover:bg-primary-container font-headline-sm text-xs font-bold rounded shadow-md flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+<span class="material-symbols-outlined text-base" data-icon="print">print</span>
+<span>Process Return &amp; Print Credit Note</span>
+<span class="font-label-shortcut text-[10px] bg-primary-container/60 px-1 rounded ml-1">[F9]</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+<!-- RIGHT STAGE: 80MM THERMAL 'CREDIT NOTE' PREVIEW SLIP (Width 37%) -->
+<div class="w-[37%] flex flex-col bg-surface-container-lowest rounded-xl border border-outline-variant shadow-md overflow-hidden">
+<!-- Thermal Slip Header Bar with controls -->
+<div class="px-3 py-2 bg-surface-container border-b border-outline-variant flex items-center justify-between flex-shrink-0">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-base" data-icon="receipt">receipt</span>
+<span class="font-headline-sm text-xs font-bold text-on-surface">Thermal Slip Preview (80mm)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="p-1 hover:bg-surface-container-high rounded text-tertiary hover:text-on-surface text-xs flex items-center gap-0.5" title="Zoom Preview">
+<span class="material-symbols-outlined text-sm" data-icon="zoom_in">zoom_in</span>
+</button>
+<button class="px-2 py-1 bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container rounded text-xs font-bold shadow-2xs flex items-center gap-1 transition-transform active:scale-95">
+<span class="material-symbols-outlined text-xs" data-icon="print">print</span>
+<span>Print [F9]</span>
+</button>
+<button class="p-1 hover:bg-error-container hover:text-error rounded text-tertiary transition-colors" title="Close Preview">
+<span class="material-symbols-outlined text-base" data-icon="close">close</span>
+</button>
+</div>
+</div>
+<!-- Thermal Paper Roll Display Container (Scrollable) -->
+<div class="flex-1 overflow-y-auto p-3 bg-surface-container-low flex justify-center items-start">
+<!-- 80mm Roll Ticket Body -->
+<div class="w-[310px] bg-white border border-outline-variant/80 p-3.5 shadow-sm text-on-surface font-receipt-mono text-receipt-mono leading-tight relative">
+<!-- Store Emblem & Header -->
+<div class="text-center pb-2 border-b border-dashed border-on-surface/40">
+<h3 class="font-display-bill text-base font-extrabold tracking-tight text-on-surface">FRESH BASKET</h3>
+<p class="text-[11px] font-semibold text-tertiary uppercase">Supermarket Retail Ltd.</p>
+<p class="text-[9px] text-tertiary leading-tight mt-0.5">Store #104, 12th Main Indiranagar, Bengaluru</p>
+<p class="text-[9px] text-tertiary">GSTIN: 29AABCF1290K1ZX • CIN: U52100KA2018</p>
+<p class="text-[9px] text-tertiary">Helpline: 1800-419-8800 • pos@freshbasket.in</p>
+</div>
+<!-- Credit Note Title & Metadata -->
+<div class="py-2 border-b border-dashed border-on-surface/40 text-center">
+<span class="inline-block px-2.5 py-0.5 bg-black text-white font-bold text-xs uppercase tracking-wider">CREDIT NOTE / REFUND VOUCHER</span>
+<div class="mt-2 text-left text-[10px] space-y-0.5">
+<div class="flex justify-between">
+<span class="font-bold">CREDIT NOTE:</span>
+<span class="font-bold">#CN-2024-089</span>
+</div>
+<div class="flex justify-between">
+<span>DATE &amp; TIME:</span>
+<span>24-MAY-2024 14:32</span>
+</div>
+<div class="flex justify-between">
+<span>ORIGINAL BILL:</span>
+<span class="font-bold">#FB-5012 (24-May-2024)</span>
+</div>
+<div class="flex justify-between">
+<span>CUSTOMER:</span>
+<span>Pooja S. (+91-9845)</span>
+</div>
+<div class="flex justify-between">
+<span>TERMINAL / CSH:</span>
+<span>POS-04 / Rajesh K.</span>
+</div>
+</div>
+</div>
+<!-- Returned Items Table -->
+<div class="py-2 border-b border-dashed border-on-surface/40 text-[10px]">
+<div class="flex justify-between font-bold border-b border-on-surface/20 pb-1 mb-1 text-[9px] uppercase">
+<span class="w-[50%]">Item Description</span>
+<span class="w-[20%] text-center">Qty</span>
+<span class="w-[30%] text-right">Amount</span>
+</div>
+<!-- Line 1 -->
+<div class="py-0.5">
+<div class="font-bold">Nandini Cow Milk 1L</div>
+<div class="flex justify-between text-tertiary text-[9px]">
+<span>Rate: ₹50.00 | HSN: 0401</span>
+<span>1 pkt</span>
+<span class="font-bold text-on-surface">50.00</span>
+</div>
+</div>
+<!-- Line 2 -->
+<div class="py-0.5 mt-1">
+<div class="font-bold">Aashirvaad Atta 5kg</div>
+<div class="flex justify-between text-tertiary text-[9px]">
+<span>Rate: ₹195.00 | HSN: 1101</span>
+<span>1 bag</span>
+<span class="font-bold text-on-surface">195.00</span>
+</div>
+</div>
+</div>
+<!-- GST Reversal Breakup (CGST / SGST) -->
+<div class="py-2 border-b border-dashed border-on-surface/40 text-[10px] space-y-0.5">
+<div class="font-bold text-[9px] uppercase tracking-wider text-tertiary mb-1">GST REVERSAL BREAKDOWN</div>
+<div class="flex justify-between text-[9px]">
+<span>Taxable Value (Staples 5%):</span>
+<span>₹185.71</span>
+</div>
+<div class="flex justify-between text-[9px]">
+<span>CGST Reversal (2.5%):</span>
+<span>₹4.64</span>
+</div>
+<div class="flex justify-between text-[9px]">
+<span>SGST Reversal (2.5%):</span>
+<span>₹4.65</span>
+</div>
+<div class="flex justify-between text-[9px]">
+<span>Tax Exempt Items (Dairy 0%):</span>
+<span>₹50.00</span>
+</div>
+</div>
+<!-- Total Refund Box -->
+<div class="py-2 border-b-2 border-on-surface text-[11px]">
+<div class="flex justify-between font-bold text-sm">
+<span>TOTAL REFUNDED:</span>
+<span>₹245.00</span>
+</div>
+<div class="flex justify-between text-[10px] mt-0.5 text-tertiary">
+<span>Settlement Method:</span>
+<span class="font-bold text-on-surface uppercase">CASH REFUND</span>
+</div>
+<div class="flex justify-between text-[9px] text-tertiary">
+<span>Cash Drawer Disbursed:</span>
+<span>₹245.00</span>
+</div>
+</div>
+<!-- Settlement Signature & Validation Rules -->
+<div class="py-2.5 text-center text-[9px] space-y-2">
+<p class="italic text-tertiary">Reason: Quality issue / Seal Imperfect</p>
+<!-- Signature lines -->
+<div class="pt-4 flex justify-between px-2 text-[9px]">
+<div class="text-center">
+<div class="w-20 border-b border-on-surface/60 mx-auto"></div>
+<span class="mt-1 block text-tertiary">Customer Sign</span>
+</div>
+<div class="text-center">
+<div class="w-20 border-b border-on-surface/60 mx-auto"></div>
+<span class="mt-1 block text-tertiary">Cashier Sign</span>
+</div>
+</div>
+<!-- Barcode Preview -->
+<div class="pt-2 text-center">
+<div class="h-9 mx-auto bg-repeat-x flex items-center justify-center space-x-[2px] opacity-80">
+<span class="inline-block w-[2px] h-7 bg-black"></span>
+<span class="inline-block w-[1px] h-7 bg-black"></span>
+<span class="inline-block w-[3px] h-7 bg-black"></span>
+<span class="inline-block w-[1px] h-7 bg-black"></span>
+<span class="inline-block w-[2px] h-7 bg-black"></span>
+<span class="inline-block w-[4px] h-7 bg-black"></span>
+<span class="inline-block w-[1px] h-7 bg-black"></span>
+<span class="inline-block w-[3px] h-7 bg-black"></span>
+<span class="inline-block w-[2px] h-7 bg-black"></span>
+<span class="inline-block w-[1px] h-7 bg-black"></span>
+<span class="inline-block w-[4px] h-7 bg-black"></span>
+<span class="inline-block w-[2px] h-7 bg-black"></span>
+<span class="inline-block w-[1px] h-7 bg-black"></span>
+<span class="inline-block w-[3px] h-7 bg-black"></span>
+<span class="inline-block w-[2px] h-7 bg-black"></span>
+<span class="inline-block w-[4px] h-7 bg-black"></span>
+<span class="inline-block w-[1px] h-7 bg-black"></span>
+<span class="inline-block w-[3px] h-7 bg-black"></span>
+<span class="inline-block w-[2px] h-7 bg-black"></span>
+<span class="inline-block w-[1px] h-7 bg-black"></span>
+</div>
+<p class="font-receipt-mono text-[9px] tracking-widest text-on-surface font-bold mt-0.5">*CN2024089FB5012*</p>
+<p class="text-[8px] text-tertiary">Retain this receipt for accounts verification. Valid for 30 days.</p>
+</div>
+</div>
+<!-- Thermal Zig-zag bottom edge simulated -->
+<div class="absolute -bottom-2 left-0 right-0 h-2 receipt-tear"></div>
+</div>
+</div>
+<!-- Slip Footer Action Strip -->
+<div class="p-2 bg-surface-container border-t border-outline-variant flex items-center justify-between text-xs">
+<span class="font-receipt-mono text-[10px] text-tertiary">Status: Ready to Print</span>
+<div class="flex items-center gap-1.5">
+<button class="px-2.5 py-1 bg-surface-container-lowest border border-outline-variant rounded font-semibold text-on-surface hover:bg-surface-container active:scale-95 transition-transform">
+              Close Preview
+            </button>
+<button class="px-3 py-1 bg-primary text-on-primary rounded font-semibold hover:bg-primary-container active:scale-95 transition-transform flex items-center gap-1">
+<span class="material-symbols-outlined text-xs" data-icon="print">print</span>
+<span>Print Slip [F9]</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- FIXED BOTTOM STATUS BAR / FOOTER (Shared Component Execution) -->
+<footer class="fixed bottom-0 left-0 w-full h-8 px-3 flex items-center justify-between z-50 border-t border-outline-variant bg-surface-container">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-receipt-mono text-receipt-mono text-on-surface-variant font-medium">Fresh Basket POS v2.4 • Connected to Store Server (192.168.1.10)</span>
+</div>
+<!-- Keyboard Hotkey Quick-Triggers (Verbatim from JSON) -->
+<div class="flex items-center space-x-2 text-on-surface-variant font-label-shortcut text-label-shortcut">
+<button class="hover:bg-surface-container-highest px-1.5 py-0.5 rounded transition-colors active:scale-[0.97]">[F1] Help</button>
+<span class="text-outline-variant">|</span>
+<button class="hover:bg-surface-container-highest px-1.5 py-0.5 rounded transition-colors active:scale-[0.97]">[F2] New Bill</button>
+<span class="text-outline-variant">|</span>
+<button class="hover:bg-surface-container-highest px-1.5 py-0.5 rounded transition-colors active:scale-[0.97]">[F5] Hold</button>
+<span class="text-outline-variant">|</span>
+<button class="hover:bg-surface-container-highest px-1.5 py-0.5 rounded transition-colors active:scale-[0.97]">[F6] Recall</button>
+<span class="text-outline-variant">|</span>
+<button class="hover:bg-surface-container-highest px-1.5 py-0.5 rounded transition-colors active:scale-[0.97]">[F8] Clear</button>
+<span class="text-outline-variant">|</span>
+<button class="text-primary font-bold hover:bg-surface-container-highest px-1.5 py-0.5 rounded transition-colors active:scale-[0.97] bg-primary/10 border border-primary/20">[F9] Save &amp; Print</button>
+</div>
+</footer>
+<!-- TACTILE KEYBOARD SHORTCUT DISPATCHER -->
+<script>
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'F9') {
+        event.preventDefault();
+        alert('Processing Return Credit Note #CN-2024-089 for ₹245.00 via Cash Drawer and spooling to 80mm thermal printer...');
+      } else if (event.key === 'F2') {
+        event.preventDefault();
+        alert('Switching terminal to New Bill screen...');
+      } else if (event.key === 'Escape') {
+        console.log('Action cancelled');
+      }
+    });
+  </script>
+</body></html>

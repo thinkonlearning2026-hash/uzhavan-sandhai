@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket - Farm Fresh Organic Baby Spinach</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#62df7d",
+            "tertiary": "#755800",
+            "on-surface-variant": "#3e4a3d",
+            "on-secondary-fixed-variant": "#783200",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#005320",
+            "error-container": "#ffdad6",
+            "outline": "#6e7b6c",
+            "tertiary-container": "#936f00",
+            "tertiary-fixed": "#ffdf9a",
+            "secondary-fixed-dim": "#ffb690",
+            "on-surface": "#111c2d",
+            "error": "#ba1a1a",
+            "on-primary-container": "#f7fff2",
+            "outline-variant": "#bdcaba",
+            "surface-container-highest": "#d8e3fb",
+            "primary-fixed-dim": "#62df7d",
+            "on-primary": "#ffffff",
+            "surface-container": "#e7eeff",
+            "on-tertiary-fixed-variant": "#5a4300",
+            "secondary": "#9d4300",
+            "secondary-container": "#fd761a",
+            "secondary-fixed": "#ffdbca",
+            "surface-container-high": "#dee8ff",
+            "background": "#f9f9ff",
+            "on-background": "#111c2d",
+            "surface-container-low": "#f0f3ff",
+            "inverse-surface": "#263143",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#002109",
+            "surface-bright": "#f9f9ff",
+            "inverse-on-surface": "#ecf1ff",
+            "on-secondary-container": "#5c2400",
+            "surface-variant": "#d8e3fb",
+            "surface-dim": "#cfdaf2",
+            "on-tertiary-container": "#fffbff",
+            "on-tertiary-fixed": "#251a00",
+            "surface": "#f9f9ff",
+            "primary": "#006b2c",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#341100",
+            "tertiary-fixed-dim": "#f7be1d",
+            "surface-tint": "#006e2d",
+            "primary-fixed": "#7ffc97",
+            "on-error-container": "#93000a",
+            "primary-container": "#00873a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1rem",
+            "margin": "1rem",
+            "space-md": "0.75rem",
+            "gutter-mobile": "0.5rem",
+            "gutter": "0.75rem",
+            "margin-desktop": "2rem",
+            "space-xl": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "price-strike": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-badge": ["Plus Jakarta Sans"],
+            "label-counter": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "price-lg": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "price-strike": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-badge": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "label-counter": ["15px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "price-lg": ["18px", { "lineHeight": "22px", "fontWeight": "800" }],
+            "headline-lg-mobile": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-sm": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      line-height: 1;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+    }
+    .material-symbols-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased flex justify-center selection:bg-primary selection:text-white">
+<!-- Mobile Viewport Container -->
+<main class="w-full max-w-md min-h-screen bg-surface-container-lowest relative flex flex-col pb-28 shadow-sm">
+<!-- Top Navigation Header (Sticky, Flat Separation) -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md px-space-md py-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Go Back" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[22px]">arrow_back</span>
+</button>
+<!-- Delivery Speed Badge -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 bg-primary-fixed/30 text-on-primary-fixed-variant rounded-full">
+<span class="material-symbols-outlined text-[15px] material-symbols-fill text-primary">bolt</span>
+<span class="font-label-badge text-label-badge font-bold tracking-tight">10 MINS to Koramangala</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<button aria-label="Share" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">share</span>
+</button>
+<button aria-label="Add to Wishlist" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" id="wishlist-btn" onclick="toggleWishlist()" type="button">
+<span class="material-symbols-outlined text-[22px] transition-colors" id="wishlist-icon">favorite</span>
+</button>
+</div>
+</header>
+<!-- Product Media Gallery -->
+<section class="relative px-space-md pt-space-xs">
+<div class="relative w-full aspect-square bg-[#F1F5F0] rounded-2xl overflow-hidden flex items-center justify-center">
+<!-- Badges Overlay -->
+<div class="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+<div class="flex items-center gap-1 bg-surface-container-lowest/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm">
+<!-- Veg Icon: Green square with green circle inside -->
+<div class="w-3.5 h-3.5 border border-primary flex items-center justify-center rounded-xs p-[2px]">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+<span class="font-label-badge text-label-badge text-on-primary-fixed-variant font-bold">100% ORGANIC</span>
+</div>
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest/90 backdrop-blur-sm px-2 py-0.5 rounded-full text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px] text-primary">agriculture</span>
+<span class="font-label-badge text-label-badge">Direct Hosur Farms</span>
+</div>
+</div>
+<!-- Product Image Placeholder -->
+<img class="w-full h-full object-cover mix-blend-multiply transition-transform duration-300 hover:scale-105" data-alt="Crisp vibrant baby spinach palak leaves displayed artfully inside a rustic wooden bowl, with micro morning dew droplets sparkling under soft bright natural kitchen light. Modern clean commercial food photography aesthetic with rich botanical emerald green tones, light airy white background, and a sense of ultra fresh hyper-local farm produce." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY_FFfqbGXwexA6rd_GRT2ZPqYrdmsK70wHSA63kF9adYJLTPcjNhIt_BaXy6ObMdx2KYQxQhr6GAV-DUVMHjqlielYEeor59JFpxN9Kv1BdCZqw9DV70kICv0QpUAHFDaLZGbJiRgDpPNlraOj9wVQ8jr4l9NT6Vp1K1afpNVYH2S0LTmnGhcMqkVSlE7-x86oW8UkVJzv6Ef3mTaxbHZzW0fh9tub32IVbZtprEWPi1VSOl9L-06"/>
+<!-- Carousel Pagination Dots -->
+<div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5 z-10">
+<div class="w-5 h-1.5 rounded-full bg-primary transition-all"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-outline-variant/60"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-outline-variant/60"></div>
+</div>
+</div>
+</section>
+<!-- Product Core Info Section -->
+<section class="px-space-md pt-space-md">
+<!-- Title & Farm Source -->
+<div class="flex items-start justify-between gap-space-sm">
+<div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight">
+            Organic Baby Spinach (Palak) - Farm Washed
+          </h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Hydroponic & pesticide-free tender leaves • Pre-cleaned
+          </p>
+</div>
+</div>
+<!-- Pricing Block -->
+<div class="flex items-baseline gap-space-sm mt-space-sm">
+<span class="font-price-lg text-price-lg text-primary" id="price-display">₹24</span>
+<span class="font-price-strike text-price-strike text-outline line-through" id="strike-display">₹35</span>
+<span class="font-label-badge text-label-badge bg-primary-fixed/40 text-on-primary-fixed-variant px-2 py-0.5 rounded-md font-bold">
+          31% OFF
+        </span>
+<span class="font-body-sm text-body-sm text-outline ml-auto">(Incl. all taxes)</span>
+</div>
+<!-- Pack Size Selector Chips -->
+<div class="mt-space-md">
+<label class="block font-label-badge text-label-badge text-outline tracking-wider uppercase mb-space-xs">
+          Select Quantity
+        </label>
+<div aria-label="Pack Size Selector" class="grid grid-cols-3 gap-space-xs" role="radiogroup">
+<!-- Option 1: 250 g -->
+<button aria-checked="true" class="weight-chip border-2 border-primary bg-primary/5 rounded-xl p-space-sm text-left transition-all active:scale-95" onclick="selectWeight('250 g', 24, 35, this)" type="button">
+<div class="font-label-counter text-label-counter text-on-surface font-bold">250 g</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm font-bold text-primary">₹24</span>
+<span class="font-price-strike text-[11px] text-outline line-through">₹35</span>
+</div>
+</button>
+<!-- Option 2: 500 g -->
+<button aria-checked="false" class="weight-chip border border-outline-variant/60 bg-surface-container-lowest rounded-xl p-space-sm text-left transition-all hover:border-primary/50 active:scale-95" onclick="selectWeight('500 g', 44, 65, this)" type="button">
+<div class="font-label-counter text-label-counter text-on-surface font-bold">500 g</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm font-bold text-on-surface">₹44</span>
+<span class="font-price-strike text-[11px] text-outline line-through">₹65</span>
+</div>
+</button>
+<!-- Option 3: 1 kg -->
+<button aria-checked="false" class="weight-chip border border-outline-variant/60 bg-surface-container-lowest rounded-xl p-space-sm text-left transition-all hover:border-primary/50 active:scale-95" onclick="selectWeight('1 kg', 80, 120, this)" type="button">
+<div class="font-label-counter text-label-counter text-on-surface font-bold">1 kg</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm font-bold text-on-surface">₹80</span>
+<span class="font-price-strike text-[11px] text-outline line-through">₹120</span>
+</div>
+</button>
+</div>
+</div>
+</section>
+<!-- Key Value Props - Bento Row -->
+<section class="px-space-md pt-space-lg">
+<div class="grid grid-cols-3 gap-2 bg-[#F1F5F0]/70 p-2.5 rounded-2xl border border-outline-variant/30">
+<div class="flex flex-col items-center text-center p-1.5">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-1">
+<span class="material-symbols-outlined text-[18px]">eco</span>
+</div>
+<span class="font-label-badge text-[11px] leading-tight text-on-surface font-bold">Zero Chemical</span>
+<span class="font-body-sm text-[10px] text-outline mt-0.5">Residue free</span>
+</div>
+<div class="flex flex-col items-center text-center p-1.5 border-x border-outline-variant/40">
+<div class="w-8 h-8 rounded-full bg-secondary-container/10 text-secondary-container flex items-center justify-center mb-1">
+<span class="material-symbols-outlined text-[18px]">wb_twilight</span>
+</div>
+<span class="font-label-badge text-[11px] leading-tight text-on-surface font-bold">4 AM Harvest</span>
+<span class="font-body-sm text-[10px] text-outline mt-0.5">Picked daily</span>
+</div>
+<div class="flex flex-col items-center text-center p-1.5">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-1">
+<span class="material-symbols-outlined text-[18px]">ac_unit</span>
+</div>
+<span class="font-label-badge text-[11px] leading-tight text-on-surface font-bold">Cold Chilled</span>
+<span class="font-body-sm text-[10px] text-outline mt-0.5">4°C freshness</span>
+</div>
+</div>
+</section>
+<!-- Details & Nutrition Accordion -->
+<section class="px-space-md pt-space-lg space-y-space-xs">
+<!-- Item 1: Description & Freshness -->
+<details class="group bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden [&_summary::-webkit-details-marker]:none" open="">
+<summary class="flex items-center justify-between p-space-md cursor-pointer select-none">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">info</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Product Details</span>
+</div>
+<span class="material-symbols-outlined text-outline group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="px-space-md pb-space-md pt-0 text-on-surface-variant font-body-sm text-body-sm border-t border-outline-variant/20 space-y-2 mt-2">
+<p class="pt-2">Freshly plucked daily from GAP-certified greenhouse hydroponic beds in Hosur. Cleaned with RO ozonized water to eliminate soil residue while retaining tender crunch.</p>
+<div class="grid grid-cols-2 gap-2 pt-1">
+<div class="bg-surface-container-low/70 p-2 rounded-lg">
+<span class="text-outline text-[11px] block">Shelf Life</span>
+<span class="text-on-surface font-bold text-[12px]">3 Days from delivery</span>
+</div>
+<div class="bg-surface-container-low/70 p-2 rounded-lg">
+<span class="text-outline text-[11px] block">Storage Tip</span>
+<span class="text-on-surface font-bold text-[12px]">Store in crisper drawer</span>
+</div>
+</div>
+</div>
+</details>
+<!-- Item 2: Nutrition Facts -->
+<details class="group bg-surface-container-lowest border border-outline-variant/50 rounded-xl overflow-hidden [&_summary::-webkit-details-marker]:none">
+<summary class="flex items-center justify-between p-space-md cursor-pointer select-none">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">nutrition</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Nutritional Values (Per 100g)</span>
+</div>
+<span class="material-symbols-outlined text-outline group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="px-space-md pb-space-md pt-2 text-on-surface-variant font-body-sm text-body-sm border-t border-outline-variant/20">
+<div class="grid grid-cols-4 gap-2 text-center pt-1">
+<div class="bg-surface-container-low/50 p-2 rounded-lg">
+<span class="text-primary font-bold text-[13px] block">23 kcal</span>
+<span class="text-[10px] text-outline">Energy</span>
+</div>
+<div class="bg-surface-container-low/50 p-2 rounded-lg">
+<span class="text-primary font-bold text-[13px] block">2.9 g</span>
+<span class="text-[10px] text-outline">Protein</span>
+</div>
+<div class="bg-surface-container-low/50 p-2 rounded-lg">
+<span class="text-primary font-bold text-[13px] block">2.7 mg</span>
+<span class="text-[10px] text-outline">Iron (15%)</span>
+</div>
+<div class="bg-surface-container-low/50 p-2 rounded-lg">
+<span class="text-primary font-bold text-[13px] block">28 mg</span>
+<span class="text-[10px] text-outline">Vit C (31%)</span>
+</div>
+</div>
+</div>
+</details>
+</section>
+<!-- Frequently Bought Together Carousel -->
+<section class="pt-space-lg">
+<div class="px-space-md flex items-center justify-between mb-space-xs">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Frequently Bought Together</h2>
+<p class="font-body-sm text-body-sm text-outline">Make authentic Palak Paneer</p>
+</div>
+</div>
+<!-- Horizontal Rail -->
+<div class="flex gap-space-sm overflow-x-auto hide-scrollbar px-space-md pb-2 snap-x">
+<!-- Pairing Card 1: Paneer -->
+<article class="min-w-[150px] w-[150px] snap-start bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-space-sm flex flex-col justify-between hover:shadow-sm transition-shadow">
+<div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-xl overflow-hidden mb-2 relative">
+<img class="w-full h-full object-cover mix-blend-multiply" data-alt="Diced fresh white malai desi paneer cottage cheese cubes placed cleanly on a botanical slate board, subtle natural lighting, culinary kitchen ambiance, vibrant organic food photography tailored for quick commerce app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnZCADWnETWLSIUrTEKqpzLlEhoeqab2Cp4GiJBu2jh9rs4BB_UAeqApHCfbo6exq1FCZZwAL8-Ui7dDEh5qYdWFHC4A7jCEhZzJsSuGMVKe_v3y2SypYvCx-HVQA69vsUjhEt5te9gEQjzpHY86YK73aZkSNnREida4EX2HZ0Vj9C9SGOt_uIP706hsP05oLHYTm239GxUDqGHtK_E5m70RSRXGaTC_TFa7dRtyhc66V3nfxVP27X"/>
+<div class="absolute top-1.5 left-1.5 w-3 h-3 border border-primary flex items-center justify-center rounded-xs bg-white">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+</div>
+<div class="font-headline-sm text-[13px] leading-snug font-bold text-on-surface line-clamp-1">Fresh Desi Paneer</div>
+<div class="font-body-sm text-[11px] text-outline">200 g</div>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-outline-variant/30">
+<span class="font-headline-sm text-[14px] font-bold text-on-surface">₹85</span>
+<button class="px-2.5 py-1 bg-surface-container-lowest border border-primary text-primary font-label-badge text-[11px] rounded-full hover:bg-primary hover:text-white transition-all active:scale-90" onclick="quickAddPair(this)" type="button">
+              ADD
+            </button>
+</div>
+</article>
+<!-- Pairing Card 2: Fresh Garlic -->
+<article class="min-w-[150px] w-[150px] snap-start bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-space-sm flex flex-col justify-between hover:shadow-sm transition-shadow">
+<div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-xl overflow-hidden mb-2 relative">
+<img class="w-full h-full object-cover mix-blend-multiply" data-alt="Whole fresh organic garlic bulbs with rustic papery skin alongside peeled clean cloves, on a soft white minimalist countertop, warm appetizing light, sharp depth of field, high resolution grocery product style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZ1DcA2uhSV8xoTkrd3oIsluFuJNq16QQeduK-Vw4qxP0m_CDe6hTc-hAXDtbiz6Kolg178rNVHXJlVs9qwYHKmvSvyYKBdxERxQlLOAxYg7tWxdeKHQ-1t_8_i4KYObrqPnZLiJesd6lIMRKiclzKk9YJJVBL6jkSnfDg3n4xirtEvnAYuA8WuaslfaaRqZgDl9tqLwRCXGCDIX0Tx3iFd5oOCzYa1DaCwe9fRpEp0VPqrmlITyul"/>
+<div class="absolute top-1.5 left-1.5 w-3 h-3 border border-primary flex items-center justify-center rounded-xs bg-white">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+</div>
+<div class="font-headline-sm text-[13px] leading-snug font-bold text-on-surface line-clamp-1">Fresh Garlic Cloves</div>
+<div class="font-body-sm text-[11px] text-outline">100 g</div>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-outline-variant/30">
+<span class="font-headline-sm text-[14px] font-bold text-on-surface">₹18</span>
+<button class="px-2.5 py-1 bg-surface-container-lowest border border-primary text-primary font-label-badge text-[11px] rounded-full hover:bg-primary hover:text-white transition-all active:scale-90" onclick="quickAddPair(this)" type="button">
+              ADD
+            </button>
+</div>
+</article>
+<!-- Pairing Card 3: Green Peas -->
+<article class="min-w-[150px] w-[150px] snap-start bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-space-sm flex flex-col justify-between hover:shadow-sm transition-shadow">
+<div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-xl overflow-hidden mb-2 relative">
+<img class="w-full h-full object-cover mix-blend-multiply" data-alt="Fresh shelled sweet green peas overflowing from an open green pod on a crisp bright surface, vibrant emerald hues, tiny water mist droplets, macro grocery hero product photo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-zE0koZwiLpJzr-YK9h0X4AEqd0Ca--1xahG4tYZmf9iyKuCibU2M1bcWIHWexOCzLcWQz28mA_XWOLBJNVIfLS1eFfrQfxYO63oS0D5zW0xg0i1B6Po1q5qyLdag0XN3Y5W-oXiGGFR0fSm3OPC_zyZuZqgXBBsrwsWgNWUuOQUIX0d5v98i08QVFXdWfsFDuCGooXbTQuyZeQBGvBmiHO2usJys_uMZjBKFJPa5LpSor2PjqzOB"/>
+<div class="absolute top-1.5 left-1.5 w-3 h-3 border border-primary flex items-center justify-center rounded-xs bg-white">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+</div>
+<div class="font-headline-sm text-[13px] leading-snug font-bold text-on-surface line-clamp-1">Sweet Green Peas</div>
+<div class="font-body-sm text-[11px] text-outline">250 g</div>
+</div>
+<div class="flex items-center justify-between mt-2 pt-1 border-t border-outline-variant/30">
+<span class="font-headline-sm text-[14px] font-bold text-on-surface">₹35</span>
+<button class="px-2.5 py-1 bg-surface-container-lowest border border-primary text-primary font-label-badge text-[11px] rounded-full hover:bg-primary hover:text-white transition-all active:scale-90" onclick="quickAddPair(this)" type="button">
+              ADD
+            </button>
+</div>
+</article>
+</div>
+</section>
+<!-- Satisfaction Guarantee Strip -->
+<section class="px-space-md pt-space-md mb-2">
+<div class="flex items-center gap-space-sm bg-surface-container-low/60 p-space-sm rounded-xl">
+<span class="material-symbols-outlined text-primary text-[22px]">verified</span>
+<div class="text-[11px] text-on-surface-variant leading-tight">
+<strong class="text-on-surface font-bold">100% Quality Guarantee:</strong> Not satisfied with freshness? Instant refund or replacement at your door with no questions asked.
+        </div>
+</div>
+</section>
+<!-- Fixed Bottom Sticky Bar for PDP (Task-focused checkout bar) -->
+<div class="fixed bottom-0 left-0 right-0 z-50 flex justify-center bg-transparent pointer-events-none">
+<div class="w-full max-w-md bg-surface-container-lowest/95 backdrop-blur-md px-space-md py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] border-t border-outline-variant/30 pointer-events-auto flex items-center justify-between">
+<!-- Live Selected Summary -->
+<div class="flex flex-col">
+<span class="font-body-sm text-[11px] text-outline font-medium uppercase tracking-wide">Total Price</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-primary font-extrabold" id="bottom-total-price">₹24</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium" id="bottom-unit-size">(250 g)</span>
+</div>
+</div>
+<!-- Interactive Dynamic Stepper / Basket CTA -->
+<div class="flex items-center gap-2">
+<!-- Stepper Container -->
+<div class="hidden items-center bg-primary rounded-xl px-2 py-1.5 h-11 shadow-sm text-white transition-all" id="cart-stepper">
+<button aria-label="Decrease quantity" class="w-8 h-8 rounded-lg flex items-center justify-center text-white active:bg-primary-container active:scale-90 transition-transform" onclick="updateCount(-1)" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="font-label-counter text-label-counter px-3 min-w-[28px] text-center text-white" id="quantity-count">1</span>
+<button aria-label="Increase quantity" class="w-8 h-8 rounded-lg flex items-center justify-center text-white active:bg-primary-container active:scale-90 transition-transform" onclick="updateCount(1)" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<!-- Add to Basket Main CTA -->
+<button class="h-11 px-6 rounded-xl bg-secondary-container text-white font-headline-sm text-headline-sm flex items-center gap-2 shadow-md hover:brightness-105 active:scale-95 transition-all" id="add-main-btn" onclick="initAdd()" type="button">
+<span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+<span>ADD TO BASKET</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<script>
+    // Reactive State
+    let currentQty = 1;
+    let unitPrice = 24;
+    let currentWeight = '250 g';
+    let isWishlisted = false;
+
+    function selectWeight(weight, price, strike, elem) {
+      unitPrice = price;
+      currentWeight = weight;
+
+      // Update Top Pricing block
+      document.getElementById('price-display').innerText = '₹' + price;
+      document.getElementById('strike-display').innerText = '₹' + strike;
+      
+      // Update Sticky Bottom Bar
+      updateBottomSummary();
+
+      // Update Radio Chips visual state
+      document.querySelectorAll('.weight-chip').forEach(chip => {
+        chip.classList.remove('border-2', 'border-primary', 'bg-primary/5');
+        chip.classList.add('border', 'border-outline-variant/60', 'bg-surface-container-lowest');
+        chip.setAttribute('aria-checked', 'false');
+      });
+
+      elem.classList.remove('border', 'border-outline-variant/60', 'bg-surface-container-lowest');
+      elem.classList.add('border-2', 'border-primary', 'bg-primary/5');
+      elem.setAttribute('aria-checked', 'true');
+    }
+
+    function initAdd() {
+      currentQty = 1;
+      document.getElementById('quantity-count').innerText = currentQty;
+      document.getElementById('add-main-btn').classList.add('hidden');
+      document.getElementById('cart-stepper').classList.remove('hidden');
+      document.getElementById('cart-stepper').classList.add('flex');
+      updateBottomSummary();
+    }
+
+    function updateCount(delta) {
+      currentQty += delta;
+      if (currentQty <= 0) {
+        currentQty = 0;
+        document.getElementById('cart-stepper').classList.remove('flex');
+        document.getElementById('cart-stepper').classList.add('hidden');
+        document.getElementById('add-main-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('quantity-count').innerText = currentQty;
+      }
+      updateBottomSummary();
+    }
+
+    function updateBottomSummary() {
+      const total = (currentQty > 0 ? currentQty : 1) * unitPrice;
+      document.getElementById('bottom-total-price').innerText = '₹' + total;
+      document.getElementById('bottom-unit-size').innerText = '(' + (currentQty > 1 ? currentQty + ' × ' : '') + currentWeight + ')';
+    }
+
+    function toggleWishlist() {
+      isWishlisted = !isWishlisted;
+      const icon = document.getElementById('wishlist-icon');
+      if (isWishlisted) {
+        icon.classList.add('material-symbols-fill', 'text-error');
+      } else {
+        icon.classList.remove('material-symbols-fill', 'text-error');
+      }
+    }
+
+    function quickAddPair(btn) {
+      btn.innerText = 'ADDED ✓';
+      btn.classList.remove('border-primary', 'text-primary');
+      btn.classList.add('bg-primary', 'text-white');
+      setTimeout(() => {
+        btn.innerText = '1 in cart';
+      }, 1200);
+    }
+  </script>
+</body></html>

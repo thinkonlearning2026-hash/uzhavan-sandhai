@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Reports &amp; Financial Analytics - Fresh Basket Fulfillment</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration Verbatim -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error-container": "#93000a",
+            "surface-container": "#eaedff",
+            "outline": "#6e7b6c",
+            "on-tertiary-fixed": "#410002",
+            "error": "#ba1a1a",
+            "on-background": "#131b2e",
+            "background": "#faf8ff",
+            "surface-dim": "#d2d9f4",
+            "on-error": "#ffffff",
+            "primary-fixed": "#7ffc97",
+            "on-primary-fixed": "#002109",
+            "surface-tint": "#006e2d",
+            "on-secondary-fixed-variant": "#783200",
+            "secondary-container": "#fd761a",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#341100",
+            "outline-variant": "#bdcaba",
+            "primary": "#006b2c",
+            "surface-variant": "#dae2fd",
+            "secondary-fixed-dim": "#ffb690",
+            "on-surface-variant": "#3e4a3d",
+            "on-tertiary-container": "#fffbff",
+            "tertiary-container": "#e02928",
+            "primary-fixed-dim": "#62df7d",
+            "tertiary-fixed": "#ffdad6",
+            "on-primary-container": "#f7fff2",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed-variant": "#93000b",
+            "inverse-on-surface": "#eef0ff",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#dae2fd",
+            "surface-container-low": "#f2f3ff",
+            "surface-bright": "#faf8ff",
+            "primary-container": "#00873a",
+            "on-primary-fixed-variant": "#005320",
+            "secondary-fixed": "#ffdbca",
+            "on-surface": "#131b2e",
+            "on-secondary-container": "#5c2400",
+            "tertiary": "#bb0112",
+            "tertiary-fixed-dim": "#ffb4ab",
+            "inverse-primary": "#62df7d",
+            "on-tertiary": "#ffffff",
+            "secondary": "#9d4300",
+            "on-primary": "#ffffff",
+            "surface-container-high": "#e2e7ff",
+            "inverse-surface": "#283044",
+            "surface": "#faf8ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin-desktop": "2rem",
+            "margin": "1rem",
+            "space-xl": "2rem",
+            "gutter-desktop": "1.5rem",
+            "space-md": "0.75rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "numeric-metric": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "numeric-metric": ["1.75rem", { "lineHeight": "2rem", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "headline-xl-mobile": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-md": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "headline-md": ["1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["0.875rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-sm": ["1.125rem", { "lineHeight": "1.5rem", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-xl": ["2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased font-body-md text-body-md overflow-x-hidden">
+<!-- ================= TOP NAV BAR (Shared Component Anchor) ================= -->
+<header class="docked full-width top-0 z-40 sticky border-b border-outline-variant dark:border-outline shadow-sm bg-surface-container-lowest dark:bg-inverse-surface">
+<div class="flex items-center justify-between px-gutter-desktop h-16 w-full">
+<!-- Left: Brand Logo & Location Anchor -->
+<div class="flex items-center gap-space-lg">
+<div class="flex items-center gap-space-sm">
+<div class="h-9 w-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">shopping_basket</span>
+</div>
+<span class="text-headline-sm font-headline-sm font-bold text-primary dark:text-inverse-primary tracking-tight">
+            Fresh Basket Fulfillment
+          </span>
+</div>
+<div class="hidden lg:flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary text-[18px]">location_on</span>
+<span>Koramangala Hub 04 • Bengaluru</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-label-sm font-label-sm bg-primary-container text-on-primary-container font-semibold">Active SLA 98.4%</span>
+</div>
+</div>
+<!-- Center: Quick Search Bar -->
+<div class="hidden md:flex items-center w-80 relative">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full pl-9 pr-12 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-sm font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-on-surface" placeholder="Search by SKU, Order ID, HSN code..." type="text"/>
+<span class="absolute right-2 px-1.5 py-0.5 rounded text-[10px] bg-surface-container text-on-surface-variant border border-outline-variant font-mono">⌘K</span>
+</div>
+<!-- Right Actions: Secondary Audio, Alerts, Dark store profile -->
+<div class="flex items-center gap-space-md">
+<!-- Trail actions -->
+<button class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors duration-150 active:scale-[0.98]" title="Audio alerts active">
+<span class="material-symbols-outlined">volume_up</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-surface-container-lowest"></span>
+</button>
+<button class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors duration-150 active:scale-[0.98]" title="Notifications">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary-container ring-2 ring-surface-container-lowest"></span>
+</button>
+<button class="hidden sm:flex p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors duration-150 active:scale-[0.98]" title="Storefront Sync">
+<span class="material-symbols-outlined">storefront</span>
+</button>
+<button class="hidden sm:flex p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors duration-150 active:scale-[0.98]" title="Quick Filter Configuration">
+<span class="material-symbols-outlined">tune</span>
+</button>
+<!-- Trailing Primary Action -->
+<button class="hidden xl:flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-secondary-container text-on-secondary font-label-md text-label-md font-semibold hover:bg-secondary transition-colors duration-150 active:scale-[0.98] shadow-sm">
+<span class="material-symbols-outlined text-[16px]">priority_high</span>
+<span>Create Emergency Batch</span>
+</button>
+<div class="h-6 w-[1px] bg-outline-variant"></div>
+<!-- Rajesh Gowda Profile Block -->
+<div class="flex items-center gap-space-sm pl-1">
+<div class="relative w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Close up professional portrait of Rajesh Gowda, a south Indian floor manager in modern dark-store operations, wearing an emerald green fulfillment apron over a clean polo shirt, looking confident and attentive against brightly organized high-tech grocery warehouse shelving illuminated by cool neutral LED lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDsrtaoZOl-G6wwlUOgYoiptNtZGftxClTx8zEbgZX_yeQvKEBPB7CjbwRS-bNp0DoD0lTftxKnObSr5G1glheBB8_mr11j6xG9Om_YypcTol8x2F9XREoG0jmaIIxR468TvZTj9WjVmqgQgqNG61SO24LNsju1rHtNBU4dUxpY9IBj-j8lmYj10UDj2IQ63KsFTlAuJrKGAf-WlAH-pSV_e-NvUunxaxc6qKW572uBV0mbZfg7zjf"/>
+</div>
+<div class="hidden 2xl:flex flex-col text-left">
+<span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Rajesh Gowda</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Floor Manager</span>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- ================= MAIN APP WRAPPER ================= -->
+<div class="flex min-h-[calc(100vh-4rem)]">
+<!-- ================= SIDE NAV BAR (Shared Component Anchor) ================= -->
+<aside class="w-60 flex flex-col justify-between py-space-md px-space-sm border-r border-outline-variant dark:border-outline h-[calc(100vh-4rem)] fixed left-0 top-16 z-30 bg-surface-container-low dark:bg-surface-container-lowest">
+<!-- Hub Header Info -->
+<div class="px-space-md py-space-xs mb-space-sm">
+<div class="flex items-center gap-2">
+<div class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></div>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Koramangala Hub 04</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Dark Store #04 • Active SLA 98.4%</p>
+</div>
+<!-- Navigation Links (With Analytics strictly active) -->
+<nav class="flex-1 space-y-1 overflow-y-auto custom-scrollbar pr-1">
+<!-- Live Queue -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+<span>Live Queue</span>
+</a>
+<!-- Orders -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">local_mall</span>
+<span>Orders</span>
+</a>
+<!-- Inventory -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span>Inventory</span>
+</a>
+<!-- Products -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">shopping_basket</span>
+<span>Products</span>
+</a>
+<!-- Categories -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">category</span>
+<span>Categories</span>
+</a>
+<!-- Riders -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">pedal_bike</span>
+<span>Riders</span>
+</a>
+<!-- Fleet Dispatch -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+<span>Fleet Dispatch</span>
+</a>
+<!-- Analytics / Reports (STRICTLY ACTIVE per JSON style_active_navigation) -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-sm active:scale-[0.98] transition-all duration-100 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">bar_chart</span>
+<span>Analytics</span>
+</a>
+<!-- Staff -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+<span>Staff</span>
+</a>
+<!-- Settings -->
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+<!-- CTA from JSON -->
+<div class="pt-space-sm pb-space-xs">
+<button class="w-full flex items-center justify-center gap-1.5 py-2 px-space-md rounded-lg border border-primary text-primary hover:bg-primary hover:text-on-primary font-label-md text-label-md font-semibold transition-all duration-150 active:scale-[0.98]">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add New SKU</span>
+</button>
+</div>
+</nav>
+<!-- SideNav Footers -->
+<div class="pt-space-sm border-t border-outline-variant space-y-1">
+<a class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">support_agent</span>
+<span>Help Desk</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px] text-primary">check_circle</span>
+<span class="text-on-surface font-semibold">System Status</span>
+<span class="ml-auto w-2 h-2 rounded-full bg-primary"></span>
+</a>
+</div>
+</aside>
+<!-- ================= MAIN CONTENT CANVAS ================= -->
+<main class="ml-60 flex-1 px-margin-desktop py-space-lg max-w-[1600px] w-[calc(100%-15rem)]">
+<!-- 1. HEADER & ACTIONS BAR -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md mb-space-lg pb-space-md border-b border-outline-variant">
+<div>
+<div class="flex items-center gap-2">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Reports &amp; Financial Analytics</h1>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-primary/10 text-primary border border-primary/20 font-bold uppercase tracking-wider">Audit Ready</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Koramangala Dark Store #04 • Consolidated operational, tax &amp; wastage audit • Real-time synchronization
+          </p>
+</div>
+<!-- Controls: Date Range, Comparison Toggle, Action Buttons -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Date Pill Selector -->
+<div class="inline-flex items-center bg-surface-container-lowest border border-outline-variant rounded-lg p-0.5 shadow-sm text-label-md font-label-md">
+<button class="px-2.5 py-1 text-on-surface-variant hover:text-on-surface rounded transition-colors">Today</button>
+<button class="px-2.5 py-1 text-on-surface-variant hover:text-on-surface rounded transition-colors">Yesterday</button>
+<button class="px-2.5 py-1 text-on-surface-variant hover:text-on-surface rounded transition-colors">Last 7D</button>
+<button class="px-3 py-1 bg-primary text-on-primary font-semibold rounded shadow-xs flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px]">calendar_today</span>
+<span>Oct 1 - Oct 31, 2024</span>
+</button>
+</div>
+<!-- Comparison Tag -->
+<div class="hidden 2xl:flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary text-[16px]">trending_up</span>
+<span>vs Prev Month (<strong class="text-primary">+14.2% YoY</strong>)</span>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-xs">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold transition-all duration-150 active:scale-[0.98] shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">table_view</span>
+<span>Export Excel</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold transition-all duration-150 active:scale-[0.98] shadow-sm">
+<span class="material-symbols-outlined text-error text-[18px]">picture_as_pdf</span>
+<span>Export PDF</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-medium transition-all duration-150 active:scale-[0.98]">
+<span class="material-symbols-outlined text-[18px]">schedule_send</span>
+<span class="hidden sm:inline">Schedule</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 2. REPORT TYPE SEGMENTED TABS -->
+<div class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-space-sm mb-space-lg border-b border-outline-variant">
+<!-- Sales & Revenue (Active) -->
+<button class="flex items-center gap-2 px-space-md py-2 rounded-lg bg-surface-container-lowest border-2 border-primary text-primary font-label-md text-label-md font-bold shadow-sm whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">payments</span>
+<span>Sales &amp; Revenue</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-primary-container text-on-primary-container">₹38.4L GMV</span>
+</button>
+<!-- Products Performance -->
+<button class="flex items-center gap-2 px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-surface border border-transparent font-label-md text-label-md font-medium transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px]">inventory</span>
+<span>Products Performance</span>
+</button>
+<!-- Category Mix -->
+<button class="flex items-center gap-2 px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-surface border border-transparent font-label-md text-label-md font-medium transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px]">pie_chart</span>
+<span>Category Mix</span>
+</button>
+<!-- GST & Tax Filing -->
+<button class="flex items-center gap-2 px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-surface border border-transparent font-label-md text-label-md font-medium transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+<span>GST &amp; Tax Filing</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface-variant">GSTR-1 Ready</span>
+</button>
+<!-- Payments Reconciliation -->
+<button class="flex items-center gap-2 px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-surface border border-transparent font-label-md text-label-md font-medium transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+<span>Payments &amp; Gateway Rec</span>
+</button>
+<!-- Wastage & Expiry Spoilage -->
+<button class="flex items-center gap-2 px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-surface border border-transparent font-label-md text-label-md font-medium transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px] text-error">delete_sweep</span>
+<span>Wastage &amp; Expiry Spoilage</span>
+<span class="w-2 h-2 rounded-full bg-error"></span>
+</button>
+</div>
+<!-- 3. EXECUTIVE METRIC KPI CARDS (Bento Grid 4 Cards) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-lg">
+<!-- Card 1: Gross Merchandising Value -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Gross Merchandising Value</p>
+<h3 class="font-numeric-metric text-numeric-metric text-on-surface mt-1 tracking-tight">₹38,42,890</h3>
+</div>
+<span class="px-2 py-1 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span> +18.4%
+            </span>
+</div>
+<!-- Sparkline representation -->
+<div class="mt-space-md pt-2 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Gross Volume / कुल बिक्री</span>
+<div class="h-6 w-24">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 100 24">
+<path d="M0,18 Q20,15 35,9 T70,12 T100,2" fill="none" stroke="#00873a" stroke-linecap="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Card 2: Total Orders Delivered -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Total Orders Delivered</p>
+<h3 class="font-numeric-metric text-numeric-metric text-on-surface mt-1 tracking-tight">14,820 <span class="font-headline-sm text-headline-sm font-normal text-on-surface-variant">pkts</span></h3>
+</div>
+<span class="px-2 py-1 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span> +9.2%
+            </span>
+</div>
+<div class="mt-space-md pt-2 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Avg Order Value: <strong class="text-on-surface">₹259.30</strong></span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">SLA: 11.2 min</span>
+</div>
+</div>
+<!-- Card 3: Blended GST Collected -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Blended GST Collected</p>
+<h3 class="font-numeric-metric text-numeric-metric text-on-surface mt-1 tracking-tight">₹2,14,350</h3>
+</div>
+<span class="px-2 py-1 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface-variant font-semibold">
+              Oct Period
+            </span>
+</div>
+<div class="mt-space-md pt-2 border-t border-outline-variant flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-on-surface-variant">CGST ₹98.2K</span>
+<span class="text-on-surface-variant">•</span>
+<span class="text-on-surface-variant">SGST ₹98.2K</span>
+<span class="text-on-surface-variant">•</span>
+<span class="text-on-surface-variant">IGST ₹17.9K</span>
+</div>
+</div>
+<!-- Card 4: Dark Store Wastage / Spoilage -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl border border-outline-variant shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Wastage / Perishable Loss</p>
+<h3 class="font-numeric-metric text-numeric-metric text-on-surface mt-1 tracking-tight">₹31,240</h3>
+</div>
+<span class="px-2 py-1 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-bold flex items-center gap-0.5">
+              0.81% GMV
+            </span>
+</div>
+<div class="mt-space-md pt-2 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Benchmark &lt; 1.20% Target</span>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-primary/10 text-primary font-semibold">Target Met ✓</span>
+</div>
+</div>
+</div>
+<!-- 4. VISUAL ANALYTICS SECTION (Two Complementary High-Density Visualizations) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-md mb-space-lg">
+<!-- Left Card: Revenue & Hourly Dispatch Rush Profile (7 Cols) -->
+<div class="xl:col-span-7 bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md shadow-sm">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Hourly Dispatch Velocity &amp; Revenue Surge</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Peak dark-store packing rush windows (06:00 to 23:00 hrs IST)</p>
+</div>
+<div class="flex items-center gap-space-sm text-label-sm font-label-sm">
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-primary"></span> GMV (₹ Thousands)</span>
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-secondary-container"></span> Returned / RTO</span>
+</div>
+</div>
+<!-- SVG Bar & Rush Profile Chart -->
+<div class="relative w-full h-64 pt-2">
+<!-- Grid lines -->
+<div class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
+<div class="border-b border-outline"></div>
+<div class="border-b border-outline"></div>
+<div class="border-b border-outline"></div>
+<div class="border-b border-outline"></div>
+<div class="border-b border-outline"></div>
+</div>
+<!-- SVG Visual Bars -->
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 700 200">
+<defs>
+<lineargradient id="barGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#00873a"></stop>
+<stop offset="100%" stop-color="#7ffc97"></stop>
+</lineargradient>
+<lineargradient id="rushGlow" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#fd761a" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#fd761a" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Peak zone shading (Breakfast & Dinner) -->
+<rect fill="url(#rushGlow)" height="190" rx="4" width="130" x="80" y="0"></rect>
+<rect fill="url(#rushGlow)" height="190" rx="4" width="170" x="470" y="0"></rect>
+<!-- Hourly Bars (6am to 11pm) -->
+<!-- 06:00 -->
+<rect fill="#6e7b6c" height="50" opacity="0.6" rx="3" width="16" x="25" y="140"></rect>
+<!-- 07:00 -->
+<rect fill="url(#barGrad)" height="80" rx="3" width="16" x="60" y="110"></rect>
+<!-- 08:00 (Rush 1) -->
+<rect fill="url(#barGrad)" height="145" rx="3" width="16" x="95" y="45"></rect>
+<rect fill="#fd761a" height="6" rx="1" width="16" x="95" y="38"></rect>
+<!-- 09:00 (Peak 1) -->
+<rect fill="#006b2c" height="170" rx="3" width="16" x="130" y="20"></rect>
+<rect fill="#fd761a" height="7" rx="1" width="16" x="130" y="12"></rect>
+<!-- 10:00 -->
+<rect fill="url(#barGrad)" height="135" rx="3" width="16" x="165" y="55"></rect>
+<!-- 11:00 -->
+<rect fill="url(#barGrad)" height="105" rx="3" width="16" x="200" y="85"></rect>
+<!-- 12:00 -->
+<rect fill="url(#barGrad)" height="85" rx="3" width="16" x="235" y="105"></rect>
+<!-- 13:00 (Lunch) -->
+<rect fill="url(#barGrad)" height="100" rx="3" width="16" x="270" y="90"></rect>
+<!-- 14:00 -->
+<rect fill="url(#barGrad)" height="65" rx="3" width="16" x="305" y="125"></rect>
+<!-- 15:00 -->
+<rect fill="url(#barGrad)" height="60" rx="3" width="16" x="340" y="130"></rect>
+<!-- 16:00 (Tea rush) -->
+<rect fill="url(#barGrad)" height="95" rx="3" width="16" x="375" y="95"></rect>
+<!-- 17:00 -->
+<rect fill="url(#barGrad)" height="110" rx="3" width="16" x="410" y="80"></rect>
+<!-- 18:00 (Dinner Rush begins) -->
+<rect fill="url(#barGrad)" height="150" rx="3" width="16" x="445" y="40"></rect>
+<!-- 19:00 -->
+<rect fill="#006b2c" height="165" rx="3" width="16" x="480" y="25"></rect>
+<!-- 20:00 (Peak Dinner) -->
+<rect fill="#006b2c" height="175" rx="3" width="16" x="515" y="15"></rect>
+<rect fill="#fd761a" height="6" rx="1" width="16" x="515" y="8"></rect>
+<!-- 21:00 -->
+<rect fill="#006b2c" height="160" rx="3" width="16" x="550" y="30"></rect>
+<!-- 22:00 (Late Night Munchies) -->
+<rect fill="url(#barGrad)" height="130" rx="3" width="16" x="585" y="60"></rect>
+<!-- 23:00 -->
+<rect fill="url(#barGrad)" height="75" rx="3" width="16" x="620" y="115"></rect>
+<!-- 00:00 -->
+<rect fill="#6e7b6c" height="35" opacity="0.6" rx="3" width="16" x="655" y="155"></rect>
+<!-- Trend overlay line -->
+<path d="M 33 140 Q 95 30, 138 20 T 243 105 T 383 95 T 523 15 T 663 155" fill="none" stroke="#fd761a" stroke-dasharray="4,3" stroke-width="2"></path>
+</svg>
+</div>
+<!-- Bottom axis tags -->
+<div class="flex justify-between items-center text-label-sm font-label-sm text-on-surface-variant pt-2 border-t border-outline-variant">
+<span>06:00 (Store Open)</span>
+<span class="text-secondary font-bold">⚡ 08:30 - 10:30 AM Morning Spike</span>
+<span>15:00 Lull</span>
+<span class="text-secondary font-bold">🔥 19:30 - 21:30 PM Dinner Surge</span>
+<span>00:00 (Cutoff)</span>
+</div>
+</div>
+<!-- Right Card: Category Mix & Payment Breakdown (5 Cols) -->
+<div class="xl:col-span-5 bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Category Sales vs Settlement</h2>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">Oct 2024 Audit</span>
+</div>
+<!-- Category Progress Bars -->
+<div class="space-y-3 pt-1">
+<div>
+<div class="flex justify-between text-body-sm font-body-sm mb-1">
+<span class="font-semibold text-on-surface flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span> Fresh Fruits &amp; Veggies
+                  </span>
+<span class="font-bold text-on-surface">32% <span class="text-on-surface-variant font-normal">(₹12.29L)</span></span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 32%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-sm font-body-sm mb-1">
+<span class="font-semibold text-on-surface flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-fixed-dim"></span> Dairy, Bread &amp; Eggs
+                  </span>
+<span class="font-bold text-on-surface">24% <span class="text-on-surface-variant font-normal">(₹9.22L)</span></span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary-fixed-dim h-full rounded-full" style="width: 24%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-sm font-body-sm mb-1">
+<span class="font-semibold text-on-surface flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container"></span> Atta, Rice &amp; Staples
+                  </span>
+<span class="font-bold text-on-surface">20% <span class="text-on-surface-variant font-normal">(₹7.68L)</span></span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary-container h-full rounded-full" style="width: 20%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-sm font-body-sm mb-1">
+<span class="font-semibold text-on-surface flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span> Munchies &amp; Instant Foods
+                  </span>
+<span class="font-bold text-on-surface">16% <span class="text-on-surface-variant font-normal">(₹6.15L)</span></span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 16%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-body-sm font-body-sm mb-1">
+<span class="font-semibold text-on-surface flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-outline"></span> Personal &amp; Cleaning
+                  </span>
+<span class="font-bold text-on-surface">8% <span class="text-on-surface-variant font-normal">(₹3.07L)</span></span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-outline h-full rounded-full" style="width: 8%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom: Payment Gateway Distribution Tiers -->
+<div class="mt-space-md pt-space-sm border-t border-outline-variant">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold tracking-wider mb-2">Payment Reconciliation Mix</p>
+<div class="grid grid-cols-4 gap-2 text-center">
+<div class="bg-surface-container-low p-2 rounded-lg border border-outline-variant">
+<span class="text-headline-sm font-headline-sm font-bold text-primary block leading-none">74%</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">UPI (GPay/PhPe)</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded-lg border border-outline-variant">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface block leading-none">14%</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Cards/Razorpay</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded-lg border border-outline-variant">
+<span class="text-headline-sm font-headline-sm font-bold text-secondary block leading-none">8%</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Cash on Deliv.</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded-lg border border-outline-variant">
+<span class="text-headline-sm font-headline-sm font-bold text-primary-container block leading-none">4%</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">FreshWallet</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. DETAILED AUDIT & TRANSACTION RECONCILIATION LEDGER -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden mb-space-xl">
+<!-- Table Toolbar & Filters -->
+<div class="p-space-md border-b border-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-bright">
+<div class="flex items-center gap-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Detailed Transaction &amp; Reconciliation Ledger</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Audited sub-15 min customer fulfillments with tax breakdown</p>
+</div>
+<span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-bold">
+              1,482 Settled Today
+            </span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Search field -->
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-2.5 top-2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-body-sm font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="Search Order, Route, Cust..." type="text"/>
+</div>
+<!-- Category Filter Dropdown -->
+<select class="py-1.5 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary">
+<option>All Categories</option>
+<option>Fresh Veggies &amp; Fruits</option>
+<option>Dairy, Bread &amp; Eggs</option>
+<option>Atta, Rice &amp; Staples</option>
+<option>Instant Foods &amp; Munchies</option>
+</select>
+<!-- Payment Gateway Status -->
+<select class="py-1.5 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-body-sm font-body-sm text-on-surface focus:outline-none focus:border-primary">
+<option>All Statuses</option>
+<option>Settled</option>
+<option>Reconciled</option>
+<option>Refunded / Returned</option>
+</select>
+<!-- Table Column Config Button -->
+<button class="p-1.5 rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface-variant" title="Customize Columns">
+<span class="material-symbols-outlined text-[20px]">view_column</span>
+</button>
+</div>
+</div>
+<!-- Data Grid Table -->
+<div class="overflow-x-auto custom-scrollbar">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">
+<th class="py-3 px-space-md">Date &amp; Time</th>
+<th class="py-3 px-space-md">Order / Invoice ID</th>
+<th class="py-3 px-space-md">Customer &amp; Drop Route</th>
+<th class="py-3 px-space-md">Items &amp; SKU Mix</th>
+<th class="py-3 px-space-md text-right">Gross (₹)</th>
+<th class="py-3 px-space-md text-right">Discount</th>
+<th class="py-3 px-space-md text-right">GST (HSN)</th>
+<th class="py-3 px-space-md text-right">Net Settlement</th>
+<th class="py-3 px-space-md">Payment Mode</th>
+<th class="py-3 px-space-md text-center">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-space-md whitespace-nowrap text-on-surface">
+<div class="font-medium">31 Oct, 18:42</div>
+<div class="text-[11px] text-on-surface-variant font-mono">11m pick-to-drop</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-mono text-primary font-bold">
+                  #FB-89421
+                  <div class="text-[10px] text-on-surface-variant uppercase">INV-BLR-04-9912</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="font-semibold text-on-surface">Ananya Iyer</div>
+<div class="text-on-surface-variant text-[12px] truncate max-w-[180px]">Koramangala 5th Block, 80ft Rd</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm font-medium">
+                    6 items
+                  </span>
+<div class="text-on-surface-variant text-[11px] mt-0.5 truncate max-w-[200px]">Palak 250g, Amul Taaza 1L, Onion 1kg</div>
+</td>
+<td class="py-3 px-space-md text-right font-semibold text-on-surface">₹482.00</td>
+<td class="py-3 px-space-md text-right text-primary font-medium">-₹40.00</td>
+<td class="py-3 px-space-md text-right text-on-surface-variant">
+<div>₹21.40</div>
+<span class="text-[10px] text-on-surface-variant font-mono">5% / 12%</span>
+</td>
+<td class="py-3 px-space-md text-right font-bold text-on-surface font-mono">₹463.40</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-medium">
+<span class="material-symbols-outlined text-[14px]">qr_code_2</span> UPI • PhonePe
+                  </span>
+</td>
+<td class="py-3 px-space-md text-center whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-primary-container text-on-primary-container font-semibold">
+<span class="material-symbols-outlined text-[13px]">done_all</span> Settled
+                  </span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-space-md whitespace-nowrap text-on-surface">
+<div class="font-medium">31 Oct, 18:38</div>
+<div class="text-[11px] text-on-surface-variant font-mono">09m pick-to-drop</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-mono text-primary font-bold">
+                  #FB-89420
+                  <div class="text-[10px] text-on-surface-variant uppercase">INV-BLR-04-9911</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="font-semibold text-on-surface">Vikramaditya Rao</div>
+<div class="text-on-surface-variant text-[12px] truncate max-w-[180px]">ST Bed Layout, Koramangala 4th</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm font-medium">
+                    12 items
+                  </span>
+<div class="text-on-surface-variant text-[11px] mt-0.5 truncate max-w-[200px]">Aashirvaad Atta 5kg, Fortune Oil 1L</div>
+</td>
+<td class="py-3 px-space-md text-right font-semibold text-on-surface">₹1,240.00</td>
+<td class="py-3 px-space-md text-right text-primary font-medium">-₹120.00</td>
+<td class="py-3 px-space-md text-right text-on-surface-variant">
+<div>₹64.20</div>
+<span class="text-[10px] text-on-surface-variant font-mono">5% / 18%</span>
+</td>
+<td class="py-3 px-space-md text-right font-bold text-on-surface font-mono">₹1,184.20</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary font-medium">
+<span class="material-symbols-outlined text-[14px]">account_balance</span> UPI • GPay
+                  </span>
+</td>
+<td class="py-3 px-space-md text-center whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-primary-container text-on-primary-container font-semibold">
+<span class="material-symbols-outlined text-[13px]">done_all</span> Settled
+                  </span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-space-md whitespace-nowrap text-on-surface">
+</td><td class="py-3 px-space-md whitespace-nowrap text-on-surface">
+<div class="font-medium">31 Oct, 18:31</div>
+<div class="text-[11px] text-on-surface-variant font-mono">14m pick-to-drop</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-mono text-primary font-bold">
+                  #FB-89419
+                  <div class="text-[10px] text-on-surface-variant uppercase">INV-BLR-04-9910</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="font-semibold text-on-surface">Pooja Venkatesh</div>
+<div class="text-on-surface-variant text-[12px] truncate max-w-[180px]">Ejipura Main Road, Near Signal</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm font-medium">
+                    3 items
+                  </span>
+<div class="text-on-surface-variant text-[11px] mt-0.5 truncate max-w-[200px]">Epigamia Greek Yogurt (2x), Berries</div>
+</td>
+<td class="py-3 px-space-md text-right font-semibold text-on-surface">₹245.00</td>
+<td class="py-3 px-space-md text-right text-on-surface-variant font-medium">₹0.00</td>
+<td class="py-3 px-space-md text-right text-on-surface-variant">
+<div>₹12.25</div>
+<span class="text-[10px] text-on-surface-variant font-mono">5% Dairy</span>
+</td>
+<td class="py-3 px-space-md text-right font-bold text-on-surface font-mono">₹257.25</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-[14px]">credit_card</span> Credit Card • HDFC
+                  </span>
+</td>
+<td class="py-3 px-space-md text-center whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container-highest text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[13px]">sync</span> Reconciled
+                  </span>
+</td>
+</tr>
+<!-- Row 4 (Partial Refund / Damaged Perishable) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors bg-error-container/20">
+<td class="py-3 px-space-md whitespace-nowrap text-on-surface">
+<div class="font-medium">31 Oct, 18:24</div>
+<div class="text-[11px] text-error font-mono">Damaged in transit</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-mono text-error font-bold">
+                  #FB-89418
+                  <div class="text-[10px] text-error uppercase">REFUND-BLR-04-102</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="font-semibold text-on-surface">Karthik Narayanan</div>
+<div class="text-on-surface-variant text-[12px] truncate max-w-[180px]">Sony World Junction, Koramangala</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-error/10 text-error text-label-sm font-label-sm font-medium">
+                    2 items (Spoiled)
+                  </span>
+<div class="text-error text-[11px] mt-0.5 truncate max-w-[200px]">Organic Avocados 2pc, Eggs 6pc (Cracked)</div>
+</td>
+<td class="py-3 px-space-md text-right font-semibold text-on-surface">₹320.00</td>
+<td class="py-3 px-space-md text-right text-on-surface-variant font-medium">₹0.00</td>
+<td class="py-3 px-space-md text-right text-error">
+<div>-₹16.00</div>
+<span class="text-[10px] text-error font-mono">Rev. GST</span>
+</td>
+<td class="py-3 px-space-md text-right font-bold text-error font-mono">-₹320.00</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-error/10 text-error font-medium">
+<span class="material-symbols-outlined text-[14px]">undo</span> UPI Auto-Refund
+                  </span>
+</td>
+<td class="py-3 px-space-md text-center whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-error/10 text-error font-semibold">
+<span class="material-symbols-outlined text-[13px]">cancel</span> Refunded
+                  </span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-space-md whitespace-nowrap text-on-surface">
+<div class="font-medium">31 Oct, 18:19</div>
+<div class="text-[11px] text-on-surface-variant font-mono">08m express drop</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap font-mono text-primary font-bold">
+                  #FB-89417
+                  <div class="text-[10px] text-on-surface-variant uppercase">INV-BLR-04-9909</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="font-semibold text-on-surface">Rhea Sen</div>
+<div class="text-on-surface-variant text-[12px] truncate max-w-[180px]">Koramangala 3rd Block, 12th Main</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface text-label-sm font-label-sm font-medium">
+                    4 items
+                  </span>
+<div class="text-on-surface-variant text-[11px] mt-0.5 truncate max-w-[200px]">Coke Zero (2x), Lays Wafers, Dip</div>
+</td>
+<td class="py-3 px-space-md text-right font-semibold text-on-surface">₹195.00</td>
+<td class="py-3 px-space-md text-right text-primary font-medium">-₹15.00</td>
+<td class="py-3 px-space-md text-right text-on-surface-variant">
+<div>₹28.40</div>
+<span class="text-[10px] text-on-surface-variant font-mono">18% FMCG</span>
+</td>
+<td class="py-3 px-space-md text-right font-bold text-on-surface font-mono">₹208.40</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-fixed/50 text-secondary font-medium">
+<span class="material-symbols-outlined text-[14px]">local_atm</span> Cash on Delivery
+                  </span>
+</td>
+<td class="py-3 px-space-md text-center whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-primary-container text-on-primary-container font-semibold">
+<span class="material-symbols-outlined text-[13px]">done_all</span> Settled
+                  </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination Footer -->
+<div class="p-space-md border-t border-outline-variant flex flex-col sm:flex-row items-center justify-between gap-space-sm bg-surface-bright">
+<div class="flex items-center gap-space-sm text-body-sm font-body-sm text-on-surface-variant">
+<span>Showing <strong>1-10</strong> of <strong>1,482</strong> audited ledger entries</span>
+<span class="h-4 w-[1px] bg-outline-variant"></span>
+<div class="flex items-center gap-1">
+<span>Show:</span>
+<select class="py-1 px-2 rounded border border-outline-variant bg-surface-container-lowest text-on-surface text-label-sm font-label-sm focus:outline-none">
+<option selected="">25</option>
+<option>50</option>
+<option>100</option>
+</select>
+</div>
+</div>
+<!-- Pagination buttons -->
+<div class="flex items-center gap-1 text-label-md font-label-md">
+<button class="p-1.5 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container disabled:opacity-40" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded bg-primary text-on-primary font-bold">1</button>
+<button class="w-8 h-8 rounded hover:bg-surface-container text-on-surface font-medium">2</button>
+<button class="w-8 h-8 rounded hover:bg-surface-container text-on-surface font-medium">3</button>
+<span class="px-1 text-on-surface-variant">...</span>
+<button class="w-8 h-8 rounded hover:bg-surface-container text-on-surface font-medium">59</button>
+<button class="p-1.5 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Operational Footer Alert / Tax Notes -->
+<div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant flex flex-col md:flex-row items-start md:items-center justify-between gap-space-sm text-body-sm font-body-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">verified</span>
+<div>
+<span class="font-bold text-on-surface">GSTIN 29AAECF1289P1ZV • Karnataka Circle Registered</span>
+<p class="text-on-surface-variant text-[12px]">All figures reconciled with Razorpay settlement batch #SETTL-8849 and dark store physical barcode scan audits.</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Last Batch Push: <strong>18:45 IST</strong></span>
+<button class="px-2.5 py-1 rounded bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-semibold transition-colors">
+            Trigger Re-Audit
+          </button>
+</div>
+</div>
+</main>
+</div>
+</body></html>

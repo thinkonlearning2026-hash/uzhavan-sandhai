@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket - Dark Store Ops (Koramangala Hub 04)</title>
+<!-- Plus Jakarta Sans Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#ffffff",
+            "inverse-primary": "#62df7d",
+            "primary-fixed": "#7ffc97",
+            "on-primary-container": "#f7fff2",
+            "surface-tint": "#006e2d",
+            "surface-dim": "#d2d9f4",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#283044",
+            "on-primary-fixed-variant": "#005320",
+            "tertiary-fixed-dim": "#ffb4ab",
+            "on-surface-variant": "#3e4a3d",
+            "surface-container-low": "#f2f3ff",
+            "on-surface": "#131b2e",
+            "surface-bright": "#faf8ff",
+            "on-secondary-container": "#5c2400",
+            "surface-container": "#eaedff",
+            "tertiary-container": "#e02928",
+            "on-tertiary-fixed-variant": "#93000b",
+            "on-tertiary-fixed": "#410002",
+            "on-background": "#131b2e",
+            "primary-container": "#00873a",
+            "background": "#faf8ff",
+            "primary": "#006b2c",
+            "on-secondary-fixed-variant": "#783200",
+            "error-container": "#ffdad6",
+            "inverse-on-surface": "#eef0ff",
+            "tertiary": "#bb0112",
+            "on-tertiary": "#ffffff",
+            "surface": "#faf8ff",
+            "outline-variant": "#bdcaba",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#ffdbca",
+            "secondary-fixed-dim": "#ffb690",
+            "surface-variant": "#dae2fd",
+            "outline": "#6e7b6c",
+            "tertiary-fixed": "#ffdad6",
+            "on-secondary-fixed": "#341100",
+            "on-tertiary-container": "#fffbff",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#62df7d",
+            "surface-container-highest": "#dae2fd",
+            "surface-container-lowest": "#ffffff",
+            "secondary-container": "#fd761a",
+            "surface-container-high": "#e2e7ff",
+            "secondary": "#9d4300",
+            "on-primary-fixed": "#002109"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "gutter-desktop": "1.5rem",
+            "margin-desktop": "2rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem",
+            "space-md": "0.75rem"
+          },
+          "fontFamily": {
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "numeric-metric": ["Plus Jakarta Sans"],
+            "headline-xl-mobile": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-xl": ["2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "400" }],
+            "headline-lg": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "numeric-metric": ["1.75rem", { "lineHeight": "2rem", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "headline-xl-mobile": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-md": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "headline-sm": ["1.125rem", { "lineHeight": "1.5rem", "fontWeight": "600" }],
+            "headline-md": ["1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["0.875rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #bdcaba;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #6e7b6c;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface h-full flex flex-col font-body-md text-body-md overflow-hidden antialiased select-none">
+<!-- ========================================================================= -->
+<!-- SHARED COMPONENT: SideNavBar                                              -->
+<!-- ========================================================================= -->
+<aside class="fixed top-0 left-0 h-screen w-60 z-30 bg-surface-container-lowest border-r border-outline-variant shadow-sm flex flex-col justify-between p-space-md">
+<!-- Top Header & Brand -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm px-space-xs py-space-xs">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">shopping_basket</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md font-bold text-primary truncate leading-tight">Fresh Basket</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Dark Store Ops</span>
+</div>
+</div>
+<!-- Quick Action Scan CTA -->
+<button class="w-full flex items-center justify-center gap-space-xs py-space-sm px-space-md bg-primary-container text-on-primary-container rounded-lg font-label-md text-label-md hover:bg-primary active:scale-[0.98] transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">barcode_scanner</span>
+<span>Quick Scan [F2]</span>
+</button>
+<!-- Navigation Tabs -->
+<nav class="flex flex-col gap-1 mt-1">
+<!-- 0: Dashboard -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</div>
+</a>
+<!-- 1: Live Orders (ACTIVE) -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-container-high text-primary font-label-md text-label-md active:scale-[0.98] transition-all" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+<span>Live Orders</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm">42</span>
+</a>
+<!-- 2: Products -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span>Products</span>
+</div>
+</a>
+<!-- 3: Inventory -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">warehouse</span>
+<span>Inventory</span>
+</div>
+</a>
+<!-- 4: Customers -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>Customers</span>
+</div>
+</a>
+<!-- 5: Riders -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">sports_motorsports</span>
+<span>Riders</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">16</span>
+</a>
+<!-- 6: Reports -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">assessment</span>
+<span>Reports</span>
+</div>
+</a>
+<!-- 7: Settings -->
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</div>
+</a>
+</nav>
+</div>
+<!-- Footer Area: Shift Operator Card & Footer Links -->
+<div class="flex flex-col gap-2 pt-space-sm border-t border-outline-variant">
+<div class="p-2.5 rounded-lg bg-surface-container-low flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-bold text-xs flex-shrink-0">
+          RG
+        </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate">Rajesh Gowda</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Lead Dispatcher (Shift A)</span>
+</div>
+</div>
+<div class="flex flex-col gap-0.5">
+<a class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">help</span>
+<span>Help &amp; Support</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Log Out</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- ========================================================================= -->
+<!-- SHARED COMPONENT: TopNavBar                                               -->
+<!-- ========================================================================= -->
+<header class="flex justify-between items-center w-full pl-64 pr-space-lg py-space-sm h-16 sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant shadow-sm flex-shrink-0">
+<!-- Left: Global Search Palette -->
+<div class="flex items-center gap-space-md w-96">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span>
+<input class="w-full pl-9 pr-12 py-1.5 bg-surface text-on-surface rounded-lg border border-outline-variant font-body-sm text-body-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-outline" placeholder="Search orders by #ID, customer phone, SKU... [Ctrl+K]" type="text"/>
+<span class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm border border-outline-variant">⌘K</span>
+</div>
+</div>
+<!-- Center/Right Indicators: Store Badge, SLA Pill & Operational Shortcuts -->
+<div class="flex items-center gap-space-md">
+<!-- Store Selector Badge -->
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-md text-label-md text-on-surface">Koramangala Hub 04</span>
+<span class="text-xs text-on-surface-variant">•</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Online (Open)</span>
+</div>
+<!-- Real-Time SLA Metric -->
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant text-primary">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span class="font-label-md text-label-md">98.4% On-Time SLA</span>
+</div>
+<!-- Trailing Action Icons -->
+<div class="flex items-center gap-1 border-l border-outline-variant pl-space-md">
+<!-- Audio Notification Alert Toggle -->
+<button class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" title="Dispatch Audio Alert On">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-secondary rounded-full ring-2 ring-surface-container-lowest"></span>
+</button>
+<!-- Sound Waves active -->
+<button class="p-2 rounded-lg text-primary hover:bg-surface-container transition-all" title="Audio Chimes Enabled">
+<span class="material-symbols-outlined text-[20px]">volume_up</span>
+</button>
+<!-- Barcode Scanner Trigger Icon -->
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" title="Connect Handheld Scanner">
+<span class="material-symbols-outlined text-[20px]">barcode_scanner</span>
+</button>
+<!-- Quick Help -->
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" title="Quick Guides">
+<span class="material-symbols-outlined text-[20px]">help_outline</span>
+</button>
+</div>
+<!-- Shift Profile Avatar -->
+<div class="flex items-center gap-2 pl-2">
+<img class="w-8 h-8 rounded-full border border-primary object-cover" data-alt="Close up professional headshot of an Indian dark store logistics floor manager Rajesh Gowda wearing a green operations apron with an ID lanyard, brightly lit hyper-local fulfillment center setting with high key modern lighting and crisp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKr-L_NT8rz8hKXRR7ysIbQlf9cDZmSjdA7HjnV5Tuc_SZRedLDXk0ZTmJDFqjwhxSj0-hVSQrXZ-_Dez5Dv3OVaBX9z8a6zojggypJUq-sjwJZnvaJXxgzy4fxWmbUVJbw5MHrl6yReMOmUE06noJF38himWtMv8c3h7JsdU_u6tKdoKc_SJq5SPXygoxdczVDnhW3eD2elSydqI1fKnYq2C0RtNCWeDS7Dl8e3gAzKVuoKzlnXsl"/>
+</div>
+</div>
+</header>
+<!-- ========================================================================= -->
+<!-- MAIN STAGE: Split Screen Layout (65% Table / 35% Active Order Drawer)     -->
+<!-- ========================================================================= -->
+<div class="flex-1 flex overflow-hidden pl-60">
+<!-- LEFT SECTION (65% width): Fulfillment Queue & Data Grid -->
+<main class="w-[65%] flex flex-col bg-surface overflow-hidden border-r border-outline-variant">
+<!-- Sub-Header: Title, SLA sync ticker & View Segmented Controls -->
+<div class="p-space-lg pb-space-sm flex justify-between items-center bg-surface-container-lowest border-b border-outline-variant flex-shrink-0">
+<div>
+<div class="flex items-center gap-2">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Live Order Fulfillment</h1>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold animate-pulse">Auto-sync 3s</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Real-time picking, packing and dispatch queue • Sub-15 min SLA</p>
+</div>
+<!-- View Controls & Bulk Action -->
+<div class="flex items-center gap-2">
+<!-- Segmented Control: Table / Kanban -->
+<div class="p-0.5 rounded-lg bg-surface-container-high border border-outline-variant flex items-center">
+<button class="px-3 py-1 rounded-md bg-surface-container-lowest text-primary shadow-sm font-label-md text-label-md flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">view_list</span>
+<span>Table</span>
+</button>
+<button class="px-3 py-1 rounded-md text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5 hover:text-on-surface">
+<span class="material-symbols-outlined text-[16px]">view_kanban</span>
+<span>Kanban</span>
+</button>
+</div>
+<!-- Bulk Export CSV -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-all">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Export CSV</span>
+</button>
+</div>
+</div>
+<!-- Status Tabs with Counts -->
+<div class="flex items-center gap-1 px-space-lg pt-space-sm bg-surface-container-lowest border-b border-outline-variant overflow-x-auto flex-shrink-0">
+<button class="flex items-center gap-1.5 px-3 py-2 border-b-2 border-primary text-primary font-label-md text-label-md">
+<span>All</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-[11px]">42</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 border-b-2 border-transparent text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:border-outline-variant">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-ping"></span>
+<span>New</span>
+<span class="px-1.5 py-0.2 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[11px]">12</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 border-b-2 border-transparent text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:border-outline-variant">
+<span>Confirmed</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-[11px]">8</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 border-b-2 border-transparent text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:border-outline-variant">
+<span>Packed</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-[11px]">9</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 border-b-2 border-transparent text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:border-outline-variant">
+<span>Out for Delivery</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-[11px]">10</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 border-b-2 border-transparent text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:border-outline-variant">
+<span>Delivered</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-[11px]">184</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 border-b-2 border-transparent text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:border-outline-variant">
+<span>Cancelled</span>
+<span class="px-1.5 py-0.2 rounded-full bg-error-container text-on-error-container text-[11px]">3</span>
+</button>
+</div>
+<!-- Filter & Action Toolbar -->
+<div class="p-space-md flex items-center justify-between gap-3 bg-surface-bright border-b border-outline-variant flex-shrink-0">
+<div class="flex items-center gap-2 flex-wrap">
+<!-- Filter: Source -->
+<div class="flex items-center bg-surface-container-lowest border border-outline-variant rounded-lg px-2.5 py-1 text-on-surface font-label-sm text-label-sm">
+<span class="text-on-surface-variant mr-1.5">Source:</span>
+<select class="bg-transparent border-none text-on-surface p-0 pr-4 font-semibold text-xs focus:ring-0 cursor-pointer">
+<option>All Sources</option>
+<option>Consumer App</option>
+<option>POS Walk-in</option>
+</select>
+</div>
+<!-- Filter: Payment -->
+<div class="flex items-center bg-surface-container-lowest border border-outline-variant rounded-lg px-2.5 py-1 text-on-surface font-label-sm text-label-sm">
+<span class="text-on-surface-variant mr-1.5">Payment:</span>
+<select class="bg-transparent border-none text-on-surface p-0 pr-4 font-semibold text-xs focus:ring-0 cursor-pointer">
+<option>All Payments</option>
+<option>UPI Paid</option>
+<option>COD Pending</option>
+<option>Card Paid</option>
+</select>
+</div>
+<!-- Filter: SLA Status -->
+<div class="flex items-center bg-surface-container-lowest border border-outline-variant rounded-lg px-2.5 py-1 text-on-surface font-label-sm text-label-sm">
+<span class="text-on-surface-variant mr-1.5">SLA Risk:</span>
+<select class="bg-transparent border-none text-on-surface p-0 pr-4 font-semibold text-xs focus:ring-0 cursor-pointer">
+<option>All Timelines</option>
+<option>At Risk (&lt; 4m)</option>
+<option>Normal (&gt; 5m)</option>
+</select>
+</div>
+</div>
+<!-- Date Pill -->
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-sm text-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
+<span>Today, 24 Oct</span>
+</div>
+</div>
+<!-- Orders Data Table Container -->
+<div class="flex-1 overflow-y-auto custom-scrollbar">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider border-b border-outline-variant z-10">
+<tr>
+<th class="py-2.5 pl-4 pr-2 w-10">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 cursor-pointer" type="checkbox"/>
+</th>
+<th class="py-2.5 px-3">Order ID</th>
+<th class="py-2.5 px-3">Customer</th>
+<th class="py-2.5 px-3">Items</th>
+<th class="py-2.5 px-3">Amount</th>
+<th class="py-2.5 px-3">SLA Countdown</th>
+<th class="py-2.5 px-3">Assigned Rider</th>
+<th class="py-2.5 px-3">Status</th>
+<th class="py-2.5 pr-4 pl-2 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-sm text-body-sm">
+<!-- ROW 1: ACTIVE / SELECTED (#FB-88219) -->
+<tr class="bg-surface-container-high/60 hover:bg-surface-container-high border-l-4 border-l-primary cursor-pointer transition-colors">
+<td class="py-3 pl-4 pr-2">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-3">
+<div class="font-headline-sm text-headline-sm font-bold text-primary">#FB-88219</div>
+<div class="text-[11px] text-on-surface-variant">19:42 • iOS App</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">Rahul Sharma</div>
+<div class="text-[11px] text-on-surface-variant">+91 98451 22341</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-semibold text-on-surface">5 items</div>
+<div class="text-[11px] text-on-surface-variant truncate max-w-[120px]">Coriander, Milk, Atta...</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">₹436</div>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-primary-fixed text-on-primary-fixed-variant font-semibold">UPI Paid</span>
+</td>
+<td class="py-3 px-3">
+<!-- Late warning / urgent countdown -->
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold animate-pulse border border-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-[14px]">alarm</span>
+<span>03:14 mins</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px] font-bold">RK</div>
+<div class="truncate text-xs">
+<span class="font-medium text-on-surface">Ramesh K.</span>
+<span class="block text-[10px] text-primary font-bold">At Bay 2</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed border border-secondary-fixed-dim font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px]">inventory</span>
+<span>Packed</span>
+</span>
+</td>
+<td class="py-3 pr-4 pl-2 text-right">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 2: #FB-88225 (New Order) -->
+<tr class="hover:bg-surface-container-low cursor-pointer transition-colors">
+<td class="py-3 pl-4 pr-2">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">#FB-88225</div>
+<div class="text-[11px] text-on-surface-variant">19:44 • Android</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">Sneha Rao</div>
+<div class="text-[11px] text-on-surface-variant">+91 97412 88402</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-semibold text-on-surface">3 items</div>
+<div class="text-[11px] text-on-surface-variant truncate max-w-[120px]">Tomato, Nandini Milk...</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">₹182</div>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-primary-fixed text-on-primary-fixed-variant font-semibold">UPI Paid</span>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">timer</span>
+<span>07:42 mins</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="text-xs text-on-surface-variant italic">Unassigned</span>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px]">receipt_long</span>
+<span>New</span>
+</span>
+</td>
+<td class="py-3 pr-4 pl-2 text-right">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 3: #FB-88231 (Out for delivery) -->
+<tr class="hover:bg-surface-container-low cursor-pointer transition-colors">
+<td class="py-3 pl-4 pr-2">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">#FB-88231</div>
+<div class="text-[11px] text-on-surface-variant">19:35 • iOS App</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">Vikram Patil</div>
+<div class="text-[11px] text-on-surface-variant">+91 99002 11984</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-semibold text-on-surface">8 items</div>
+<div class="text-[11px] text-on-surface-variant truncate max-w-[120px]">Sunlite Oil, Atta 10kg...</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">₹1,240</div>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-secondary-fixed text-on-secondary-fixed font-semibold">COD Pending</span>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Dispatched</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center text-[10px] font-bold">MK</div>
+<div class="truncate text-xs">
+<span class="font-medium text-on-surface">Manoj K.</span>
+<span class="block text-[10px] text-on-surface-variant">En Route (1.2 km)</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant border border-outline-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px]">two_wheeler</span>
+<span>Out for Delivery</span>
+</span>
+</td>
+<td class="py-3 pr-4 pl-2 text-right">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 4: #FB-88238 (Picking in progress) -->
+<tr class="hover:bg-surface-container-low cursor-pointer transition-colors">
+<td class="py-3 pl-4 pr-2">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">#FB-88238</div>
+<div class="text-[11px] text-on-surface-variant">19:46 • Web Store</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">Ananya Iyer</div>
+<div class="text-[11px] text-on-surface-variant">+91 96200 44109</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-semibold text-on-surface">4 items</div>
+<div class="text-[11px] text-on-surface-variant truncate max-w-[120px]">Amul Butter, Cheese...</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">₹560</div>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-primary-fixed text-on-primary-fixed-variant font-semibold">UPI Paid</span>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">timer</span>
+<span>11:20 mins</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="text-xs text-on-surface-variant italic">Auto-matching...</span>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px]">shopping_cart</span>
+<span>Picking</span>
+</span>
+</td>
+<td class="py-3 pr-4 pl-2 text-right">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 5: #FB-88242 (Confirmed) -->
+<tr class="hover:bg-surface-container-low cursor-pointer transition-colors">
+<td class="py-3 pl-4 pr-2">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-4 h-4 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">#FB-88242</div>
+<div class="text-[11px] text-on-surface-variant">19:48 • POS Kiosk</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">Karthik Narang</div>
+<div class="text-[11px] text-on-surface-variant">+91 94480 32190</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-semibold text-on-surface">2 items</div>
+<div class="text-[11px] text-on-surface-variant truncate max-w-[120px]">Aashirvaad Atta 5kg...</div>
+</td>
+<td class="py-3 px-3">
+<div class="font-bold text-on-surface">₹315</div>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] bg-primary-fixed text-on-primary-fixed-variant font-semibold">Card Paid</span>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">timer</span>
+<span>13:45 mins</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="text-xs text-on-surface-variant italic">Store Pickup</span>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px]">check</span>
+<span>Confirmed</span>
+</span>
+</td>
+<td class="py-3 pr-4 pl-2 text-right">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Quick Metrics Bar at Bottom of Left Stage -->
+<div class="p-3 bg-surface-container-lowest border-t border-outline-variant flex items-center justify-between text-xs text-on-surface-variant flex-shrink-0">
+<div class="flex items-center gap-4">
+<span>Active Orders in Queue: <strong class="text-on-surface">42</strong></span>
+<span>Avg. Pick Time: <strong class="text-primary font-bold">2m 45s</strong></span>
+<span>Floor Pickers Active: <strong class="text-on-surface">9 pickers</strong></span>
+</div>
+<div class="flex items-center gap-1 text-[11px]">
+<span class="w-2 h-2 rounded-full bg-primary inline-block"></span>
+<span>Blinkit-Spec Fast Dispatch System v4.8</span>
+</div>
+</div>
+</main>
+<!-- RIGHT SECTION (35% width): Docked Active Order Detail Drawer -->
+<aside class="w-[35%] flex flex-col bg-surface-container-lowest overflow-hidden border-l border-outline-variant">
+<!-- Drawer Top Bar: Order ID, SLA Badge & Header Actions -->
+<div class="p-space-md border-b border-outline-variant flex justify-between items-center bg-surface-bright flex-shrink-0">
+<div class="flex items-center gap-2">
+<div class="font-headline-md text-headline-md font-bold text-on-surface">#FB-88219</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold border border-secondary-fixed-dim">Packed</span>
+</div>
+<div class="flex items-center gap-1.5">
+<!-- Countdown Warning Pill -->
+<div class="px-2 py-0.5 rounded-md bg-error-container text-on-error-container font-label-sm text-label-sm font-bold flex items-center gap-1 border border-tertiary-fixed-dim animate-pulse">
+<span class="material-symbols-outlined text-[14px]">alarm</span>
+<span>03:14 mins SLA</span>
+</div>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant" title="Print Packing Slip">
+<span class="material-symbols-outlined text-[18px]">print</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant" title="Close Panel">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Drawer Scrollable Content Area -->
+<div class="flex-1 overflow-y-auto custom-scrollbar p-space-md flex flex-col gap-space-md">
+<!-- Customer & Delivery Address Card -->
+<div class="p-space-md rounded-xl bg-surface-bright border border-outline-variant flex flex-col gap-2 shadow-sm">
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center font-bold text-xs">
+                RS
+              </div>
+<div>
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">Rahul Sharma</div>
+<div class="text-xs text-on-surface-variant">+91 98451 22341 • Preferred Customer</div>
+</div>
+</div>
+<a class="px-2.5 py-1 rounded-lg bg-surface-container text-primary font-label-sm text-label-sm flex items-center gap-1 hover:bg-surface-container-high transition-colors" href="tel:+919845122341">
+<span class="material-symbols-outlined text-[14px]">call</span>
+<span>Call</span>
+</a>
+</div>
+<div class="pt-2 border-t border-outline-variant flex items-start gap-2 text-xs text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-primary flex-shrink-0 mt-0.5">location_on</span>
+<div class="flex-1">
+<p class="font-medium text-on-surface leading-tight">Flat 402, Green Glen Layout, Bellandur, Bengaluru</p>
+<div class="flex items-center gap-2 mt-1 text-[11px] text-on-surface-variant">
+<span class="px-1.5 py-0.5 bg-surface-container rounded font-mono font-bold text-primary">Bay A-03 route</span>
+<span>• Placed 19:42 PM (12 mins ago)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Live Fulfillment Stages Timeline -->
+<div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant">
+<span class="font-label-md text-label-md text-on-surface-variant block mb-2">Order Lifecycle Progression</span>
+<div class="flex items-center justify-between text-center relative">
+<div class="absolute left-4 right-4 top-3 h-0.5 bg-outline-variant -z-0"></div>
+<div class="absolute left-4 w-4/5 top-3 h-0.5 bg-primary -z-0"></div>
+<!-- Stage 1 -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px] font-bold">✓</div>
+<span class="text-[10px] font-bold text-on-surface mt-1">Placed</span>
+<span class="text-[9px] text-on-surface-variant">19:42</span>
+</div>
+<!-- Stage 2 -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px] font-bold">✓</div>
+<span class="text-[10px] font-bold text-on-surface mt-1">Picked</span>
+<span class="text-[9px] text-on-surface-variant">19:48</span>
+</div>
+<!-- Stage 3 -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px] font-bold">✓</div>
+<span class="text-[10px] font-bold text-on-surface mt-1">Packed</span>
+<span class="text-[9px] text-on-surface-variant">19:51</span>
+</div>
+<!-- Stage 4: Current Stage -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center text-[10px] font-bold ring-4 ring-secondary-fixed">4</div>
+<span class="text-[10px] font-bold text-secondary mt-1">Bay Pickup</span>
+<span class="text-[9px] text-secondary font-bold">Now</span>
+</div>
+<!-- Stage 5 -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-surface-container text-outline flex items-center justify-center text-[10px] font-bold">5</div>
+<span class="text-[10px] text-outline mt-1">Delivered</span>
+<span class="text-[9px] text-outline">~19:57</span>
+</div>
+</div>
+</div>
+<!-- Ordered Items Breakdown with Picking Bays -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center px-1">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">5 Verified Items</span>
+<span class="text-xs text-primary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+              All Scanned
+            </span>
+</div>
+<div class="divide-y divide-outline-variant rounded-xl border border-outline-variant bg-surface-bright overflow-hidden">
+<!-- Item 1 -->
+<div class="p-2.5 flex items-center justify-between text-xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary">check_box</span>
+<div>
+<span class="font-bold text-on-surface block">Fresh Coriander 100g</span>
+<span class="text-[11px] text-on-surface-variant">Bay A-03 • Shelf 2</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-bold text-on-surface">1 × ₹25</span>
+<span class="block text-[10px] text-primary font-semibold">SKU: FC-102</span>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="p-2.5 flex items-center justify-between text-xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary">check_box</span>
+<div>
+<span class="font-bold text-on-surface">Hybrid Tomato 1kg</span>
+<span class="text-[11px] text-on-surface-variant block">Bay B-11 • Crate 4</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-bold text-on-surface">1 × ₹42</span>
+<span class="block text-[10px] text-primary font-semibold">SKU: HT-501</span>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="p-2.5 flex items-center justify-between text-xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary">check_box</span>
+<div>
+<span class="font-bold text-on-surface">Nandini Toned Milk 500ml</span>
+<span class="text-[11px] text-on-surface-variant block">Chiller C-02 • Temp 4°C</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-bold text-on-surface">2 × ₹27 = ₹54</span>
+<span class="block text-[10px] text-primary font-semibold">SKU: NM-500</span>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="p-2.5 flex items-center justify-between text-xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary">check_box</span>
+<div>
+<span class="font-bold text-on-surface">Aashirvaad Shudh Chakki Atta 5kg</span>
+<span class="text-[11px] text-on-surface-variant block">Bay D-01 • Heavy Stack</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-bold text-on-surface">1 × ₹265</span>
+<span class="block text-[10px] text-primary font-semibold">SKU: AA-5KG</span>
+</div>
+</div>
+<!-- Item 5 -->
+<div class="p-2.5 flex items-center justify-between text-xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary">check_box</span>
+<div>
+<span class="font-bold text-on-surface">Amul Pasteurised Butter 100g</span>
+<span class="text-[11px] text-on-surface-variant block">Chiller C-04 • Dairy Box</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-bold text-on-surface">1 × ₹58</span>
+<span class="block text-[10px] text-primary font-semibold">SKU: AB-100</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Rider Assignment Status Card -->
+<div class="p-space-md rounded-xl bg-surface-container-high border border-outline-variant flex flex-col gap-2">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-on-surface">Assigned Delivery Partner</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold">Arrived at Bay 2</span>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-primary font-bold">
+<span class="material-symbols-outlined text-[24px]">sports_motorsports</span>
+</div>
+<div>
+<span class="font-bold text-on-surface block text-sm">Ramesh Kumar</span>
+<span class="text-[11px] text-on-surface-variant">Hero Electric Moped • KA 01 EQ 4421</span>
+</div>
+</div>
+<a class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm hover:scale-105 transition-transform" href="tel:+919880011223" title="Call Rider">
+<span class="material-symbols-outlined text-[18px]">call</span>
+</a>
+</div>
+<div class="text-[11px] text-on-surface-variant flex items-center justify-between pt-1 border-t border-outline-variant">
+<span>Rider Load: <strong>1 delivery in batch</strong></span>
+<span>OTP Verification Code: <strong class="font-mono text-primary text-xs">8829</strong></span>
+</div>
+</div>
+<!-- Bill Breakup & Reconciliation -->
+<div class="p-space-md rounded-xl bg-surface-bright border border-outline-variant flex flex-col gap-1.5 text-xs">
+<span class="font-label-md text-label-md text-on-surface-variant mb-1">Financial Reconciliation</span>
+<div class="flex justify-between text-on-surface-variant">
+<span>Item Subtotal</span>
+<span>₹444</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Delivery Fee</span>
+<span class="text-primary font-medium">₹0 (Free / Waived)</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Packaging &amp; Bagging</span>
+<span>₹15</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Taxes &amp; GST (5%)</span>
+<span>₹21</span>
+</div>
+<div class="flex justify-between text-primary font-medium">
+<span>Discount (Promo: FRESH10)</span>
+<span>-₹44</span>
+</div>
+<div class="pt-2 mt-1 border-t border-outline-variant flex justify-between items-center text-sm font-bold text-on-surface">
+<span>Total Collected</span>
+<span class="text-base text-primary">₹436</span>
+</div>
+<span class="text-[10px] text-on-surface-variant">Paid digitally via PhonePe UPI (Txn: #UPI99201419)</span>
+</div>
+</div>
+<!-- Drawer Bottom Sticky Action Bar -->
+<div class="p-space-md bg-surface-container-lowest border-t border-outline-variant flex flex-col gap-2 flex-shrink-0">
+<!-- Top action buttons row -->
+<div class="flex items-center gap-2">
+<button class="flex-1 py-1.5 px-2 rounded-lg border border-outline-variant bg-surface-bright text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-all flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">receipt</span>
+<span>Print Invoice</span>
+</button>
+<button class="flex-1 py-1.5 px-2 rounded-lg border border-outline-variant bg-surface-bright text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-all flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+<span>Reassign Rider</span>
+</button>
+<button class="py-1.5 px-2.5 rounded-lg border border-error-container text-error hover:bg-error-container/20 transition-all font-label-md text-label-md" title="Cancel this order">
+<span class="material-symbols-outlined text-[16px]">block</span>
+</button>
+</div>
+<!-- Primary Action CTA -->
+<button class="w-full py-2.5 px-space-md rounded-lg bg-primary text-on-primary font-headline-sm text-headline-sm font-bold hover:bg-primary-container active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">task_alt</span>
+<span>Handover to Rider [Space]</span>
+</button>
+</div>
+</aside>
+</div>
+</body></html>

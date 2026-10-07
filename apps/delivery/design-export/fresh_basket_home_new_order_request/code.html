@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket Rider - Delivery Radar</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#bdcaba",
+            "on-tertiary": "#ffffff",
+            "on-surface-variant": "#3e4a3d",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "primary-container": "#00873a",
+            "surface-container-high": "#e2e7ff",
+            "tertiary-fixed-dim": "#ffb3ad",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#002109",
+            "on-surface": "#131b2e",
+            "surface-container-highest": "#dae2fd",
+            "outline": "#6e7b6c",
+            "primary-fixed": "#7ffc97",
+            "primary-fixed-dim": "#62df7d",
+            "inverse-on-surface": "#eef0ff",
+            "on-primary-container": "#f7fff2",
+            "surface-bright": "#faf8ff",
+            "surface-dim": "#d2d9f4",
+            "error": "#ba1a1a",
+            "secondary-container": "#fd761a",
+            "surface-variant": "#dae2fd",
+            "tertiary": "#b61722",
+            "surface": "#faf8ff",
+            "on-tertiary-fixed": "#410004",
+            "on-secondary-fixed": "#341100",
+            "on-tertiary-container": "#fffbff",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#783200",
+            "tertiary-container": "#da3437",
+            "secondary-fixed-dim": "#ffb690",
+            "tertiary-fixed": "#ffdad7",
+            "surface-tint": "#006e2d",
+            "inverse-surface": "#283044",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#5c2400",
+            "on-primary-fixed-variant": "#005320",
+            "on-tertiary-fixed-variant": "#930013",
+            "secondary-fixed": "#ffdbca",
+            "on-background": "#131b2e",
+            "surface-container-low": "#f2f3ff",
+            "inverse-primary": "#62df7d",
+            "background": "#faf8ff",
+            "secondary": "#9d4300",
+            "surface-container": "#eaedff",
+            "error-container": "#ffdad6",
+            "primary": "#006b2c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "3xl": "1.5rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "margin": "1rem"
+          },
+          "fontFamily": {
+            "display-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "metric-huge": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "metric-huge": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "800" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .pulse-animation {
+      animation: pulse-ring 2s infinite ease-in-out;
+    }
+    .countdown-timer-circle {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 20;
+      animation: countdown 45s linear forwards;
+    }
+    @keyframes countdown {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 100; }
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-bright text-on-surface antialiased flex justify-center min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Mobile 390px Viewport Shell -->
+<div class="relative w-full max-w-[390px] min-h-screen bg-surface-bright flex flex-col justify-between overflow-x-hidden shadow-2xl pb-16">
+<!-- TOP APP BAR (Shared Components JSON Anchor) -->
+<header class="fixed top-0 left-0 w-full max-w-[390px] z-50 flex justify-between items-center px-space-md py-space-sm h-16 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none mx-auto right-0">
+<!-- Leading: Rider Profile Avatar & Info -->
+<div class="flex items-center gap-space-sm">
+<div class="relative w-10 h-10 rounded-full overflow-hidden border-2 border-primary">
+<img class="w-full h-full object-cover" data-alt="A focused young Indian delivery partner wearing a fresh emerald green uniform and helmet looking cheerfully at the viewer under bright sunlight outdoors with a crisp clean city background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBehKr7VOEhFGR3uWfibmw6qXOXBTLTbGZyp193IXz84c2rUIFrw1x8KugmkEgrE9s1d9_hAoRpUN-Pc_s5MGBhvmrll1J9oTnYXFUZnGgmttKvvi9XcLYVOygn_AZkciLRPzKKSx9HVPm_yKN2PUrEI0WyB6KeSv9N3o98vawxgM6M4W7T2IoJRnCbagMSx70h-dB8CZJIvBLJaOdm6naty7PNQvTd9qwMUCo2FjY"/>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-primary dark:text-primary-fixed leading-none">Rahul S.</span>
+<span class="inline-flex items-center text-[10px] font-bold bg-amber-100 text-amber-900 px-1 py-0.5 rounded">
+              ★ 4.9
+            </span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Fresh Basket Rider</span>
+</div>
+</div>
+<!-- Trailing: SOS Button (From JSON trailing_icon) -->
+<button aria-label="Emergency SOS" class="flex items-center justify-center w-10 h-10 rounded-full bg-error-container text-tertiary font-bold hover:bg-surface-container-high transition-colors duration-150 active:scale-95">
+<span class="material-symbols-outlined" data-icon="sos">sos</span>
+</button>
+</header>
+<!-- MAIN SCROLLABLE CONTENT CANVAS (UNDERLAY UNDER BOTTOM SHEET) -->
+<main class="pt-20 px-space-md pb-80 flex flex-col gap-space-md flex-1">
+<!-- Tactile Duty Status Toggle Indicator -->
+<div class="w-full bg-surface-container-lowest rounded-2xl p-space-sm shadow-sm flex items-center justify-between border border-outline-variant/30">
+<div class="flex items-center gap-space-sm">
+<div class="relative flex items-center justify-center w-8 h-8">
+<span class="absolute inline-flex w-full h-full rounded-full bg-primary-fixed pulse-animation"></span>
+<span class="relative inline-flex rounded-full w-3.5 h-3.5 bg-primary"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-primary flex items-center gap-1">
+              ONLINE
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Searching near Indiranagar</span>
+</div>
+</div>
+<div class="flex items-center bg-primary px-3 py-1.5 rounded-full gap-1 shadow-sm cursor-pointer active:scale-95 transition-transform">
+<span class="font-label-sm text-label-sm text-on-primary">DUTY ON</span>
+<span class="material-symbols-outlined text-on-primary text-[18px]" data-icon="check_circle">check_circle</span>
+</div>
+</div>
+<!-- Live Simulated Radar Map Canvas Snippet -->
+<div class="relative w-full h-44 rounded-2xl overflow-hidden shadow-sm border border-outline-variant/20 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A clean top-down graphic street map of Bengaluru with highlighted vibrant delivery routes, live GPS coordinates, and mini green pin clusters symbolizing instant grocery fulfillment hubs in daylight." data-location="Bengaluru" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvoil93-lmIChrDDLffoz6XlUQbGnfURK7fUiAsl-jWkCLm_JlCz_8f_Rxu9BR5ohJm54kftRaZZwg9WlUQOw5Uio4cj2qBzwTmXH6yoqdfOuYfkc7GcJzQhCdqmzyJlWhkcRdrqat5BlGo_ZecaA-7ufZu7sduccTo5ZzA8gkEWLWyuVs54nAyaI1jUL0cfbUNfwW4V3b3x0U181h9fC0aNJieQVxzO1WoKPC1ng"/>
+<!-- Live GPS Position Pin -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<span class="relative flex h-8 w-8 items-center justify-center">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-6 w-6 bg-primary text-on-primary items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="moped">moped</span>
+</span>
+</span>
+<span class="bg-inverse-surface text-inverse-on-surface text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 shadow-sm">You (Surge +₹20)</span>
+</div>
+<!-- Hotspot badge -->
+<div class="absolute top-2.5 left-2.5 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-outline-variant/30">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Demand High (Indiranagar)</span>
+</div>
+</div>
+<!-- TODAY'S SUMMARY METRIC CARD -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm border-l-4 border-primary">
+<div class="flex justify-between items-start mb-space-sm">
+<div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Today's Earnings</span>
+<div class="font-metric-huge text-metric-huge text-on-surface tracking-tight mt-0.5">₹840.50</div>
+</div>
+<span class="bg-primary/10 text-primary font-label-md text-label-md px-2.5 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]" data-icon="trending_up">trending_up</span> +18%
+          </span>
+</div>
+<!-- Micro stats grid -->
+<div class="grid grid-cols-2 gap-space-sm py-space-sm border-t border-outline-variant/20">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]" data-icon="task_alt">task_alt</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface">7 Trips</div>
+<div class="font-body-sm text-body-sm text-outline">Completed</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]" data-icon="schedule">schedule</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface">4h 15m</div>
+<div class="font-body-sm text-body-sm text-outline">Active Hours</div>
+</div>
+</div>
+</div>
+<!-- Incentive Target Tracker Bar -->
+<div class="mt-space-sm pt-space-sm border-t border-dashed border-outline-variant/30">
+<div class="flex justify-between items-center mb-1.5">
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="military_tech">military_tech</span>
+              Bonus Incentive: 7 / 9
+            </span>
+<span class="font-label-md text-label-md text-primary font-bold">₹150 Bonus</span>
+</div>
+<!-- Progress Track -->
+<div class="w-full bg-surface-container rounded-full h-2.5 overflow-hidden">
+<div class="bg-primary h-2.5 rounded-full transition-all duration-500" style="width: 77.7%;"></div>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-1.5">Just 2 more deliveries before 6:00 PM to unlock bonus!</p>
+</div>
+</section>
+</main>
+<!-- OVERLAY / MODAL BOTTOM SHEET: "New Delivery Request!" (Active Thumb Action Zone) -->
+<div class="fixed inset-x-0 bottom-16 z-40 max-w-[390px] mx-auto px-space-xs pb-1">
+<div class="bg-surface-container-lowest rounded-t-3xl rounded-b-2xl p-space-md shadow-[0_-10px_35px_-5px_rgba(249,115,22,0.25)] border-t-2 border-secondary-container flex flex-col gap-space-sm animate-bounce-short">
+<!-- Sheet Header Bar & Urgent Countdown Indicator -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-secondary-container"></span>
+</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">New Delivery Request!</h2>
+</div>
+<!-- Circular SVG Countdown Timer -->
+<div class="relative w-10 h-10 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3"></path>
+<path class="text-secondary stroke-current countdown-timer-circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-md text-label-md text-secondary font-bold">42s</span>
+</div>
+</div>
+<!-- Guaranteed Earning Banner -->
+<div class="bg-secondary-fixed/50 border border-secondary-container/40 rounded-xl px-space-md py-2 flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-secondary-fixed-variant">Guaranteed Earning</span>
+<div class="font-headline-md text-headline-md text-secondary leading-tight">₹88.00</div>
+</div>
+<div class="text-right">
+<span class="inline-block bg-secondary-container text-on-tertiary text-[11px] font-bold px-2 py-0.5 rounded-full">
+              ₹68 Base + ₹20 Surge
+            </span>
+<div class="font-body-sm text-body-sm text-on-secondary-fixed-variant mt-0.5">3.2 km • 14 mins</div>
+</div>
+</div>
+<!-- Delivery Route Steps (Store to Drop) -->
+<div class="relative pl-6 space-y-3 py-1">
+<!-- Connecting Dashed Line -->
+<div class="absolute left-2 top-3 bottom-3 w-0.5 border-l-2 border-dashed border-outline-variant"></div>
+<!-- Pickup Node -->
+<div class="relative flex flex-col">
+<div class="absolute -left-6 top-1 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Indiranagar Dark Store #04</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">0.8 km</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">100 Feet Rd, HAL 2nd Stage</span>
+</div>
+<!-- Dropoff Node -->
+<div class="relative flex flex-col">
+<div class="absolute -left-6 top-1 w-4 h-4 rounded-full bg-secondary flex items-center justify-center">
+<span class="w-1.5 h-1.5 rounded-full bg-on-secondary"></span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Flat 402, Green Glen Layout</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">2.4 km</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">Bellandur, Near EcoSpace Tech Park</span>
+</div>
+</div>
+<!-- Order Contents & Badge Tag -->
+<div class="bg-surface-container-low rounded-xl p-2.5 flex items-center justify-between text-on-surface">
+<div class="flex items-center gap-2 overflow-hidden">
+<span class="material-symbols-outlined text-[20px] text-primary" data-icon="shopping_basket">shopping_basket</span>
+<span class="font-body-sm text-body-sm truncate">
+<strong>6 items:</strong> Organic Spinach, Alphonso Mangoes, Fresh Milk...
+            </span>
+</div>
+<span class="shrink-0 bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-2 py-0.5 rounded">
+            ⚡ 10 mins express
+          </span>
+</div>
+<!-- High Contrast Operational Action Buttons (Outdoor Thumb Target Zone) -->
+<div class="grid grid-cols-3 gap-space-sm pt-1">
+<!-- Left: Reject Button -->
+<button class="h-14 rounded-full border-2 border-outline-variant hover:bg-error-container/30 text-outline-variant hover:text-error active:scale-95 transition-all font-label-lg text-label-lg flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+            Reject
+          </button>
+<!-- Right: Accept Order Button -->
+<button class="col-span-2 h-14 rounded-full bg-secondary-container hover:bg-secondary text-on-primary font-headline-sm text-headline-sm shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all">
+<span>Accept Order</span>
+<span class="material-symbols-outlined text-[22px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- BOTTOM NAVIGATION BAR (Shared Components JSON Anchor) -->
+<!-- Rule Execution: Active destination is 'Orders' as mapped to radar/tasks canvas -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-space-md bg-surface-container-lowest dark:bg-inverse-surface shadow-lg dark:shadow-none max-w-[390px] mx-auto right-0">
+<!-- Tab 1: Orders (Active - semantic mapping to current delivery request & radar) -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed font-bold relative after:content-[''] after:w-1.5 after:h-1.5 after:bg-primary dark:after:bg-primary-fixed after:rounded-full after:mt-1 hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150 active:scale-95" href="#orders">
+<span class="material-symbols-outlined" data-icon="moped" data-weight="fill" style="font-variation-settings: 'FILL' 1;">moped</span>
+<span class="font-label-md text-label-md">Orders</span>
+</a>
+<!-- Tab 2: Earnings (Inactive) -->
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150 active:scale-95" href="#earnings">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-label-md text-label-md">Earnings</span>
+</a>
+<!-- Tab 3: Profile (Inactive) -->
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed transition-colors duration-150 active:scale-95" href="#profile">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-md text-label-md">Profile</span>
+</a>
+</nav>
+</div>
+</body></html>

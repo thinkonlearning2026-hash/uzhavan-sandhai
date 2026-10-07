@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket Supermarket - Desktop POS Receipt Preview</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed": "#ffdbca",
+            "surface-bright": "#f8f9ff",
+            "primary-fixed-dim": "#62df7d",
+            "outline-variant": "#bdcaba",
+            "on-tertiary-container": "#fefcff",
+            "on-secondary-fixed": "#341100",
+            "primary-fixed": "#7ffc97",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#213145",
+            "surface-container-highest": "#d3e4fe",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-container": "#5c2400",
+            "primary-container": "#00873a",
+            "tertiary-container": "#6c748b",
+            "secondary-fixed-dim": "#ffb690",
+            "on-tertiary": "#ffffff",
+            "on-background": "#0b1c30",
+            "on-tertiary-fixed-variant": "#3f465c",
+            "on-surface-variant": "#3e4a3d",
+            "secondary-container": "#fd761a",
+            "on-secondary": "#ffffff",
+            "inverse-primary": "#62df7d",
+            "on-tertiary-fixed": "#131b2e",
+            "on-primary-container": "#f7fff2",
+            "on-secondary-fixed-variant": "#783200",
+            "tertiary": "#545c72",
+            "on-primary-fixed-variant": "#005320",
+            "surface-dim": "#cbdbf5",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed": "#dae2fd",
+            "outline": "#6e7b6c",
+            "on-primary": "#ffffff",
+            "on-surface": "#0b1c30",
+            "tertiary-fixed-dim": "#bec6e0",
+            "surface-tint": "#006e2d",
+            "surface-variant": "#d3e4fe",
+            "surface": "#f8f9ff",
+            "surface-container-high": "#dce9ff",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#002109",
+            "primary": "#006b2c",
+            "surface-container": "#e5eeff",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#eaf1ff",
+            "error-container": "#ffdad6",
+            "secondary": "#9d4300",
+            "background": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "margin-mobile": "0.75rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "gutter-compact": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "display-bill": ["Plus Jakarta Sans"],
+            "receipt-mono": ["JetBrains Mono"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-numeric": ["JetBrains Mono"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-shortcut": ["JetBrains Mono"],
+            "display-bill-mobile": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "display-bill": ["2.25rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "receipt-mono": ["0.8125rem", { "lineHeight": "1.125rem", "fontWeight": "500" }],
+            "body-md": ["0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "headline-md": ["1.25rem", { "lineHeight": "1.75rem", "fontWeight": "600" }],
+            "headline-lg": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1rem", "fontWeight": "400" }],
+            "label-numeric": ["1rem", { "lineHeight": "1.25rem", "fontWeight": "600" }],
+            "headline-sm": ["1.125rem", { "lineHeight": "1.5rem", "fontWeight": "600" }],
+            "body-lg": ["1rem", { "lineHeight": "1.5rem", "fontWeight": "500" }],
+            "label-shortcut": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "display-bill-mobile": ["1.75rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "700" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .barcode-lines {
+      background: repeating-linear-gradient(
+        90deg,
+        #0b1c30 0px,
+        #0b1c30 2px,
+        transparent 2px,
+        transparent 4px,
+        #0b1c30 4px,
+        #0b1c30 7px,
+        transparent 7px,
+        transparent 8px,
+        #0b1c30 8px,
+        #0b1c30 11px,
+        transparent 11px,
+        transparent 13px,
+        #0b1c30 13px,
+        #0b1c30 14px,
+        transparent 14px,
+        transparent 16px,
+        #0b1c30 16px,
+        #0b1c30 19px,
+        transparent 19px,
+        transparent 20px
+      );
+    }
+    .sawtooth-bottom {
+      background: linear-gradient(-45deg, transparent 6px, #ffffff 0), linear-gradient(45deg, transparent 6px, #ffffff 0);
+      background-repeat: repeat-x;
+      background-position: left bottom;
+      background-size: 12px 12px;
+      padding-bottom: 12px;
+    }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface overflow-hidden select-none antialiased min-h-screen">
+<!-- TOP NAV BAR (Shared Component Anchor) -->
+<header class="w-full h-14 px-4 flex items-center justify-between border-b border-outline-variant bg-surface-container-lowest fixed top-0 left-0 right-0 z-20 shadow-sm">
+<div class="flex items-center space-x-3">
+<div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary font-display-bill text-headline-sm">
+<span class="material-symbols-outlined" data-icon="shopping_basket">shopping_basket</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight leading-none">Fresh Basket Supermarket</h1>
+<p class="font-receipt-mono text-body-sm text-on-surface-variant leading-none mt-1">Terminal #802 • Lane 4 (Express Weigh &amp; Pay)</p>
+</div>
+</div>
+<!-- Center Status Indicator -->
+<div class="hidden lg:flex items-center space-x-3 bg-surface-container-low px-3 py-1.5 rounded-full border border-outline-variant">
+<span class="inline-block w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Weigh-Scale #1 Connected: 0.000 kg</span>
+<span class="font-label-shortcut text-label-shortcut px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface">TARE OK</span>
+</div>
+<!-- Trailing Actions from JSON Component -->
+<div class="flex items-center space-x-3">
+<span class="px-2.5 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-headline-sm text-body-sm font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="schedule">schedule</span> Shift #1 Active
+      </span>
+<button class="px-3 py-1.5 rounded bg-primary text-on-primary font-label-shortcut text-label-shortcut font-bold shadow-sm flex items-center gap-1 hover:bg-primary-container active:scale-[0.98] transition-transform">
+<span>[F2] New Bill</span>
+</button>
+<div class="h-6 w-px bg-outline-variant mx-1"></div>
+<div class="flex items-center space-x-1">
+<button class="p-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" title="Network Online">
+<span class="material-symbols-outlined" data-icon="wifi">wifi</span>
+</button>
+<button class="p-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors relative" title="Notifications">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<div class="flex items-center pl-2 space-x-2">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="account_circle">account_circle</span>
+<div class="text-left hidden sm:block">
+<p class="font-body-sm text-body-sm font-bold leading-none text-on-surface">Rajesh K.</p>
+<p class="font-label-shortcut text-label-shortcut text-on-surface-variant">Cashier ID 408</p>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- SIDE NAV BAR (Shared Component Anchor) -->
+<aside class="fixed left-0 top-14 bottom-8 w-20 flex flex-col justify-between border-r border-outline-variant bg-surface-container-lowest z-20 shadow-sm">
+<div class="flex flex-col">
+<!-- Active Item: Billing (Current screen intent) -->
+<a class="flex flex-col items-center justify-center py-3 px-1 text-primary bg-surface-container border-l-4 border-primary font-semibold transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="point_of_sale" data-weight="fill" style="font-variation-settings: 'FILL' 1;">point_of_sale</span>
+<span class="font-body-sm text-body-sm text-center leading-tight">Billing</span>
+</a>
+<!-- Inactive Item: Bills History -->
+<a class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-medium transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="receipt_long">receipt_long</span>
+<span class="font-body-sm text-body-sm text-center leading-tight">Bills History</span>
+</a>
+<!-- Inactive Item: Returns -->
+<a class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-medium transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="assignment_return">assignment_return</span>
+<span class="font-body-sm text-body-sm text-center leading-tight">Returns</span>
+</a>
+<!-- Inactive Item: My Shift -->
+<a class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-medium transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="badge">badge</span>
+<span class="font-body-sm text-body-sm text-center leading-tight">My Shift</span>
+</a>
+</div>
+<!-- SideNav Footer Action from JSON -->
+<div class="border-t border-outline-variant">
+<a class="flex flex-col items-center justify-center py-3 px-1 text-on-surface-variant hover:text-error hover:bg-error-container font-medium transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="logout">logout</span>
+<span class="font-body-sm text-body-sm text-center leading-tight">Logout</span>
+</a>
+</div>
+</aside>
+<!-- BACKGROUND: DESKTOP POS COUNTER BILLING SCREEN (Dual-Pane Ergonomic Setup) -->
+<main class="fixed left-20 right-0 top-14 bottom-8 flex overflow-hidden filter blur-[2px] opacity-70 pointer-events-none select-none bg-surface">
+<!-- Center Stage (60%): Catalog & Quick Add Grid -->
+<section class="w-7/12 flex flex-col border-r border-outline-variant p-4 space-y-4 overflow-hidden">
+<!-- Search & Loose Weigh Input Bar -->
+<div class="flex items-center space-x-3 bg-surface-container-lowest p-2 rounded-xl border border-outline-variant shadow-sm">
+<div class="relative flex-1">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</span>
+<input class="w-full pl-10 pr-16 py-2 rounded-lg bg-surface border border-outline-variant font-body-md text-on-surface" disabled="" type="text" value="Scan barcode or enter PLU code..."/>
+<span class="absolute right-2 top-2 px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-shortcut text-label-shortcut">[F3]</span>
+</div>
+<div class="flex items-center space-x-2 bg-surface-container-low px-3 py-2 rounded-lg border border-outline-variant">
+<span class="material-symbols-outlined text-primary" data-icon="scale">scale</span>
+<div class="text-right font-label-numeric">
+<span class="text-body-sm text-on-surface-variant block leading-none">TARE SCALE</span>
+<span class="text-headline-sm font-bold text-primary">0.000 kg</span>
+</div>
+</div>
+</div>
+<!-- Category Ribbon -->
+<div class="flex space-x-2 overflow-x-hidden py-1">
+<span class="px-4 py-1.5 rounded-full bg-primary text-on-primary font-headline-sm text-body-sm font-semibold shadow-sm">Vegetables &amp; Fruits</span>
+<span class="px-4 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-body-sm font-medium">Dairy &amp; Bread</span>
+<span class="px-4 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-body-sm font-medium">Staples &amp; Atta</span>
+<span class="px-4 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-body-sm font-medium">Snacks &amp; Biscuits</span>
+<span class="px-4 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-body-sm font-medium">Beverages</span>
+</div>
+<!-- Item Quick Tiles (Bento POS layout) -->
+<div class="grid grid-cols-4 gap-3 flex-1 overflow-hidden">
+<div class="p-3 bg-surface-container-lowest rounded-xl border border-outline-variant flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="font-label-shortcut text-label-shortcut px-1 bg-surface-container rounded text-on-surface">PLU #101</span>
+<span class="material-symbols-outlined text-primary text-sm" data-icon="eco">eco</span>
+</div>
+<div>
+<p class="font-body-md font-bold text-on-surface leading-snug">Tomato Local</p>
+<p class="font-receipt-mono text-body-sm text-on-surface-variant">₹34.00 / kg</p>
+</div>
+<span class="mt-2 text-center py-1 rounded bg-surface-container-low font-label-shortcut text-label-shortcut text-primary font-bold">[1] Add</span>
+</div>
+<div class="p-3 bg-surface-container-lowest rounded-xl border border-outline-variant flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="font-label-shortcut text-label-shortcut px-1 bg-surface-container rounded text-on-surface">PLU #102</span>
+<span class="material-symbols-outlined text-primary text-sm" data-icon="eco">eco</span>
+</div>
+<div>
+<p class="font-body-md font-bold text-on-surface leading-snug">Red Onion</p>
+<p class="font-receipt-mono text-body-sm text-on-surface-variant">₹28.00 / kg</p>
+</div>
+<span class="mt-2 text-center py-1 rounded bg-surface-container-low font-label-shortcut text-label-shortcut text-primary font-bold">[2] Add</span>
+</div>
+<div class="p-3 bg-surface-container-lowest rounded-xl border border-outline-variant flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="font-label-shortcut text-label-shortcut px-1 bg-surface-container rounded text-on-surface">PLU #103</span>
+<span class="material-symbols-outlined text-primary text-sm" data-icon="eco">eco</span>
+</div>
+<div>
+<p class="font-body-md font-bold text-on-surface leading-snug">Potato Agra</p>
+<p class="font-receipt-mono text-body-sm text-on-surface-variant">₹30.00 / kg</p>
+</div>
+<span class="mt-2 text-center py-1 rounded bg-surface-container-low font-label-shortcut text-label-shortcut text-primary font-bold">[3] Add</span>
+</div>
+<div class="p-3 bg-surface-container-lowest rounded-xl border border-outline-variant flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="font-label-shortcut text-label-shortcut px-1 bg-surface-container rounded text-on-surface">SKU #889</span>
+<span class="material-symbols-outlined text-secondary text-sm" data-icon="egg_alt">egg_alt</span>
+</div>
+<div>
+<p class="font-body-md font-bold text-on-surface leading-snug">Nandini Milk 500ml</p>
+<p class="font-receipt-mono text-body-sm text-on-surface-variant">₹27.00 / pc</p>
+</div>
+<span class="mt-2 text-center py-1 rounded bg-surface-container-low font-label-shortcut text-label-shortcut text-primary font-bold">[4] Add</span>
+</div>
+</div>
+</section>
+<!-- Right Stage (40%): Active Cart & Calculations -->
+<section class="w-5/12 flex flex-col bg-surface-container-lowest p-4 justify-between">
+<div class="space-y-3">
+<div class="flex justify-between items-center pb-2 border-b border-outline-variant">
+<div>
+<h2 class="font-headline-md font-bold text-on-surface">Current Order</h2>
+<p class="font-receipt-mono text-body-sm text-on-surface-variant">Invoice: FB-5012 • 5 Items</p>
+</div>
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface font-label-shortcut text-label-shortcut">WALK-IN RETAIL</span>
+</div>
+<div class="space-y-2 opacity-50">
+<div class="flex justify-between text-body-sm py-1 border-b border-surface-container">
+<span>Tomato Local (0.750 kg)</span>
+<span class="font-receipt-mono font-bold">₹25.50</span>
+</div>
+<div class="flex justify-between text-body-sm py-1 border-b border-surface-container">
+<span>Red Onion (2.000 kg)</span>
+<span class="font-receipt-mono font-bold">₹56.00</span>
+</div>
+<div class="flex justify-between text-body-sm py-1 border-b border-surface-container">
+<span>Potato (1.500 kg)</span>
+<span class="font-receipt-mono font-bold">₹45.00</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low p-4 rounded-xl space-y-2 border border-outline-variant">
+<div class="flex justify-between text-body-sm text-on-surface-variant">
+<span>Subtotal</span>
+<span class="font-receipt-mono">₹425.50</span>
+</div>
+<div class="flex justify-between text-body-sm text-secondary font-semibold">
+<span>Promo Discount (5%)</span>
+<span class="font-receipt-mono">-₹21.25</span>
+</div>
+<div class="flex justify-between font-headline-lg font-bold text-primary pt-2 border-t border-outline-variant">
+<span>Total Payable</span>
+<span class="font-receipt-mono">₹408.00</span>
+</div>
+<button class="w-full mt-3 py-3 rounded-xl bg-primary text-on-primary font-bold text-headline-sm flex items-center justify-between px-4">
+<span>[F8] Paid (CASH)</span>
+<span class="font-receipt-mono font-bold">₹408.00</span>
+</button>
+</div>
+</section>
+</main>
+<!-- OVERLAY BACKDROP & MODAL DIALOG CONTAINER -->
+<div class="fixed inset-0 z-40 bg-on-background/70 backdrop-blur-sm flex items-center justify-center p-4">
+<!-- MODAL CARD: TACTILE THERMAL SLIP CONTAINER -->
+<div class="relative w-full max-w-xl max-h-[94vh] flex flex-col bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+<!-- Modal Top Bar with Controls -->
+<div class="px-5 py-3 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-2xl" data-icon="receipt">receipt</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface leading-tight">Tax Invoice Preview</h2>
+<p class="font-receipt-mono text-body-sm text-on-surface-variant">Standard 80mm ESC/POS Thermal Paper Roll</p>
+</div>
+</div>
+<div class="flex items-center space-x-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mr-1.5"></span> Ready to Print
+          </span>
+<button class="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" title="Close [Esc]">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+</div>
+<!-- Thermal Paper Scrollable Area -->
+<div class="flex-1 overflow-y-auto p-4 md:p-6 bg-surface-dim/40 flex justify-center items-start">
+<!-- 80mm REALISTIC THERMAL RECEIPT SLIP -->
+<article class="w-full max-w-[380px] bg-white text-on-surface font-receipt-mono text-receipt-mono p-5 shadow-lg rounded-t-sm sawtooth-bottom relative border border-slate-200">
+<!-- Shop Header -->
+<header class="text-center pb-3 border-b border-dashed border-slate-400">
+<div class="flex items-center justify-center space-x-1.5 mb-1">
+<span class="material-symbols-outlined text-on-surface font-bold text-lg" data-icon="storefront">storefront</span>
+<h3 class="font-headline-md font-bold tracking-tight text-on-surface text-base">FRESH BASKET SUPERMARKET</h3>
+</div>
+<p class="text-xs text-on-surface-variant leading-tight">Shop #12, 100ft Ring Road, Indiranagar,</p>
+<p class="text-xs text-on-surface-variant leading-tight">Bengaluru - 560038</p>
+<p class="text-xs text-on-surface-variant mt-1">Phone: +91 80 49120300</p>
+<div class="mt-1.5 pt-1.5 border-t border-dotted border-slate-300 text-[11px] text-on-surface-variant leading-tight space-y-0.5">
+<p><span class="font-bold text-on-surface">GSTIN:</span> 29AABCU9603R1ZM</p>
+<p><span class="font-bold text-on-surface">FSSAI Lic:</span> 11220334001928</p>
+</div>
+</header>
+<!-- Receipt Title & Metadata -->
+<div class="text-center py-2 border-b border-dashed border-slate-400">
+<span class="font-bold text-xs tracking-wider border border-slate-900 px-2 py-0.5 inline-block my-0.5">TAX INVOICE</span>
+<div class="mt-2 grid grid-cols-2 text-left text-xs gap-y-0.5">
+<div><span class="text-slate-500">Bill No:</span> <strong class="text-on-surface font-bold">FB-5012</strong></div>
+<div class="text-right"><span class="text-slate-500">Date:</span> 24-May-2024</div>
+<div><span class="text-slate-500">Time:</span> 04:48 PM</div>
+<div class="text-right"><span class="text-slate-500">Cashier:</span> Rajesh K.</div>
+<div class="col-span-2 pt-1 mt-0.5 border-t border-dotted border-slate-200">
+<span class="text-slate-500">Customer:</span> <strong class="text-on-surface">Anil Kumar</strong> (+91 98765 43210)
+              </div>
+</div>
+</div>
+<!-- Itemized Receipt Table -->
+<div class="py-2.5 border-b border-dashed border-slate-400">
+<table class="w-full text-left text-xs">
+<thead>
+<tr class="border-b border-slate-900 pb-1 text-slate-700 font-bold">
+<th class="pb-1 w-5/12">Item Name</th>
+<th class="pb-1 text-center w-2/12">Qty</th>
+<th class="pb-1 text-right w-2/12">Rate</th>
+<th class="pb-1 text-right w-3/12">Amount</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-dotted divide-slate-200 text-xs">
+<!-- Item 1 -->
+<tr>
+<td class="py-1.5 pr-1 font-semibold text-slate-900">
+                    Tomato Local
+                    <span class="block text-[10px] text-slate-500 font-normal">HSN: 07020000 • 0%</span>
+</td>
+<td class="py-1.5 text-center whitespace-nowrap">0.750 kg</td>
+<td class="py-1.5 text-right font-receipt-mono">34.00</td>
+<td class="py-1.5 text-right font-bold text-slate-900 font-receipt-mono">25.50</td>
+</tr>
+<!-- Item 2 -->
+<tr>
+<td class="py-1.5 pr-1 font-semibold text-slate-900">
+                    Red Onion
+                    <span class="block text-[10px] text-slate-500 font-normal">HSN: 07031010 • 0%</span>
+</td>
+<td class="py-1.5 text-center whitespace-nowrap">2.000 kg</td>
+<td class="py-1.5 text-right font-receipt-mono">28.00</td>
+<td class="py-1.5 text-right font-bold text-slate-900 font-receipt-mono">56.00</td>
+</tr>
+<!-- Item 3 -->
+<tr>
+<td class="py-1.5 pr-1 font-semibold text-slate-900">
+                    Potato
+                    <span class="block text-[10px] text-slate-500 font-normal">HSN: 07019000 • 0%</span>
+</td>
+<td class="py-1.5 text-center whitespace-nowrap">1.500 kg</td>
+<td class="py-1.5 text-right font-receipt-mono">30.00</td>
+<td class="py-1.5 text-right font-bold text-slate-900 font-receipt-mono">45.00</td>
+</tr>
+<!-- Item 4 -->
+<tr>
+<td class="py-1.5 pr-1 font-semibold text-slate-900">
+                    Nandini Milk 500ml
+                    <span class="block text-[10px] text-slate-500 font-normal">HSN: 04012000 • 12%</span>
+</td>
+<td class="py-1.5 text-center whitespace-nowrap">2 pcs</td>
+<td class="py-1.5 text-right font-receipt-mono">27.00</td>
+<td class="py-1.5 text-right font-bold text-slate-900 font-receipt-mono">54.00</td>
+</tr>
+<!-- Item 5 -->
+<tr>
+<td class="py-1.5 pr-1 font-semibold text-slate-900">
+                    Aashirvaad Atta 5kg
+                    <span class="block text-[10px] text-slate-500 font-normal">HSN: 11010000 • 5%</span>
+</td>
+<td class="py-1.5 text-center whitespace-nowrap">1 pc</td>
+<td class="py-1.5 text-right font-receipt-mono">245.00</td>
+<td class="py-1.5 text-right font-bold text-slate-900 font-receipt-mono">245.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Subtotal & Discount -->
+<div class="py-2 space-y-1 text-xs border-b border-dashed border-slate-400">
+<div class="flex justify-between">
+<span class="text-slate-600">Subtotal (5 Items):</span>
+<span class="font-receipt-mono font-semibold">₹425.50</span>
+</div>
+<div class="flex justify-between text-secondary">
+<span>Member Discount (5%):</span>
+<span class="font-receipt-mono font-semibold">-₹21.25</span>
+</div>
+<div class="flex justify-between text-slate-600">
+<span>Round Off:</span>
+<span class="font-receipt-mono">+₹3.75</span>
+</div>
+</div>
+<!-- GST Breakup Table by Rate -->
+<div class="py-2 text-[10px] border-b border-dashed border-slate-400">
+<p class="font-bold text-slate-700 uppercase tracking-wider mb-1">GST Tax Breakup</p>
+<table class="w-full text-right">
+<thead>
+<tr class="text-slate-500 border-b border-slate-200">
+<th class="text-left pb-0.5">Rate</th>
+<th class="pb-0.5">Taxable</th>
+<th class="pb-0.5">CGST</th>
+<th class="pb-0.5">SGST</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-dotted divide-slate-200">
+<tr>
+<td class="text-left py-0.5">0% Groceries</td>
+<td>126.50</td>
+<td>0.00</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td class="text-left py-0.5">5% Packaged Staples</td>
+<td>233.33</td>
+<td>5.83</td>
+<td>5.83</td>
+</tr>
+<tr>
+<td class="text-left py-0.5">12% Dairy</td>
+<td>48.21</td>
+<td>2.89</td>
+<td>2.89</td>
+</tr>
+<tr class="font-bold text-slate-800 border-t border-slate-400">
+<td class="text-left pt-0.5">Total Taxes</td>
+<td class="pt-0.5">₹408.04</td>
+<td class="pt-0.5">₹8.72</td>
+<td class="pt-0.5">₹8.72</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Net Grand Total (High Prominence) -->
+<div class="py-3 my-1 border-y-2 border-slate-900 flex justify-between items-baseline">
+<span class="font-headline-sm font-extrabold text-slate-900 tracking-tight text-base">GRAND TOTAL</span>
+<span class="font-headline-lg font-bold text-slate-900 text-xl tracking-tight">₹408.00</span>
+</div>
+<!-- Payment Mode -->
+<div class="py-2 text-xs border-b border-dashed border-slate-400 space-y-1">
+<div class="flex justify-between">
+<span class="font-bold text-slate-900">Payment Mode:</span>
+<span class="font-bold text-slate-900 bg-slate-100 px-1.5 py-0.5 border border-slate-300">CASH</span>
+</div>
+<div class="flex justify-between text-slate-600">
+<span>Amount Tendered / Paid:</span>
+<span class="font-receipt-mono font-semibold">₹500.00</span>
+</div>
+<div class="flex justify-between text-slate-900 font-bold">
+<span>Change Returned:</span>
+<span class="font-receipt-mono">₹92.00</span>
+</div>
+</div>
+<!-- Verification QR Code & Barcode Graphic -->
+<div class="py-3 flex flex-col items-center justify-center text-center space-y-2">
+<!-- Simulated Authentic Micro UPI QR -->
+<div class="p-1.5 bg-white border border-slate-300 rounded inline-block shadow-xs">
+<svg class="w-20 h-20" fill="#0b1c30" viewbox="0 0 100 100">
+<!-- Outer Corners -->
+<rect fill="#0b1c30" height="30" width="30" x="0" y="0"></rect>
+<rect fill="#ffffff" height="20" width="20" x="5" y="5"></rect>
+<rect fill="#0b1c30" height="10" width="10" x="10" y="10"></rect>
+<rect fill="#0b1c30" height="30" width="30" x="70" y="0"></rect>
+<rect fill="#ffffff" height="20" width="20" x="75" y="5"></rect>
+<rect fill="#0b1c30" height="10" width="10" x="80" y="10"></rect>
+<rect fill="#0b1c30" height="30" width="30" x="0" y="70"></rect>
+<rect fill="#ffffff" height="20" width="20" x="5" y="75"></rect>
+<rect fill="#0b1c30" height="10" width="10" x="10" y="80"></rect>
+<!-- Random QR Matrix Blocks -->
+<rect height="6" width="6" x="36" y="6"></rect>
+<rect height="6" width="12" x="48" y="6"></rect>
+<rect height="12" width="6" x="42" y="18"></rect>
+<rect height="6" width="6" x="54" y="18"></rect>
+<rect height="6" width="12" x="36" y="36"></rect>
+<rect height="6" width="18" x="6" y="42"></rect>
+<rect height="12" width="6" x="18" y="54"></rect>
+<rect height="18" width="6" x="36" y="48"></rect>
+<rect height="6" width="18" x="48" y="42"></rect>
+<rect height="12" width="12" x="54" y="54"></rect>
+<rect height="6" width="12" x="72" y="36"></rect>
+<rect height="18" width="12" x="84" y="48"></rect>
+<rect height="12" width="6" x="72" y="72"></rect>
+<rect height="6" width="12" x="84" y="78"></rect>
+<rect height="6" width="18" x="36" y="78"></rect>
+<rect height="6" width="12" x="42" y="90"></rect>
+<rect height="6" width="18" x="66" y="90"></rect>
+</svg>
+</div>
+<span class="text-[9px] text-slate-500 uppercase tracking-wider">Scan to Verify Digital e-Invoice / UPI Ref</span>
+<!-- Authentic Barcode FB-5012 -->
+<div class="w-full pt-1">
+<div class="w-56 h-9 mx-auto barcode-lines"></div>
+<p class="text-[11px] font-bold tracking-widest text-slate-800 mt-1 font-receipt-mono">*FB-5012*</p>
+</div>
+</div>
+<!-- Footer Note -->
+<footer class="text-center pt-2 border-t border-dashed border-slate-400 text-xs text-slate-600 space-y-0.5">
+<p class="font-bold text-slate-800">Thank you, visit again!</p>
+<p class="text-[11px]">Save water, save paper.</p>
+<p class="text-[10px] text-slate-400 mt-1">Software: Fresh Basket POS v2.4</p>
+</footer>
+</article>
+</div>
+<!-- MODAL ACTION BUTTONS (At Bottom of Container) -->
+<div class="px-5 py-3.5 bg-surface-container-low border-t border-outline-variant flex flex-wrap items-center justify-between gap-2.5">
+<!-- Close Shortcut -->
+<button class="px-3.5 py-2 rounded-lg border border-outline text-on-surface-variant font-headline-sm text-body-sm font-semibold hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-transform flex items-center gap-1.5 shadow-sm">
+<span>Close</span>
+<span class="font-label-shortcut text-label-shortcut px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface border border-outline-variant">[Esc]</span>
+</button>
+<div class="flex items-center space-x-2.5">
+<!-- WhatsApp Share Button with Green Icon -->
+<button class="px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant hover:border-primary-fixed-dim text-on-surface font-headline-sm text-body-sm font-semibold active:scale-[0.98] transition-all flex items-center gap-2 shadow-sm group">
+<span class="w-6 h-6 rounded-full bg-[#25D366]/15 flex items-center justify-center text-[#25D366] group-hover:bg-[#25D366] group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="chat">chat</span>
+</span>
+<span>Share on WhatsApp</span>
+</button>
+<!-- Save PDF Action -->
+<button class="px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant hover:bg-surface-container text-on-surface font-headline-sm text-body-sm font-semibold active:scale-[0.98] transition-transform flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-secondary text-base" data-icon="picture_as_pdf">picture_as_pdf</span>
+<span>Save PDF</span>
+</button>
+<!-- Primary Green Action: Print [Enter] -->
+<button class="px-5 py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-headline-sm text-body-sm font-bold shadow-md active:scale-[0.98] transition-transform flex items-center gap-2">
+<span class="material-symbols-outlined text-base" data-icon="print">print</span>
+<span>Print</span>
+<span class="font-label-shortcut text-label-shortcut px-1.5 py-0.5 rounded bg-primary-fixed-dim text-on-primary-fixed font-bold border border-primary-fixed">[Enter]</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- DOCKED SYSTEM FOOTER (Shared Component Anchor) -->
+<footer class="fixed bottom-0 left-0 w-full h-8 px-3 flex items-center justify-between z-50 border-t border-outline-variant bg-surface-container text-body-sm">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-receipt-mono text-body-sm text-on-surface-variant font-medium">Fresh Basket POS v2.4 • Connected to Store Server (192.168.1.10)</span>
+</div>
+<div class="hidden md:flex items-center space-x-4 font-label-shortcut text-label-shortcut text-on-surface-variant">
+<span class="hover:text-on-surface cursor-pointer">[F1] Help</span>
+<span class="hover:text-on-surface cursor-pointer">[F2] New Bill</span>
+<span class="hover:text-on-surface cursor-pointer">[F5] Hold</span>
+<span class="hover:text-on-surface cursor-pointer">[F6] Recall</span>
+<span class="hover:text-on-surface cursor-pointer">[F8] Clear</span>
+<span class="hover:text-on-surface cursor-pointer font-bold text-primary">[F9] Save &amp; Print</span>
+</div>
+</footer>
+</body></html>

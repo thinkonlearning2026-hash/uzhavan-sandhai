@@ -1,0 +1,15 @@
+{
+  "name": "vegetables",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "api": "npm run start:dev --workspace=@veg/api",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run prisma:migrate --workspace=@veg/api",
+    "db:seed": "npm run prisma:seed --workspace=@veg/api"
+  }
+}

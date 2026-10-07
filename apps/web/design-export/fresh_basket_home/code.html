@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket - 10 Min Grocery Delivery</title>
+<!-- Material Symbols Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Plus Jakarta Sans Font as per Design System -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed": "#231b00",
+            "outline-variant": "#bdcaba",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed": "#341100",
+            "surface-container": "#eaedff",
+            "tertiary-fixed-dim": "#eec200",
+            "background": "#faf8ff",
+            "secondary-fixed": "#ffdbca",
+            "surface-tint": "#006e2d",
+            "surface-container-highest": "#dae2fd",
+            "error-container": "#ffdad6",
+            "on-tertiary-container": "#4e3e00",
+            "primary-container": "#00873a",
+            "error": "#ba1a1a",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed": "#7ffc97",
+            "on-error": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-surface": "#131b2e",
+            "surface-container-high": "#e2e7ff",
+            "secondary-fixed-dim": "#ffb690",
+            "inverse-on-surface": "#eef0ff",
+            "primary-fixed-dim": "#62df7d",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#002109",
+            "inverse-surface": "#283044",
+            "on-surface-variant": "#3e4a3d",
+            "surface-variant": "#dae2fd",
+            "tertiary-container": "#cea700",
+            "on-tertiary-fixed-variant": "#574500",
+            "primary": "#006b2c",
+            "tertiary-fixed": "#ffe083",
+            "surface-container-low": "#f2f3ff",
+            "inverse-primary": "#62df7d",
+            "secondary-container": "#fd761a",
+            "on-primary": "#ffffff",
+            "surface": "#faf8ff",
+            "on-background": "#131b2e",
+            "on-secondary-fixed-variant": "#783200",
+            "outline": "#6e7b6c",
+            "tertiary": "#735c00",
+            "secondary": "#9d4300",
+            "surface-dim": "#d2d9f4",
+            "on-secondary-container": "#5c2400",
+            "on-primary-fixed-variant": "#005320",
+            "surface-bright": "#faf8ff",
+            "on-primary-container": "#f7fff2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-lg": "1rem",
+            "margin": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "price-md": ["Plus Jakarta Sans"],
+            "price-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "price-md": ["14px", { "lineHeight": "18px", "fontWeight": "800" }],
+            "price-lg": ["18px", { "lineHeight": "22px", "fontWeight": "800" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "700" }],
+            "headline-sm": ["16px", { "lineHeight": "22px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.03em", "fontWeight": "800" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased flex justify-center selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Mobile Screen Shell Container (Base 390px) -->
+<div class="relative w-full max-w-[390px] min-h-screen bg-surface flex flex-col pb-36 shadow-2xl">
+<!-- Shared TopAppBar Execution based on JSON Authority & Style Token -->
+<header class="sticky top-0 z-40 bg-surface dark:bg-inverse-surface shadow-sm dark:shadow-none w-full">
+<div class="flex justify-between items-center w-full px-space-lg py-space-sm max-w-[390px] mx-auto">
+<!-- Leading: Brand and Delivery Flash -->
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center justify-center w-8 h-8 rounded-full bg-primary-fixed text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="bolt" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div>
+<h1 class="text-headline-lg font-headline-lg text-primary dark:text-inverse-primary font-black tracking-tight leading-none">Fresh Basket</h1>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="text-label-sm font-label-sm font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed border border-tertiary-fixed-dim inline-flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[11px]" data-icon="bolt" style="font-variation-settings: 'FILL' 1;">bolt</span> 10 MINS
+              </span>
+</div>
+</div>
+</div>
+<!-- Trailing Notification & User Profile -->
+<div class="flex items-center gap-space-sm">
+<button class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition-transform duration-150 relative">
+<span class="material-symbols-outlined text-[22px]" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary-container"></span>
+</button>
+<div class="w-8 h-8 rounded-full ring-2 ring-primary/20 overflow-hidden bg-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="person" style="font-variation-settings: 'FILL' 1;">person</span>
+</div>
+</div>
+</div>
+<!-- Quick Delivery Address Strip -->
+<div class="px-space-lg pb-space-sm pt-0 flex items-center justify-between text-on-surface">
+<div class="flex items-center gap-1 overflow-hidden cursor-pointer active:opacity-70 transition-opacity">
+<span class="material-symbols-outlined text-primary text-[18px]" data-icon="location_on" style="font-variation-settings: 'FILL' 1;">location_on</span>
+<span class="text-label-md font-label-md font-bold truncate max-w-[240px]">HSR Layout, Sector 2, Bengaluru</span>
+<span class="material-symbols-outlined text-[16px] text-outline" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+</header>
+<!-- Main Content Stream -->
+<main class="flex-1 flex flex-col gap-space-md pt-space-xs">
+<!-- Tactile Search Bar with Pill Profile -->
+<section class="px-space-lg">
+<div class="flex items-center justify-between h-12 w-full px-space-md rounded-full bg-surface-container-lowest border border-outline-variant/60 shadow-sm focus-within:border-primary transition-all">
+<div class="flex items-center gap-2 flex-1 mr-2">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="search">search</span>
+<input class="w-full bg-transparent border-none p-0 text-body-md font-body-md text-on-surface placeholder:text-outline focus:ring-0 focus:outline-none" placeholder='Search "coriander", "fresh milk", "atta"...' type="text"/>
+</div>
+<div class="flex items-center pl-2 border-l border-outline-variant/40">
+<button class="w-7 h-7 flex items-center justify-center rounded-full text-primary hover:bg-surface-container active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[20px]" data-icon="mic">mic</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Promotional Banner Carousel (Farm Fresh Veggies Offer) -->
+<section class="px-space-lg">
+<div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-primary-container p-space-lg shadow-md text-on-primary min-h-[140px] flex items-center justify-between">
+<!-- Ambient Graphics Background -->
+<div class="absolute -right-6 -bottom-6 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col max-w-[62%]">
+<span class="inline-block px-2 py-0.5 rounded-full bg-secondary-container text-on-primary text-label-sm font-label-sm font-extrabold uppercase w-fit tracking-wider mb-1">
+              FARM FRESH HARVEST
+            </span>
+<h2 class="text-headline-sm font-headline-sm font-extrabold text-on-primary leading-tight">
+              FLAT ₹100 OFF <span class="block text-primary-fixed font-normal text-body-sm">on Farm Fresh Veggies</span>
+</h2>
+<div class="mt-2 flex items-center gap-2">
+<span class="px-2 py-1 bg-surface-container-lowest/20 backdrop-blur-sm rounded border border-white/30 text-label-sm font-mono tracking-wider font-bold">FRESH100</span>
+<button class="px-3 py-1 bg-secondary-container text-on-primary rounded-full text-label-sm font-label-sm font-extrabold shadow-sm active:scale-95 transition-transform">
+                Claim Now
+              </button>
+</div>
+</div>
+<div class="relative z-10 w-28 h-28 flex-shrink-0 flex items-center justify-center">
+<img class="w-full h-full object-contain filter drop-shadow-lg" data-alt="Vibrant studio photograph of fresh Indian farm vegetables including plump ripe red tomatoes, crisp orange carrots, dark leafy greens, and green bell peppers arranged cleanly with water droplets in bright morning natural light, vibrant healthy aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkSjuY1AItqIMi3GdN2cE6eIXtM1qcLsWbYjQcZcsj2KURRGuqE17AE0k1N9WnzS_Cj2dAPSe0-deaH9eFFcvlCvVOd7eY-299sWO6IrgzZPZ9a4CZuUQz3B2z_UxDqOAqU52Ly0ihGtmpAQSiE3xfpXsXI0m9WN87r1cTGz0KU44jxw1Mxyesws3SBraP6eeVDW7tPjW5R22ouB4wQt-ZQZ4zMUZeDi9Qdxlzhj9lCz-1f9by3V14"/>
+</div>
+</div>
+</section>
+<!-- Quick Categories Grid / Horizontal Snap Scroll -->
+<section class="pt-space-xs">
+<div class="px-space-lg flex justify-between items-center mb-space-sm">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Explore Categories</h2>
+<button class="text-primary text-label-md font-label-md font-bold flex items-center hover:underline">
+            See All <span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<div class="flex items-start gap-3 overflow-x-auto no-scrollbar px-space-lg snap-x snap-mandatory">
+<!-- Category 1: Fresh Vegetables -->
+<div class="flex flex-col items-center gap-1.5 snap-start flex-shrink-0 w-[68px] cursor-pointer group">
+<div class="w-14 h-14 rounded-full bg-[#DCFCE7] ring-2 ring-primary p-2 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-10 h-10 object-contain" data-alt="Isolated close-up photo of fresh vibrant local Indian garden tomatoes and baby crunchy carrots with green stems on a clean transparent light surface in crisp studio lighting, vivid natural produce photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCijpiiv5gq8-Vqdx9EMWP_4EIHKBn3CweupVK4uJNON7X7y7tQec-gfSceQY8msISywTqJLMwwQdMQEeTqelidIqLiIksTwhPLMdoyet5_oHDzs3G8ZMTm-dTaeZ_V4Zk5T9TtBH5hvtaWL4Z6XIVOJ8WKgecyRCzyqQwnkXh7H08gBWgxc_GZBZJFaS11BcyrdqKQ8noKYZumvenW_ZQmL3B-Makw3GtwcpPBEu2vp1u_ym_iUmnN"/>
+</div>
+<span class="text-label-md font-label-md text-on-surface text-center line-clamp-2 leading-tight">Fresh Veggies</span>
+</div>
+<!-- Category 2: Dairy & Eggs -->
+<div class="flex flex-col items-center gap-1.5 snap-start flex-shrink-0 w-[68px] cursor-pointer group">
+<div class="w-14 h-14 rounded-full bg-surface-container-highest p-2 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-10 h-10 object-contain" data-alt="Pack of fresh farm organic cow milk in pouch container with fresh creamy cottage cheese paneer block isolated cleanly on soft white studio backdrop, bright commercial dairy photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtIdffM1a6pELAihwfRi4LektjUDeJj2aNE-vN4ZR1puiF6NFZzY8GKIdpCxdNt2-ApU-VejXGDwGg3_yddHUtoqURs-NlF19DELvZZH2TcmI0-jF2pej_j8QjSW8Ax11osIyZ6JNBGjnCHT605s6iyzq51u4Zc8x6uF0MXhJ81MIlpE-3DpIbIaYVNuV0KkFe55HFk2e3fJzS7j0j8gMjopkNT79ORK5eQ6gT720yxB7fzmocRIUm"/>
+</div>
+<span class="text-label-md font-label-md text-on-surface text-center line-clamp-2 leading-tight">Dairy &amp; Eggs</span>
+</div>
+<!-- Category 3: Farm Fruits -->
+<div class="flex flex-col items-center gap-1.5 snap-start flex-shrink-0 w-[68px] cursor-pointer group">
+<div class="w-14 h-14 rounded-full bg-[#FEF3C7] p-2 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-10 h-10 object-contain" data-alt="Fresh tropical yellow robusta bananas and crisp red Shimla apples freshly picked with glossy skin in bright clean daylight studio setting, vibrant healthy fresh harvest imagery." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkrHvZHTFlha-FT4LO1QgoU-BIzX0Cso60dW-5Ol-tVDH3ouC7mm1x2gLeYr1vTPt7Y1Osx5lkHSMqF6ZrnzxWYgpsz8VbMg9z3ANu7uNADYdogZ11FFWP-NZb5L_N_7rsIRMg_JYIRduvfj5NC2UOk7s-V0jpOVbYe96y8OmW9evOUgnBDz5BPZox7UxNOGuG3iD76exVQjEf-9l8aQXD6dquuXclVTr8_1mcdgRdY2ul8P66OTgr"/>
+</div>
+<span class="text-label-md font-label-md text-on-surface text-center line-clamp-2 leading-tight">Farm Fruits</span>
+</div>
+<!-- Category 4: Munchies & Chips -->
+<div class="flex flex-col items-center gap-1.5 snap-start flex-shrink-0 w-[68px] cursor-pointer group">
+<div class="w-14 h-14 rounded-full bg-[#FFE4E6] p-2 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-10 h-10 object-contain" data-alt="Crispy salted potato chips and savoury Indian tea-time banana chips snack packet on pristine white setting in crisp vibrant commercial pack shot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWd-KlXAKveywCXjEPxQPkILPee231OAbhrtUatKoAFacljBJIk59Nd485NkuocdbMrDNNOXdJ5zr3xVy7TulNp0KQ6UslzhrPMSoGWETOiwJJmbQ7rWJnMnrZdhwDoTCichep0OuBib94Br0qInMzkrHha8eaniEHMN16HRxYLv4waIO9BaSEChTpbIArihLOlNuIG-hFpgx6JTXHE76iVey3JVJo8bVVWiy1ufEjHU_AJZU-up8y"/>
+</div>
+<span class="text-label-md font-label-md text-on-surface text-center line-clamp-2 leading-tight">Munchies</span>
+</div>
+<!-- Category 5: Instant Food -->
+<div class="flex flex-col items-center gap-1.5 snap-start flex-shrink-0 w-[68px] cursor-pointer group">
+<div class="w-14 h-14 rounded-full bg-[#EDE9FE] p-2 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+<img class="w-10 h-10 object-contain" data-alt="Steaming fresh instant masala noodles packet with fork lift and seasoning broth in high key modern commercial product render, bright appetising colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkBCqB-7m6ff2TK8lDMUPQkFSj1PCyTAW34pSrRAbrT7WBdS5ZYfuXzWeZRgyoRBQ2e_gZ1DGMsmR3uMjwtnhSAiS3QVheMSQd4vEH5klDWAJ7-JRtgph_u9lq0PZNA-jqMaQpL16ltB3mH2Le9L19J6oRsnengNz3I3zpHa7hKBZl0knJZF4gd5VowSzjvRA7H_wT7_iBPQAh0GmDiYd1o3SeniqfK1WZq46aRhtBW6ogP-u6eLBS"/>
+</div>
+<span class="text-label-md font-label-md text-on-surface text-center line-clamp-2 leading-tight">Instant Food</span>
+</div>
+</div>
+</section>
+<!-- Flash Deals / Top Sellers (Horizontal Carousel) -->
+<section class="mt-space-xs">
+<div class="px-space-lg flex justify-between items-center mb-space-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[20px]" data-icon="electric_bolt" style="font-variation-settings: 'FILL' 1;">electric_bolt</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Flash Deals &amp; Bestsellers</h2>
+</div>
+<span class="text-label-sm font-label-sm font-extrabold text-secondary uppercase bg-secondary-fixed px-2 py-0.5 rounded-full">
+            Under 10 Mins
+          </span>
+</div>
+<div class="flex items-stretch gap-space-md overflow-x-auto no-scrollbar px-space-lg snap-x snap-mandatory">
+<!-- Product Card 1: Farm Fresh Tomatoes -->
+<div class="w-36 flex-shrink-0 snap-start bg-surface-container-lowest rounded-2xl p-space-sm flex flex-col justify-between border border-outline-variant/40 shadow-sm relative group">
+<div class="relative w-full aspect-square bg-[#F8FAF5] rounded-xl flex items-center justify-center p-2 mb-2 overflow-hidden">
+<span class="absolute top-1 left-1 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-extrabold px-1.5 py-0.5 rounded-md leading-none">
+                30% OFF
+              </span>
+<img class="w-full h-full object-contain" data-alt="Studio pack of fresh ripe red Indian farm tomatoes with dewy skin and natural green calyx on a neutral high-key background in bright commercial lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGu9I5o0ifefh7Dm91JT5uwKMkRIF8FCfrpmbE52Us2HVY287D_R8dqDGL6cyIOduo_YdAX0bkb4NflVnmCemTKr6G4ab1N584uqLKRQgbrTMivIwCL47UzgwL4ti7UG2auolg3HmxuOUisbvoL6YLtTRj65zb5zBXwinqOIUzRiaIIOYCTT0Po6f8b0Hnc9mV9WIe27kRT1ez51E1gqJjrP2rHeOvXDQTkTreo6_nKtLNbZMujUYG"/>
+</div>
+<div class="flex flex-col flex-1">
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-0.5 mb-0.5">
+<span class="material-symbols-outlined text-[12px]" data-icon="timer">timer</span> 10 mins
+              </span>
+<h3 class="text-headline-sm font-headline-sm text-[13px] leading-tight text-on-surface font-bold line-clamp-2 min-h-[32px]">
+                Farm Fresh Tomatoes (Local)
+              </h3>
+<p class="text-body-sm font-body-sm text-outline mt-0.5">1 kg</p>
+<div class="mt-2 pt-2 border-t border-surface-container flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-price-md font-price-md text-on-surface">₹28</span>
+<span class="text-body-sm font-body-sm text-outline line-through text-[11px] leading-none">₹40</span>
+</div>
+<!-- Inactive Add CTA Button -->
+<button class="h-8 px-3 rounded-full border-[1.5px] border-primary text-primary text-label-md font-label-md bg-surface-container-lowest active:scale-95 transition-transform flex items-center justify-center font-extrabold shadow-sm hover:bg-primary hover:text-on-primary">
+                  ADD
+                </button>
+</div>
+</div>
+</div>
+<!-- Product Card 2: Fresh Coriander / Dhaniya -->
+<div class="w-36 flex-shrink-0 snap-start bg-surface-container-lowest rounded-2xl p-space-sm flex flex-col justify-between border border-outline-variant/40 shadow-sm relative group">
+<div class="relative w-full aspect-square bg-[#F8FAF5] rounded-xl flex items-center justify-center p-2 mb-2 overflow-hidden">
+<span class="absolute top-1 left-1 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-extrabold px-1.5 py-0.5 rounded-md leading-none">
+                40% OFF
+              </span>
+<img class="w-full h-full object-contain" data-alt="A lush bundle of fresh green coriander dhaniya leaves tied gently with water mist droplets on white background in vivid daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA21VddVgnFDYXRp8uri1p9pDMJkraNp5ZN5TpJ4BZRcjsYNwTSHHbIAfrjZh0eCIKuVe11bcDsnm1TMVQS_9PJD_Zkb5V55O88Y3exMwm8L9f_Ky9l8DCemWgj7zFt-t3DZNLgGL8hEgpYmGyVFBved8M8MAwpIj0Jlr6HeOgvdoLrbo7BdtVluNcU2VUsBqqkhiPq5RrK3YhXdSkwVDSIsC9nDsfNJ4Pj6KNw0SOcPGNue8saMMAH"/>
+</div>
+<div class="flex flex-col flex-1">
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-0.5 mb-0.5">
+<span class="material-symbols-outlined text-[12px]" data-icon="timer">timer</span> 10 mins
+              </span>
+<h3 class="text-headline-sm font-headline-sm text-[13px] leading-tight text-on-surface font-bold line-clamp-2 min-h-[32px]">
+                Fresh Coriander / Dhaniya
+              </h3>
+<p class="text-body-sm font-body-sm text-outline mt-0.5">100g</p>
+<div class="mt-2 pt-2 border-t border-surface-container flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-price-md font-price-md text-on-surface">₹12</span>
+<span class="text-body-sm font-body-sm text-outline line-through text-[11px] leading-none">₹20</span>
+</div>
+<!-- Inactive Add CTA Button -->
+<button class="h-8 px-3 rounded-full border-[1.5px] border-primary text-primary text-label-md font-label-md bg-surface-container-lowest active:scale-95 transition-transform flex items-center justify-center font-extrabold shadow-sm hover:bg-primary hover:text-on-primary">
+                  ADD
+                </button>
+</div>
+</div>
+</div>
+<!-- Product Card 3: Amul Taaza Milk (ACTIVE STEPPER STATE) -->
+<div class="w-36 flex-shrink-0 snap-start bg-surface-container-lowest rounded-2xl p-space-sm flex flex-col justify-between border-2 border-primary/40 shadow-md relative group">
+<div class="relative w-full aspect-square bg-[#F8FAF5] rounded-xl flex items-center justify-center p-2 mb-2 overflow-hidden">
+<span class="absolute top-1 left-1 bg-primary text-on-primary text-[10px] font-extrabold px-1.5 py-0.5 rounded-md leading-none">
+                POPULAR
+              </span>
+<img class="w-full h-full object-contain" data-alt="Clean front view of Amul Taaza homogenised toned milk tetra pouch in fresh cool dairy presentation isolated over a sterile minimalist white background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfBQQATyh_4zCDeKHVeLmxtK78n-evZYwwgMWLgqj6wej2AGuDsVCbFt7FIi1wDISTrm1AgGubCJo65F-KiHplMDX-IunH7jA_rmH9MLvydlm7lqg_1_zpmYcd3qNy3TJ-Fypz6ci1t7YAZ1xWduykCnsBlx5n2CgEoOc9eqcvKS_g1J8fFdUWothKsZh1Pmyh1NSWbZ5R95OSEB5SiXrdKPtYoznvDmRLRtlbt_2z34NqDU_NJOBm"/>
+</div>
+<div class="flex flex-col flex-1">
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-0.5 mb-0.5">
+<span class="material-symbols-outlined text-[12px]" data-icon="timer">timer</span> 8 mins
+              </span>
+<h3 class="text-headline-sm font-headline-sm text-[13px] leading-tight text-on-surface font-bold line-clamp-2 min-h-[32px]">
+                Amul Taaza Toned Milk
+              </h3>
+<p class="text-body-sm font-body-sm text-outline mt-0.5">500ml</p>
+<div class="mt-2 pt-2 border-t border-surface-container flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-price-md font-price-md text-on-surface">₹27</span>
+</div>
+<!-- Tactile Active Stepper Button as prescribed -->
+<div class="h-8 min-w-[72px] bg-primary text-on-primary rounded-full flex items-center justify-between px-2 shadow-sm font-extrabold">
+<button class="text-on-primary active:scale-75 transition-transform text-body-md leading-none font-black">−</button>
+<span class="text-label-md font-label-md font-extrabold text-on-primary tabular-nums">2</span>
+<button class="text-on-primary active:scale-75 transition-transform text-body-md leading-none font-black">+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Product Card 4: Fresh Shimla Apples -->
+<div class="w-36 flex-shrink-0 snap-start bg-surface-container-lowest rounded-2xl p-space-sm flex flex-col justify-between border border-outline-variant/40 shadow-sm relative group">
+<div class="relative w-full aspect-square bg-[#F8FAF5] rounded-xl flex items-center justify-center p-2 mb-2 overflow-hidden">
+<span class="absolute top-1 left-1 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-extrabold px-1.5 py-0.5 rounded-md leading-none">
+                25% OFF
+              </span>
+<img class="w-full h-full object-contain" data-alt="Four fresh ripe organic Shimla apples with glossy crimson skin nestled neatly together against a clean pure light backdrop in bright daylight studio setup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMb6MP6v_mi0ICmLCVQjTDRsu8RHTKTGXexp3nlHFIcNy6Xdvllm9BmtW7N0Ga2WBdvzOsM0hRKBzpLvfCPAUY8qpF9FthRVqAsEFdkZPFyf2tbSdwY7gIYOH9Bum69oMcDBydSrdSoXkZQUry9BQjNBtrYsdrli896dJbigMXvkaEjZCnj9uEeAsDZQmWYoMNvYwM1DzvlvuQfaQmlTTBvS_j3TIvwvmxrlJJYtQUAHcbKV0ohBUy"/>
+</div>
+<div class="flex flex-col flex-1">
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-0.5 mb-0.5">
+<span class="material-symbols-outlined text-[12px]" data-icon="timer">timer</span> 10 mins
+              </span>
+<h3 class="text-headline-sm font-headline-sm text-[13px] leading-tight text-on-surface font-bold line-clamp-2 min-h-[32px]">
+                Fresh Shimla Apples
+              </h3>
+<p class="text-body-sm font-body-sm text-outline mt-0.5">4 pcs (600g)</p>
+<div class="mt-2 pt-2 border-t border-surface-container flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-price-md font-price-md text-on-surface">₹119</span>
+<span class="text-body-sm font-body-sm text-outline line-through text-[11px] leading-none">₹160</span>
+</div>
+<!-- Inactive Add Button -->
+<button class="h-8 px-3 rounded-full border-[1.5px] border-primary text-primary text-label-md font-label-md bg-surface-container-lowest active:scale-95 transition-transform flex items-center justify-center font-extrabold shadow-sm hover:bg-primary hover:text-on-primary">
+                  ADD
+                </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Organic Greens & Seasonal Vegetables Section (2-Column Bento Grid) -->
+<section class="px-space-lg mt-space-sm mb-4">
+<div class="flex justify-between items-center mb-space-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="eco" style="font-variation-settings: 'FILL' 1;">eco</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Organic Greens &amp; Veggies</h2>
+</div>
+<button class="text-primary text-label-md font-label-md font-bold flex items-center hover:underline">
+            View All
+          </button>
+</div>
+<div class="grid grid-cols-2 gap-gutter">
+<!-- Grid Product 1: Fresh Spinach (Palak) -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-sm flex flex-col justify-between border border-outline-variant/40 shadow-sm relative">
+<div class="relative w-full aspect-[4/3] bg-[#F8FAF5] rounded-xl flex items-center justify-center p-2 mb-2 overflow-hidden">
+<span class="absolute top-1 left-1 bg-surface-container text-on-surface text-[10px] font-bold px-1.5 py-0.5 rounded-md">
+                ORGANIC
+              </span>
+<img class="w-full h-full object-contain" data-alt="Crisp bundle of vibrant green fresh organic spinach palak leaves on clean crisp reflective light surface, rich chlorophyll tones, top-down commercial organic shot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBO184xxbYsuwWSEUVGcilsxTgA1hLvXwCUB8QUEtBMduhdm27ZLoIV6jo1lRhWZXfMUQ8VyByUNbKsT1U-KDZH21Eb286B8N75FzAwGdEGWrHby0qw7FhP4nIzLFg6GFUO54MzQKTdkTABaHqeAuULO2zA2wKk489ISXnJl_drs3HfDabxpnhZGmd4z-t6s9dmIsLVzWk0Rn37709pe87web3qMbNqWi9o_1WDDWUlVX_Nj_9z1LF-"/>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-0.5 mb-0.5">
+<span class="material-symbols-outlined text-[12px]" data-icon="timer">timer</span> 10 mins
+              </span>
+<h3 class="text-headline-sm font-headline-sm text-[14px] leading-tight text-on-surface font-bold">
+                Fresh Spinach (Palak)
+              </h3>
+<p class="text-body-sm font-body-sm text-outline mt-0.5">250g bundle</p>
+</div>
+<div class="mt-3 pt-2 border-t border-surface-container flex items-center justify-between">
+<div>
+<span class="text-price-md font-price-md text-on-surface">₹22</span>
+</div>
+<button class="h-8 px-3 rounded-full border-[1.5px] border-primary text-primary text-label-md font-label-md bg-surface-container-lowest active:scale-95 transition-transform flex items-center justify-center font-extrabold shadow-sm hover:bg-primary hover:text-on-primary">
+                ADD
+              </button>
+</div>
+</div>
+<!-- Grid Product 2: Hybrid Capsicum Green -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-sm flex flex-col justify-between border border-outline-variant/40 shadow-sm relative">
+<div class="relative w-full aspect-[4/3] bg-[#F8FAF5] rounded-xl flex items-center justify-center p-2 mb-2 overflow-hidden">
+<span class="absolute top-1 left-1 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-extrabold px-1.5 py-0.5 rounded-md leading-none">
+                30% OFF
+              </span>
+<img class="w-full h-full object-contain" data-alt="Glossy vibrant green bell peppers capsicum with natural dew drops isolated on modern light studio backdrop, clean high quality grocery photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiwtKgNewpfB4BL4W_dHG6IoGiMaY46n2n8AQG4wB6dTrqwcJlR1yUHFevrAaySUllf8-MuxH1tiX_U3Mw1punL3H0XPXBDn0nD8xi4Q54NKJ_-zW-WX-WFwgfVcCGzwevtvs0NBYfmYYbRdG_8kH0DmtjxskIh37BUaZm2iKC1MjbwzLWPfE8i6HhaoRDstPALDPU95ZzNdJflBGBUeYWOAOgM_OEYav2Ow-iWPtTVRhaPEee2sLf"/>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-0.5 mb-0.5">
+<span class="material-symbols-outlined text-[12px]" data-icon="timer">timer</span> 10 mins
+              </span>
+<h3 class="text-headline-sm font-headline-sm text-[14px] leading-tight text-on-surface font-bold">
+                Hybrid Capsicum Green
+              </h3>
+<p class="text-body-sm font-body-sm text-outline mt-0.5">500g</p>
+</div>
+<div class="mt-3 pt-2 border-t border-surface-container flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-price-md font-price-md text-on-surface">₹38</span>
+<span class="text-body-sm font-body-sm text-outline line-through text-[11px] leading-none">₹55</span>
+</div>
+<button class="h-8 px-3 rounded-full border-[1.5px] border-primary text-primary text-label-md font-label-md bg-surface-container-lowest active:scale-95 transition-transform flex items-center justify-center font-extrabold shadow-sm hover:bg-primary hover:text-on-primary">
+                ADD
+              </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Trust & Delivery Promise Banner -->
+<section class="px-space-lg mt-2 mb-4">
+<div class="bg-surface-container-low rounded-2xl p-space-md flex items-center gap-3 border border-outline-variant/30">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]" data-icon="verified_user" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div>
+<h4 class="text-label-md font-label-md font-extrabold text-on-surface">100% Quality Guaranteed</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Instant replacement or refund if you're not satisfied with fresh produce.</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Elevated Floating Cart Strip (Level 3 Depth: Suspended above BottomNavBar) -->
+<div class="fixed bottom-16 left-0 right-0 z-40 max-w-[390px] mx-auto px-space-lg pointer-events-none">
+<div class="pointer-events-auto w-full h-14 bg-primary text-on-primary rounded-2xl px-space-md flex items-center justify-between shadow-2xl backdrop-blur-md ring-1 ring-white/20 active:scale-[0.99] transition-transform cursor-pointer">
+<!-- Cart Left Summary with mini item thumbnails -->
+<div class="flex items-center gap-space-sm">
+<div class="flex -space-x-2 overflow-hidden items-center py-1">
+<div class="inline-block h-8 w-8 rounded-full ring-2 ring-primary bg-surface-container-lowest p-0.5 overflow-hidden">
+<img class="h-full w-full object-cover" data-alt="Miniature icon of milk pack carton with blue and white packaging for cart preview." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqbtDupAUFAocW-VvobajagMFkRWnA5mjquOhRM8tQhKqi2bLCOAa9Q2u2XZwpKjYi1J6BVJ_9FUwy3nQxB4D9ydf7GpKC9a3pDBdRFtAdp1svLtfUt6X8-CAHm4NsQxPp0vcZUFLbitzcXajNTLGowKsIEFyQJnilaTV6gi9mnq6sVKHP1ucAHWAxYH5hfd-j1mW3ZYvzTh9QTF4x8b2xY4fuxo6xPaCdPpRcrmJdDWRn1WmGNEJh"/>
+</div>
+<div class="inline-block h-8 w-8 rounded-full ring-2 ring-primary bg-surface-container-lowest p-0.5 overflow-hidden">
+<img class="h-full w-full object-cover" data-alt="Miniature icon of fresh green coriander herb leaves for fast grocery checkout thumbnail." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBz9B0Y_ZxtBql2DPMdXuUKgTjVF69_ISzSIAlaA_2X8HDYYZe2ymbcPRVsl948I9xpp8byoCZHMVneQYpUxIaO25oOQEvVg2Mfu-N0M3QGO7tvNY1VPXS0WPcQlHAIBLQwLwSIYY3fC04Tshru2U_XhX3707NyNp3wceAWkujz7DrYufoVrM9ixrKzJkOUxXqyMn4OTL30GDqJqPehFYzrMvveEaawNrCF_40oBUZ-rgQu7N-OhaWD"/>
+</div>
+</div>
+<div class="flex flex-col text-left">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-primary-fixed">3 ITEMS</span>
+<span class="text-headline-sm font-headline-sm leading-tight text-on-primary">₹167</span>
+</div>
+</div>
+<!-- Cart Right View Action -->
+<div class="flex items-center gap-1 font-extrabold text-label-lg font-label-lg text-on-primary">
+<span>View Cart</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+</div>
+<!-- Shared BottomNavBar Component (JSON Anchor Execution) -->
+<!-- Destination count: 4, labels: ["Home", "Categories", "Orders", "Account"] -->
+<!-- Active State: "Home" (as screen is Home Feed) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-xs py-space-xs max-w-[390px] mx-auto pb-safe bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant/30 dark:border-outline-variant/10 shadow-lg dark:shadow-none">
+<!-- Nav Item 1: Home (ACTIVE - Maps exactly to intent) -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-inverse-primary font-bold active:scale-95 transition-transform duration-150 py-1 flex-1" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="text-label-sm font-label-sm mt-0.5">Home</span>
+</a>
+<!-- Nav Item 2: Categories (INACTIVE) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary active:scale-95 transition-transform duration-150 py-1 flex-1" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="grid_view">grid_view</span>
+<span class="text-label-sm font-label-sm mt-0.5">Categories</span>
+</a>
+<!-- Nav Item 3: Orders (INACTIVE) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary active:scale-95 transition-transform duration-150 py-1 flex-1" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="receipt_long">receipt_long</span>
+<span class="text-label-sm font-label-sm mt-0.5">Orders</span>
+</a>
+<!-- Nav Item 4: Account (INACTIVE) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary active:scale-95 transition-transform duration-150 py-1 flex-1" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="person">person</span>
+<span class="text-label-sm font-label-sm mt-0.5">Account</span>
+</a>
+</nav>
+</div>
+</body></html>

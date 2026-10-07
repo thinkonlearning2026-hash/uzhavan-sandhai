@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fresh Basket - Category & Search Results</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#62df7d",
+            "tertiary": "#755800",
+            "on-surface-variant": "#3e4a3d",
+            "on-secondary-fixed-variant": "#783200",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#005320",
+            "error-container": "#ffdad6",
+            "outline": "#6e7b6c",
+            "tertiary-container": "#936f00",
+            "tertiary-fixed": "#ffdf9a",
+            "secondary-fixed-dim": "#ffb690",
+            "on-surface": "#111c2d",
+            "error": "#ba1a1a",
+            "on-primary-container": "#f7fff2",
+            "outline-variant": "#bdcaba",
+            "surface-container-highest": "#d8e3fb",
+            "primary-fixed-dim": "#62df7d",
+            "on-primary": "#ffffff",
+            "surface-container": "#e7eeff",
+            "on-tertiary-fixed-variant": "#5a4300",
+            "secondary": "#9d4300",
+            "secondary-container": "#fd761a",
+            "secondary-fixed": "#ffdbca",
+            "surface-container-high": "#dee8ff",
+            "background": "#f9f9ff",
+            "on-background": "#111c2d",
+            "surface-container-low": "#f0f3ff",
+            "inverse-surface": "#263143",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#002109",
+            "surface-bright": "#f9f9ff",
+            "inverse-on-surface": "#ecf1ff",
+            "on-secondary-container": "#5c2400",
+            "surface-variant": "#d8e3fb",
+            "surface-dim": "#cfdaf2",
+            "on-tertiary-container": "#fffbff",
+            "on-tertiary-fixed": "#251a00",
+            "surface": "#f9f9ff",
+            "primary": "#006b2c",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#341100",
+            "tertiary-fixed-dim": "#f7be1d",
+            "surface-tint": "#006e2d",
+            "primary-fixed": "#7ffc97",
+            "on-error-container": "#93000a",
+            "primary-container": "#00873a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1rem",
+            "margin": "1rem",
+            "space-md": "0.75rem",
+            "gutter-mobile": "0.5rem",
+            "gutter": "0.75rem",
+            "margin-desktop": "2rem",
+            "space-xl": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "price-strike": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-badge": ["Plus Jakarta Sans"],
+            "label-counter": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "price-lg": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "display-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "price-strike": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-badge": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "label-counter": ["15px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "price-lg": ["18px", { "lineHeight": "22px", "fontWeight": "800" }],
+            "headline-lg-mobile": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-sm": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen pb-36">
+<!-- Mobile Viewport Container -->
+<div class="max-w-md mx-auto min-h-screen bg-surface relative flex flex-col shadow-sm">
+<!-- Top Sticky Header Section -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md px-space-md pt-space-md pb-space-xs shadow-sm">
+<!-- Location & Delivery Speed Bar -->
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="location_on">location_on</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface leading-tight font-bold">Koramangala 4th Block</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+              Deliver to Home <span class="material-symbols-outlined text-[14px]" data-icon="expand_more">expand_more</span>
+</span>
+</div>
+</div>
+<!-- ⚡ 10 MINS speed badge -->
+<div class="flex items-center gap-1 bg-[#DCFCE7] text-primary px-space-sm py-1 rounded-full shadow-xs">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="bolt" data-weight="fill" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="font-label-badge text-label-badge font-bold uppercase tracking-wider">10 MINS</span>
+</div>
+</div>
+<!-- Search Input with Back & Filter Controls -->
+<div class="flex items-center gap-space-sm">
+<button aria-label="Go back" class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-lowest text-on-surface hover:bg-surface-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="arrow_back">arrow_back</span>
+</button>
+<div class="flex-1 relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[20px]" data-icon="search">search</span>
+<input class="w-full bg-surface-container-lowest text-on-surface font-body-md text-body-md pl-10 pr-9 py-2 rounded-xl border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="Search fresh groceries..." type="text" value="Vegetables & Greens"/>
+<button aria-label="Clear search" class="absolute right-2.5 p-1 text-outline hover:text-on-surface flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="cancel" data-weight="fill" style="font-variation-settings: 'FILL' 1;">cancel</span>
+</button>
+</div>
+<button aria-label="Filters" class="relative w-10 h-10 rounded-xl bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="tune">tune</span>
+<!-- Active filter count badge -->
+<span class="absolute -top-1 -right-1 w-4 h-4 bg-secondary text-on-secondary rounded-full font-label-badge text-[9px] flex items-center justify-center font-bold">2</span>
+</button>
+</div>
+<!-- Category Sub-tabs (Horizontal chip scroll) -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-space-sm mt-space-xs -mx-space-md px-space-md">
+<!-- Active Pill -->
+<button class="whitespace-nowrap px-space-lg py-1.5 rounded-full font-label-badge text-label-badge bg-primary text-on-primary font-bold shadow-sm transition-all duration-150" type="button">
+          All Veggies
+        </button>
+<button class="whitespace-nowrap px-space-lg py-1.5 rounded-full font-label-badge text-label-badge bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all duration-150" type="button">
+          Leafy Greens
+        </button>
+<button class="whitespace-nowrap px-space-lg py-1.5 rounded-full font-label-badge text-label-badge bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all duration-150" type="button">
+          Potatoes & Onions
+        </button>
+<button class="whitespace-nowrap px-space-lg py-1.5 rounded-full font-label-badge text-label-badge bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all duration-150" type="button">
+          Root & Tubers
+        </button>
+<button class="whitespace-nowrap px-space-lg py-1.5 rounded-full font-label-badge text-label-badge bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all duration-150" type="button">
+          Exotic & Organic
+        </button>
+<button class="whitespace-nowrap px-space-lg py-1.5 rounded-full font-label-badge text-label-badge bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-all duration-150" type="button">
+          Cut & Sprouts
+        </button>
+</div>
+<!-- Quick Filters & Sort Bar -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-space-xs -mx-space-md px-space-md border-t border-outline-variant/30 pt-space-xs">
+<button class="flex items-center gap-1 bg-surface-container-lowest text-on-surface font-body-sm text-body-sm px-3 py-1 rounded-full border border-outline-variant font-medium shrink-0" type="button">
+<span>Sort: Relevance</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="arrow_drop_down">arrow_drop_down</span>
+</button>
+<button class="flex items-center gap-1 bg-surface-container-lowest text-on-surface font-body-sm text-body-sm px-3 py-1 rounded-full border border-outline-variant font-medium shrink-0" type="button">
+          Price: Low to High
+        </button>
+<button class="flex items-center gap-1 bg-surface-container-lowest text-on-surface font-body-sm text-body-sm px-3 py-1 rounded-full border border-outline-variant font-medium shrink-0" type="button">
+<span class="material-symbols-outlined text-[14px] text-secondary" data-icon="percent">percent</span>
+          Discount
+        </button>
+<button class="flex items-center gap-1 bg-[#FEF08A] text-[#854D0E] font-body-sm text-body-sm px-3 py-1 rounded-full font-bold shrink-0" type="button">
+<span class="material-symbols-outlined text-[15px]" data-icon="electric_bolt" data-weight="fill" style="font-variation-settings: 'FILL' 1;">electric_bolt</span>
+          Express 10m
+        </button>
+</div>
+</header>
+<!-- Main Product Grid Canvas -->
+<main class="flex-1 px-space-md pt-space-sm pb-10">
+<!-- Metadata Row: Result Count & Freshness Guarantee -->
+<div class="flex items-center justify-between py-2 text-on-surface-variant font-body-sm text-body-sm">
+<span>Showing <strong>64 items</strong> in Vegetables</span>
+<span class="flex items-center gap-1 text-primary font-semibold">
+<span class="material-symbols-outlined text-[16px]" data-icon="eco">eco</span> Farm Direct
+        </span>
+</div>
+<!-- 2-Column Responsive Grid -->
+<div class="grid grid-cols-2 gap-gutter-mobile">
+<!-- CARD 1: Fresh Hybrid Tomatoes (Active Stepper state) -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-sm flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(30,41,59,0.04)] relative">
+<!-- Discount badge -->
+<div class="absolute top-2 left-2 z-10 bg-primary text-on-primary font-label-badge text-[10px] px-1.5 py-0.5 rounded font-extrabold uppercase">
+            25% OFF
+          </div>
+<!-- Veg icon badge -->
+<div class="absolute top-2 right-2 z-10 w-4 h-4 border border-primary flex items-center justify-center bg-white rounded-xs">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<!-- Image area -->
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-lg overflow-hidden flex items-center justify-center p-2 mb-2">
+<img class="w-full h-full object-contain" data-alt="Close up photography of fresh glossy red hybrid tomatoes piled neatly with fresh green calyx stems in soft clean studio light. The composition highlights organic dew droplets on the tomato skin set against a clean subtle sage green background, adhering strictly to a premium food e-commerce photographic style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQfaEDT5E9cw32e2l2vxG-9Suk7qst08UJ4n0G_h4c8RMC6gw9JBruheo-iWIzjpp1HXZdpREf9WPHp8TlGwJAKnjLzB3DKKAsHEAkr_rhZ0q_Qd9VfhlZSSXs_-_THxRfLNijYbL31azKo3cgK2XZOnuRkHN-yHQ9Zjlz2wIyFIXrgP5FDAUYcXd7QYhvFhEesfY7-mhhI_EcZcdtJsyJyLH3l-zFLo8t2KHBXV7C7k9HY4IaQFvT"/>
+</div>
+<!-- Product Details -->
+<div class="flex-1 flex flex-col">
+<h3 class="font-headline-sm text-[13px] leading-tight font-bold text-on-surface line-clamp-2">Fresh Hybrid Tomatoes</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">500 g</span>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹24</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹32</span>
+</div>
+</div>
+<!-- CTA / Stepper interaction -->
+<div class="mt-3 flex justify-end">
+<div class="h-9 px-2 bg-primary rounded-full flex items-center justify-between gap-3 text-on-primary shadow-sm w-24">
+<button aria-label="Decrease quantity" class="flex items-center justify-center active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="remove">remove</span>
+</button>
+<span class="font-label-counter text-label-counter font-bold">1</span>
+<button aria-label="Increase quantity" class="flex items-center justify-center active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- CARD 2: Farm Fresh Potato (Aloo) 1 kg (Weight Selector + ADD) -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-sm flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(30,41,59,0.04)] relative">
+<!-- Discount badge -->
+<div class="absolute top-2 left-2 z-10 bg-primary text-on-primary font-label-badge text-[10px] px-1.5 py-0.5 rounded font-extrabold uppercase">
+            22% OFF
+          </div>
+<div class="absolute top-2 right-2 z-10 w-4 h-4 border border-primary flex items-center justify-center bg-white rounded-xs">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<!-- Image area -->
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-lg overflow-hidden flex items-center justify-center p-2 mb-2">
+<img class="w-full h-full object-contain" data-alt="Clean studio shot of raw farm fresh golden brown potatoes with earthy texture piled together in soft bright morning light. The setting is minimal with a subtle pastel mint background, crisp shadows, evoking organic farm-fresh quality for an Indian grocery catalog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5fxmITdlzlUtHafs9cdb8dM36xpZxsQ5ERVD5c2ELoKI-_mYBcSFzncBvdwjFrqvueMEJso4xCBwsAZ9W870Vs3bbJa6hDnI-Ex3YlPB27gp_LH1fE8DQOchwnFsDr_3WeamoYgQ75hZrJ-oXmi_0414Yy6-o8rAgDublXrehxf0gtJ8EfeDFcCEJ0JgDz83T1100VJvd9wn521U4yWEFkIpWKfJKFzaKaMlA8eGTAMH2to0WfT2K"/>
+</div>
+<!-- Product Details -->
+<div class="flex-1 flex flex-col">
+<h3 class="font-headline-sm text-[13px] leading-tight font-bold text-on-surface line-clamp-2">Farm Fresh Potato (Aloo)</h3>
+<!-- Weight selector chip -->
+<button class="mt-1 self-start flex items-center gap-1 border border-outline-variant bg-surface px-2 py-0.5 rounded text-[11px] font-medium text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span>1 kg</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</button>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹35</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹45</span>
+</div>
+</div>
+<!-- ADD Pill button -->
+<div class="mt-3 flex justify-end">
+<button class="h-9 px-4 bg-surface-container-lowest border-2 border-primary text-primary font-label-counter text-[13px] font-bold rounded-full flex items-center gap-1 hover:bg-primary hover:text-on-primary transition-all duration-150 active:scale-95 shadow-xs" type="button">
+<span>ADD</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- CARD 3: Fresh Coriander (Dhaniya) 100g bunch -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-sm flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(30,41,59,0.04)] relative">
+<div class="absolute top-2 left-2 z-10 bg-primary text-on-primary font-label-badge text-[10px] px-1.5 py-0.5 rounded font-extrabold uppercase">
+            40% OFF
+          </div>
+<div class="absolute top-2 right-2 z-10 w-4 h-4 border border-primary flex items-center justify-center bg-white rounded-xs">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-lg overflow-hidden flex items-center justify-center p-2 mb-2">
+<img class="w-full h-full object-contain" data-alt="Vibrant bunch of fresh fragrant green coriander leaves with natural moisture droplets tied with twine on a soft neutral light background. The lighting is diffused, emphasizing delicate leafy green textures and lively herbal freshness suitable for farm produce delivery." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkTgGeZjNGafhwHgMxovfUJNWdDGSOa7ZSV_LwE7Rc8HdSAIkeEBAIDFV7M74lei3kLBRZF1DXheqxCn1eBC5xcvzq9tETt5nHgvn5nUlpLl89fnT7m6v-7Moicqp92_936oZNPsfDTSYnJVSWz5rUaRAL51qK6BHG4tkz_Ylf1l6mUGg5ilQfy5I3lIm3bIfjMYc0aA6GPOcOL9oigF-V1NkQf6Bpc0e1sd3WPUktwg3v2vOts8BS"/>
+</div>
+<div class="flex-1 flex flex-col">
+<h3 class="font-headline-sm text-[13px] leading-tight font-bold text-on-surface line-clamp-2">Fresh Coriander (Dhaniya)</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">100g bunch</span>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹9</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹15</span>
+</div>
+</div>
+<div class="mt-3 flex justify-end">
+<button class="h-9 px-4 bg-surface-container-lowest border-2 border-primary text-primary font-label-counter text-[13px] font-bold rounded-full flex items-center gap-1 hover:bg-primary hover:text-on-primary transition-all duration-150 active:scale-95 shadow-xs" type="button">
+<span>ADD</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- CARD 4: Green Chillies (Hari Mirch) 100g -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-sm flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(30,41,59,0.04)] relative">
+<div class="absolute top-2 right-2 z-10 w-4 h-4 border border-primary flex items-center justify-center bg-white rounded-xs">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-lg overflow-hidden flex items-center justify-center p-2 mb-2">
+<img class="w-full h-full object-contain" data-alt="A handful of shiny crisp green chillies with curved fresh stems displayed diagonally on a soft off-white surface. The lighting is bright daylight style, bringing out intense emerald tones and waxy textures, ideal for hyper-local vegetable shopping interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdJnj6G9-F4E1ZoYQPPBglscC28lTJTGrVdz0dKJxAi_7VEfQIt7xNdbsFTJzB69OBqyDB5UuDOm-ppgjEdKxi_AHaKD08RH4XekybjqCI43tRUZIXnz9TDAXqnYKbUvsIpxuxOP0kgfbxqGZnG-om17zHfNzrt752iDCXeSdi88rkNPU-wOoq0-9vkKK3JSgiNiuCN01ulxW8F0Ks5JSNKXu30OQzIyP9hC2oSO3p3dLSF-zS7zAP"/>
+</div>
+<div class="flex-1 flex flex-col">
+<h3 class="font-headline-sm text-[13px] leading-tight font-bold text-on-surface line-clamp-2">Green Chillies (Hari Mirch)</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">100g</span>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹12</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹18</span>
+</div>
+</div>
+<div class="mt-3 flex justify-end">
+<button class="h-9 px-4 bg-surface-container-lowest border-2 border-primary text-primary font-label-counter text-[13px] font-bold rounded-full flex items-center gap-1 hover:bg-primary hover:text-on-primary transition-all duration-150 active:scale-95 shadow-xs" type="button">
+<span>ADD</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- CARD 5: Desi Carrots (Gajar) 500g -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-sm flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(30,41,59,0.04)] relative">
+<div class="absolute top-2 left-2 z-10 bg-primary text-on-primary font-label-badge text-[10px] px-1.5 py-0.5 rounded font-extrabold uppercase">
+            27% OFF
+          </div>
+<div class="absolute top-2 right-2 z-10 w-4 h-4 border border-primary flex items-center justify-center bg-white rounded-xs">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-lg overflow-hidden flex items-center justify-center p-2 mb-2">
+<img class="w-full h-full object-contain" data-alt="Freshly harvested crisp orange-red desi carrots with trimmed green tops arranged on a pristine light background. High-key natural lighting emphasizes earthy realism, sweet crispness, and fresh market appeal matching the vibrant quick commerce aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvpFqu8eWiV8A6GT7vFOPIQc9ZX6or2MT4nJi2KAhDYndvhFVQP9o3G73vy5PtPrSoFcz6IRz2vrfDlKtNJZoOKoeKNxO8GwfvQakP4ZGDQhw353d3yeJPb-kx9dEW2nopb4hBrKmDZJetAu80t_Y4YRr1ISbZ0Zzzj1HT_paITjSmz_R9w-NGLWGJKCmdwaRxaubqzj4Z8DvUCXH0QpxU1qFYAHZpw96cBPyxlVDd83fi5fGd5gR1"/>
+</div>
+<div class="flex-1 flex flex-col">
+<h3 class="font-headline-sm text-[13px] leading-tight font-bold text-on-surface line-clamp-2">Desi Carrots (Gajar)</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">500g</span>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹29</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹40</span>
+</div>
+</div>
+<div class="mt-3 flex justify-end">
+<button class="h-9 px-4 bg-surface-container-lowest border-2 border-primary text-primary font-label-counter text-[13px] font-bold rounded-full flex items-center gap-1 hover:bg-primary hover:text-on-primary transition-all duration-150 active:scale-95 shadow-xs" type="button">
+<span>ADD</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- CARD 6: Fresh Ginger (Adrak) 100g -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-sm flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(30,41,59,0.04)] relative">
+<div class="absolute top-2 right-2 z-10 w-4 h-4 border border-primary flex items-center justify-center bg-white rounded-xs">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<div class="w-full aspect-square bg-[#F1F5F0] rounded-lg overflow-hidden flex items-center justify-center p-2 mb-2">
+<img class="w-full h-full object-contain" data-alt="Knobby organic ginger roots with clean natural fiber texture placed on a soft mint green backdrop under studio spotlight. Detailed macro shot conveying aromatic punch and farm freshness in an Indian grocery delivery style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbCymiBx-yMByv1bDl0FS3lsN4PF3WIqJdYWqruYPW3VR4AAaxHhTAdx-HJKyL2Yaw_XhLV2EB8JAfg2GDnHds4XSIeDaUlqQjrUBr13vjKFgT-GpbHTtLxobPSLMetpaBWdfWl7IhaLREKObsiznGuIi3m1JC52APJn5IbrtdVlSBxnio5TD5j4VS4zelcELlBHXpbqWl61sdvQni_fkEm9k723xXrdCu8_CphmjfKaUZRqw7TJm6"/>
+</div>
+<div class="flex-1 flex flex-col">
+<h3 class="font-headline-sm text-[13px] leading-tight font-bold text-on-surface line-clamp-2">Fresh Ginger (Adrak)</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">100g</span>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="font-price-lg text-price-lg text-on-surface font-extrabold">₹19</span>
+<span class="font-price-strike text-price-strike text-outline line-through">₹26</span>
+</div>
+</div>
+<div class="mt-3 flex justify-end">
+<button class="h-9 px-4 bg-surface-container-lowest border-2 border-primary text-primary font-label-counter text-[13px] font-bold rounded-full flex items-center gap-1 hover:bg-primary hover:text-on-primary transition-all duration-150 active:scale-95 shadow-xs" type="button">
+<span>ADD</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Freshness Promise Banner -->
+<div class="mt-6 p-4 rounded-xl bg-[#F0FDF4] border border-primary-fixed flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-xs">
+<span class="material-symbols-outlined text-[20px]" data-icon="verified">verified</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-primary font-bold">100% Quality Checked</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Handpicked fresh produce directly sourced from local verified farmers every morning.</p>
+</div>
+</div>
+</main>
+<!-- Floating Mini Cart Strip (Fixed above bottom nav) -->
+<aside aria-label="Current Cart" class="fixed bottom-16 left-0 w-full z-40 px-space-md pointer-events-none">
+<div class="max-w-md mx-auto pointer-events-auto">
+<div class="bg-primary text-on-primary rounded-xl px-space-md py-2.5 flex items-center justify-between shadow-[0_8px_24px_-4px_rgba(0,107,44,0.35)] active:scale-[0.99] transition-transform cursor-pointer">
+<div class="flex items-center gap-2.5">
+<!-- Item preview pill icon -->
+<div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center font-bold text-white text-xs">
+              🍅
+            </div>
+<div class="flex flex-col">
+<span class="font-label-badge text-[11px] uppercase tracking-wide text-primary-fixed">1 item in cart</span>
+<span class="font-price-lg text-price-lg font-extrabold leading-none">₹24</span>
+</div>
+</div>
+<!-- Orange Highlight Action Pill -->
+<div class="flex items-center gap-1.5 bg-secondary-container hover:bg-secondary text-white px-3.5 py-1.5 rounded-full font-label-counter text-[13px] font-bold shadow-sm transition-colors">
+<span>View Cart</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Bottom Navigation Bar (Executed strictly from Shared Components JSON) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-sm py-space-xs max-w-md mx-auto bg-surface-container-lowest dark:bg-inverse-surface shadow-md dark:shadow-none">
+<!-- 1. Home -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant py-space-xs hover:text-primary dark:hover:text-inverse-primary active:scale-95 transition-all duration-150" href="#home">
+<span class="material-symbols-outlined text-[22px]" data-icon="home">home</span>
+<span class="text-label-badge font-label-badge mt-0.5">Home</span>
+</a>
+<!-- 2. Categories (ACTIVE STATE: Matching category search intent) -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-inverse-primary py-space-xs hover:text-primary dark:hover:text-inverse-primary active:scale-95 transition-all duration-150" href="#categories">
+<span class="material-symbols-outlined text-[22px]" data-icon="grid_view" data-weight="fill" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="text-label-badge font-label-badge font-bold mt-0.5">Categories</span>
+</a>
+<!-- 3. Offers -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant py-space-xs hover:text-primary dark:hover:text-inverse-primary active:scale-95 transition-all duration-150" href="#offers">
+<span class="material-symbols-outlined text-[22px]" data-icon="local_offer">local_offer</span>
+<span class="text-label-badge font-label-badge mt-0.5">Offers</span>
+</a>
+<!-- 4. Cart -->
+<a class="relative flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant py-space-xs hover:text-primary dark:hover:text-inverse-primary active:scale-95 transition-all duration-150" href="#cart">
+<span class="material-symbols-outlined text-[22px]" data-icon="shopping_bag">shopping_bag</span>
+<span class="text-label-badge font-label-badge mt-0.5">Cart</span>
+<!-- Counter badge -->
+<span class="absolute top-0 right-2 w-4 h-4 bg-secondary text-white rounded-full text-[9px] font-bold flex items-center justify-center">1</span>
+</a>
+<!-- 5. Profile -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant py-space-xs hover:text-primary dark:hover:text-inverse-primary active:scale-95 transition-all duration-150" href="#profile">
+<span class="material-symbols-outlined text-[22px]" data-icon="person">person</span>
+<span class="text-label-badge font-label-badge mt-0.5">Profile</span>
+</a>
+</nav>
+</div>
+</body></html>

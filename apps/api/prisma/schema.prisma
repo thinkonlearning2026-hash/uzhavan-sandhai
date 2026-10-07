@@ -1,0 +1,364 @@
+// Prisma schema for the Fresh Basket API.
+//
+// Conventions:
+// - All money amounts are stored in paise (Int) to avoid floating point
+//   rounding on currency.
+// - Quantities for weighed items (vegetables, fruits) are Decimal so we can
+//   track fractional kg/grams precisely.
+// - Every inventory/order-facing row carries a storeId so the schema is
+//   multi-store-ready even though only one store exists at launch.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Who can sign in and what they're allowed to do.
+enum Role {
+  CUSTOMER
+  ADMIN
+  STAFF
+  RIDER
+  BILLING
+}
+
+// Lifecycle of an order from placement to delivery.
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  PACKED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+// Where an order originated: the customer app/web, or in-store POS billing.
+enum OrderSource {
+  ONLINE
+  POS
+}
+
+// How a payment was or will be collected.
+enum PaymentMethod {
+  RAZORPAY
+  COD
+  CASH
+  UPI_COUNTER
+  CARD_COUNTER
+}
+
+// State of a payment attempt.
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+// Units a product variant can be sold in.
+enum Unit {
+  KG
+  GRAM
+  PIECE
+  BUNCH
+  LITRE
+  PACK
+}
+
+// Why a stock movement happened, for audit trails on StoreInventory.
+enum StockReason {
+  PURCHASE
+  ONLINE_SALE
+  POS_SALE
+  ADJUSTMENT
+  WASTAGE
+  RETURN
+  RESERVE_RELEASE
+}
+
+// A person who can sign in: customer, shop staff, admin, rider, or billing
+// counter operator. Staff/rider/billing accounts are scoped to one store.
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String?
+  email     String?
+  role      Role     @default(CUSTOMER)
+  storeId   String?
+  store     Store?   @relation(fields: [storeId], references: [id])
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  addresses Address[]
+  orders    Order[]   @relation("CustomerOrders")
+  rider     Rider?
+}
+
+// One-time codes issued for phone login. Short-lived and single-use.
+model OtpCode {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  consumed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+// A saved delivery address belonging to a customer.
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String?
+  line1     String
+  line2     String?
+  landmark  String?
+  city      String
+  pincode   String
+  lat       Float?
+  lng       Float?
+  isDefault Boolean  @default(false)
+
+  orders Order[]
+
+  @@index([userId])
+}
+
+// A physical shop location. Single row at launch, but every store-scoped
+// model already points here so adding a second store needs no migration.
+model Store {
+  id              String   @id @default(cuid())
+  name            String
+  code            String   @unique
+  address         String
+  gstin           String?
+  fssaiNumber     String?
+  phone           String?
+  lat             Float
+  lng             Float
+  serviceRadiusKm Float    @default(5)
+  isOpen          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  users     User[]
+  inventory StoreInventory[]
+  orders    Order[]
+  riders    Rider[]
+}
+
+// A product category, optionally nested under a parent (e.g. "Leafy
+// Greens" under "Vegetables").
+model Category {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  imageUrl  String?
+  parentId  String?
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[] @relation("CategoryTree")
+  sortOrder Int        @default(0)
+  isActive  Boolean    @default(true)
+
+  products Product[]
+}
+
+// A sellable item. Actual price/stock live on its ProductVariant(s), since
+// one product (e.g. "Tomato") can be sold in several pack sizes.
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  imageUrl    String?
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  hsnCode     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  variants ProductVariant[]
+
+  @@index([categoryId])
+}
+
+// A specific sellable size/unit of a product (e.g. "500g", "1kg"), carrying
+// its own price, MRP, and GST rate.
+model ProductVariant {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label       String
+  unit        Unit
+  unitQty     Decimal  @db.Decimal(10, 3)
+  sku         String?  @unique
+  barcode     String?  @unique
+  mrp         Int
+  price       Int
+  gstPercent  Decimal  @default(0) @db.Decimal(5, 2)
+  isWeighed   Boolean  @default(false)
+  isActive    Boolean  @default(true)
+
+  inventory  StoreInventory[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+// Per-store stock for a variant: how much is on the shelf, how much is
+// reserved against unconfirmed orders, and the threshold for low-stock
+// alerts.
+model StoreInventory {
+  id         String   @id @default(cuid())
+  storeId    String
+  store      Store    @relation(fields: [storeId], references: [id])
+  variantId  String
+  variant    ProductVariant @relation(fields: [variantId], references: [id])
+  stock      Decimal  @default(0) @db.Decimal(12, 3)
+  reserved   Decimal  @default(0) @db.Decimal(12, 3)
+  lowStockAt Decimal  @default(5) @db.Decimal(12, 3)
+  isListed   Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+
+  movements StockMovement[]
+
+  @@unique([storeId, variantId])
+}
+
+// Audit log of every stock change (purchase, sale, adjustment, wastage,
+// etc.) against a StoreInventory row, so stock levels are always traceable.
+model StockMovement {
+  id          String      @id @default(cuid())
+  inventoryId String
+  inventory   StoreInventory @relation(fields: [inventoryId], references: [id])
+  delta       Decimal     @db.Decimal(12, 3)
+  reason      StockReason
+  refType     String?
+  refId       String?
+  note        String?
+  createdBy   String?
+  createdAt   DateTime    @default(now())
+
+  @@index([inventoryId, createdAt])
+}
+
+// A discount code applied at checkout.
+model Coupon {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  percentOff   Int?
+  flatOff      Int?
+  maxDiscount  Int?
+  minOrder     Int      @default(0)
+  validFrom    DateTime
+  validTo      DateTime
+  usageLimit   Int?
+  usedCount    Int      @default(0)
+  isActive     Boolean  @default(true)
+
+  orders Order[]
+}
+
+// A customer or POS order. Totals are computed server-side and stored in
+// paise; items are snapshotted so later catalog edits never change history.
+model Order {
+  id            String        @id @default(cuid())
+  number        String        @unique
+  source        OrderSource   @default(ONLINE)
+  storeId       String
+  store         Store         @relation(fields: [storeId], references: [id])
+  customerId    String?
+  customer      User?         @relation("CustomerOrders", fields: [customerId], references: [id])
+  addressId     String?
+  address       Address?      @relation(fields: [addressId], references: [id])
+  status        OrderStatus   @default(PLACED)
+  subtotal      Int
+  discount      Int           @default(0)
+  deliveryFee   Int           @default(0)
+  tax           Int
+  total         Int
+  couponId      String?
+  coupon        Coupon?       @relation(fields: [couponId], references: [id])
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(PENDING)
+  placedAt      DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  items    OrderItem[]
+  payments Payment[]
+  delivery Delivery?
+
+  @@index([customerId, placedAt])
+  @@index([storeId, status])
+}
+
+// A single line item on an order. Name/price/GST are snapshotted at order
+// time so they stay correct even if the variant changes later.
+model OrderItem {
+  id            String   @id @default(cuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId     String
+  variant       ProductVariant @relation(fields: [variantId], references: [id])
+  nameSnapshot  String
+  qty           Decimal  @db.Decimal(10, 3)
+  unitPrice     Int
+  gstPercent    Decimal  @db.Decimal(5, 2)
+  lineTotal     Int
+}
+
+// A payment attempt against an order (Razorpay online, or cash/UPI/card at
+// the counter for POS orders).
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id])
+  method            PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  amount            Int
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?       @unique
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([orderId])
+}
+
+// A delivery rider profile, linked one-to-one with a User account and
+// scoped to the store they deliver for.
+model Rider {
+  id       String  @id @default(cuid())
+  userId   String  @unique
+  user     User    @relation(fields: [userId], references: [id])
+  storeId  String
+  store    Store   @relation(fields: [storeId], references: [id])
+  isOnline Boolean @default(false)
+  vehicle  String?
+  lat      Float?
+  lng      Float?
+
+  deliveries Delivery[]
+}
+
+// Delivery tracking for an order: who's delivering it, and the timeline of
+// pickup/drop-off.
+model Delivery {
+  id           String    @id @default(cuid())
+  orderId      String    @unique
+  order        Order     @relation(fields: [orderId], references: [id])
+  riderId      String?
+  rider        Rider?    @relation(fields: [riderId], references: [id])
+  assignedAt   DateTime?
+  pickedUpAt   DateTime?
+  deliveredAt  DateTime?
+  fee          Int       @default(0)
+  otp          String?
+}
