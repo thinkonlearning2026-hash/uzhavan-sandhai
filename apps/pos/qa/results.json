@@ -1,0 +1,173 @@
+{
+  "results": [
+    {
+      "name": "Send OTP eventually succeeds despite any transient API blips",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "OTP hash fetched from Postgres",
+      "pass": true,
+      "detail": "d59887be9b4d1097dea777a6f88a76b8e8c8ec65f4ebe7f475960f8da61f217c"
+    },
+    {
+      "name": "Login redirects to /billing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Session persists after reload (still on /billing, token present)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /stores works with POS session token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /catalog/products works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 distinct items added to the bill table",
+      "pass": true,
+      "detail": "rowCount=3"
+    },
+    {
+      "name": "Editing qty in the bill table recalculates that line amount live",
+      "pass": true,
+      "detail": "qty=3 rate=20 amount=60"
+    },
+    {
+      "name": "Catalog has a matching variant for bill line \"Tomato (500g)\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Rate shown for \"Tomato (500g)\" matches catalog price",
+      "pass": true,
+      "detail": "shown=20 catalog=20"
+    },
+    {
+      "name": "Catalog has a matching variant for bill line \"Onion (1kg)\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Rate shown for \"Onion (1kg)\" matches catalog price",
+      "pass": true,
+      "detail": "shown=30 catalog=30"
+    },
+    {
+      "name": "Catalog has a matching variant for bill line \"Carrot (500g)\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Rate shown for \"Carrot (500g)\" matches catalog price",
+      "pass": true,
+      "detail": "shown=25 catalog=25"
+    },
+    {
+      "name": "UI Subtotal matches independently computed subtotal from GET /catalog/products",
+      "pass": true,
+      "detail": "shown=115 expected=115"
+    },
+    {
+      "name": "UI Grand Total equals Subtotal (all seed variants are 0% GST)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Cash payment button shows active/selected styling after click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Receipt preview shows a bill number",
+      "pass": true,
+      "detail": "MAIN-B261007-0006"
+    },
+    {
+      "name": "Receipt shows the same number of line items as the bill",
+      "pass": true,
+      "detail": "receiptRows=3 billLines=3"
+    },
+    {
+      "name": "Receipt TOTAL matches the subtotal computed from the catalog",
+      "pass": true,
+      "detail": "receiptTotal=115 expected=115"
+    },
+    {
+      "name": "Clicking Print does not throw a JS error on the page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Stock in GET /inventory decremented by exactly the sold quantities",
+      "pass": true,
+      "detail": "Tomato (500g): before=43 after=40 sold=3 delta=3 ; Onion (1kg): before=46 after=45 sold=1 delta=1 ; Carrot (500g): before=45 after=44 sold=1 delta=1"
+    },
+    {
+      "name": "Searching Bills History by the new bill number finds exactly it",
+      "pass": true,
+      "detail": "rowCount=1"
+    },
+    {
+      "name": "Found bill number matches the one just created",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Reopened receipt shows the same bill number",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Reopened receipt shows the same total",
+      "pass": true,
+      "detail": "reprint=115 expected=115"
+    },
+    {
+      "name": "Searching a non-existent product shows a sensible \"No matches\" state (no crash)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Bill table shows the empty-bill placeholder before this edge case",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Save & Print is disabled for an empty bill (cannot create a Rs.0 order)",
+      "pass": true,
+      "detail": "disabled=true"
+    },
+    {
+      "name": "Ordering a qty exceeding stock is rejected by the API and shown to the cashier (not silently swallowed)",
+      "pass": true,
+      "detail": "Not enough stock for Tomato (1kg)"
+    },
+    {
+      "name": "Returns page loads without crashing and shows \"coming soon\" messaging",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Settings page loads without crashing and shows \"coming soon\" messaging",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "consoleIssues": [
+    "[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.",
+    "[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.",
+    "[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.",
+    "[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.",
+    "[error] Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "pageErrors": [],
+  "billNumber": "MAIN-B261007-0006"
+}
