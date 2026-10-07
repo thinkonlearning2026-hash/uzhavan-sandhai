@@ -1,0 +1,503 @@
+{
+  "results": [
+    {
+      "name": "Login: phone + OTP flow redirects to home",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Login: session persists on reload (protected /profile still accessible)",
+      "status": "PASS",
+      "note": "http://localhost:5174/profile"
+    },
+    {
+      "name": "Home: categories render",
+      "status": "PASS",
+      "note": "7 category chips"
+    },
+    {
+      "name": "Home: product rails render",
+      "status": "PASS",
+      "note": "8 product cards"
+    },
+    {
+      "name": "Home: search box returns matching results",
+      "status": "PASS",
+      "note": "Tomato"
+    },
+    {
+      "name": "Home: clicking a category navigates correctly",
+      "status": "PASS",
+      "note": "Vegetables"
+    },
+    {
+      "name": "Product: switching variants updates price",
+      "status": "PASS",
+      "note": "₹20 -> ₹40"
+    },
+    {
+      "name": "Product: qty stepper appears after add to cart",
+      "status": "PASS",
+      "note": "1"
+    },
+    {
+      "name": "Product: stepper increments correctly",
+      "status": "PASS",
+      "note": "3"
+    },
+    {
+      "name": "Product: stepper decrements correctly",
+      "status": "PASS",
+      "note": "2"
+    },
+    {
+      "name": "Product: cart badge updates with qty",
+      "status": "PASS",
+      "note": "2"
+    },
+    {
+      "name": "Cart: shows both added items",
+      "status": "PASS",
+      "note": "2 line(s)"
+    },
+    {
+      "name": "Cart: editing quantity recalculates subtotal",
+      "status": "PASS",
+      "note": "₹170 -> ₹210"
+    },
+    {
+      "name": "Cart: removing an item updates the list and subtotal",
+      "status": "PASS",
+      "note": "1 line(s) left, subtotal ₹90"
+    },
+    {
+      "name": "Checkout: serviceability check works for a valid pin",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Checkout: happy path places an order and redirects to tracking",
+      "status": "PASS",
+      "note": "cmuy9vjn5003ci93sdepd2i8i"
+    },
+    {
+      "name": "Checkout: success screen shows a real order number",
+      "status": "PASS",
+      "note": "#MAIN-O261007-0011"
+    },
+    {
+      "name": "Checkout: UI total matches server-computed total exactly",
+      "status": "PASS",
+      "note": "server=₹115 (11500p), UI row=\"Total (Pay on delivery)₹115\""
+    },
+    {
+      "name": "Checkout: invalid coupon shows the server's real rejection message",
+      "status": "PASS",
+      "note": "Coupon is not valid"
+    },
+    {
+      "name": "Checkout: placing an order with no address shows a validation message (no silent failure)",
+      "status": "PASS",
+      "note": "Please select or add a delivery address."
+    },
+    {
+      "name": "Order tracking: COD delivery OTP is shown",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Admin API: order CONFIRMED -> PACKED",
+      "status": "PASS",
+      "note": "\"PACKED\""
+    },
+    {
+      "name": "Order tracking UI reflects PACKED after reload",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Admin API: create rider",
+      "status": "PASS",
+      "note": "{\"id\":\"cmuy9w62r003qi93sqy86982i\",\"userId\":\"cmuy9w61w003oi93s1olvjx20\",\"storeId\":\"cmuy582sa0000i9b0z4ad9cuy\",\"isOnline\":false,\"vehicle\":\"BIKE\",\"lat\":null,\"lng\":null}"
+    },
+    {
+      "name": "Admin API: assign rider to order",
+      "status": "PASS",
+      "note": "{\"id\":\"cmuy9vjno003gi93sjk43fskr\",\"orderId\":\"cmuy9vjn5003ci93sdepd2i8i\",\"riderId\":\"cmuy9w62r003qi93sqy86982i\",\"assignedAt\":\"2026-10-07T15:39:07.611Z\",\"pickedUpAt\":null,\"deliveredAt\":null,\"fee\":0,\"otp\":\"3417\"}"
+    },
+    {
+      "name": "Admin API: order PACKED -> OUT_FOR_DELIVERY",
+      "status": "PASS",
+      "note": "\"OUT_FOR_DELIVERY\""
+    },
+    {
+      "name": "Order tracking UI reflects OUT_FOR_DELIVERY after reload",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Admin API: order OUT_FOR_DELIVERY -> DELIVERED",
+      "status": "PASS",
+      "note": "\"DELIVERED\""
+    },
+    {
+      "name": "Order tracking UI reflects DELIVERED after reload",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Order tracking: OTP disappears once delivered",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Order tracking: payment status shows PAID once delivered (COD)",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Order history: placed order appears in My Orders",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Order history: clicking an order opens its tracking page",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Profile: name/email edits persist after reload",
+      "status": "PASS",
+      "note": "Akash QA Tester / akashqa@example.com"
+    },
+    {
+      "name": "Profile: adding a second address updates the list",
+      "status": "PASS",
+      "note": "1 -> 2"
+    },
+    {
+      "name": "Profile: deleting an address updates the list",
+      "status": "PASS",
+      "note": "2 -> 1"
+    },
+    {
+      "name": "Auth guard: logging out + visiting protected page redirects to /login",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Auth guard: invalid/expired token does not crash the app",
+      "status": "PASS",
+      "note": "body length 798"
+    },
+    {
+      "name": "Auth guard: invalid token is cleared after failed /auth/me",
+      "status": "PASS",
+      "note": "null"
+    },
+    {
+      "name": "Responsive: mobile (390px) and desktop (1280px) screenshots captured",
+      "status": "PASS",
+      "note": ""
+    }
+  ],
+  "consoleIssues": [
+    {
+      "url": "http://localhost:5174/login",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/login",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/product/tomato",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/product/tomato",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/product/apple",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/product/apple",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/cart",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/cart",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/checkout",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/checkout",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/product/tomato",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/product/tomato",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/checkout",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/checkout",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/checkout",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "url": "http://localhost:5174/login",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/login",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/product/tomato",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/product/tomato",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/checkout",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/checkout",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/orders/cmuy9vjn5003ci93sdepd2i8i",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/orders/cmuy9vjn5003ci93sdepd2i8i",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/orders/cmuy9vjn5003ci93sdepd2i8i",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/orders/cmuy9vjn5003ci93sdepd2i8i",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/orders/cmuy9vjn5003ci93sdepd2i8i",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/orders/cmuy9vjn5003ci93sdepd2i8i",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/orders/cmuy9vjn5003ci93sdepd2i8i",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/orders/cmuy9vjn5003ci93sdepd2i8i",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/orders",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/orders",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/profile",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/cart",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/cart",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "url": "http://localhost:5174/cart",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "url": "http://localhost:5174/cart",
+      "type": "warning",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    }
+  ],
+  "placedOrderId": "cmuy9vjn5003ci93sdepd2i8i",
+  "placedOrderTotalPaise": 11500
+}
