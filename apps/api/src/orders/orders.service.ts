@@ -1,0 +1,496 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { OrderSource, OrderStatus, PaymentMethod, Prisma } from '@prisma/client';
+import { randomInt } from 'crypto';
+import { PrismaService } from '../prisma/prisma.service';
+import { AuthUser } from '../common/roles';
+import { distanceKm } from '../stores/stores.controller';
+import { RazorpayService } from '../payments/razorpay.service';
+import { validateCoupon, incrementCouponUsage } from '../coupons/coupon.util';
+import {
+  CreateOnlineOrderDto,
+  CreatePosOrderDto,
+  OrderItemInput,
+  UpdateOrderStatusDto,
+} from './dto';
+
+// Delivery fee rule for v1: a flat fee below a free-delivery threshold.
+// TODO: move to per-store settings once the admin Settings page is wired up.
+const FREE_DELIVERY_ABOVE = 19900; // paise
+const FLAT_DELIVERY_FEE = 2500; // paise
+
+const ONLINE_METHODS: PaymentMethod[] = [PaymentMethod.RAZORPAY, PaymentMethod.COD];
+const POS_METHODS: PaymentMethod[] = [
+  PaymentMethod.CASH,
+  PaymentMethod.UPI_COUNTER,
+  PaymentMethod.CARD_COUNTER,
+];
+
+const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  PLACED: ['CONFIRMED', 'CANCELLED'],
+  CONFIRMED: ['PACKED', 'CANCELLED'],
+  PACKED: ['OUT_FOR_DELIVERY', 'CANCELLED'],
+  OUT_FOR_DELIVERY: ['DELIVERED', 'CANCELLED'],
+  DELIVERED: [],
+  CANCELLED: [],
+};
+
+function generateOtp(): string {
+  return randomInt(0, 10000).toString().padStart(4, '0');
+}
+
+type OrderWithItems = Prisma.OrderGetPayload<{ include: { items: true } }>;
+
+@Injectable()
+export class OrdersService {
+  private readonly logger = new Logger(OrdersService.name);
+
+  constructor(
+    private prisma: PrismaService,
+    private razorpay: RazorpayService,
+  ) {}
+
+  async createOnline(user: AuthUser, dto: CreateOnlineOrderDto) {
+    if (!ONLINE_METHODS.includes(dto.paymentMethod)) {
+      throw new BadRequestException('Invalid payment method for an online order');
+    }
+
+    const address = await this.prisma.address.findUnique({ where: { id: dto.addressId } });
+    if (!address || address.userId !== user.id) {
+      throw new NotFoundException('Address not found');
+    }
+    if (address.lat == null || address.lng == null) {
+      throw new BadRequestException('This address is missing a location pin');
+    }
+
+    const stores = await this.prisma.store.findMany({ where: { isOpen: true } });
+    const nearest = stores
+      .map((store) => ({
+        store,
+        km: distanceKm(address.lat as number, address.lng as number, store.lat, store.lng),
+      }))
+      .filter((candidate) => candidate.km <= candidate.store.serviceRadiusKm)
+      .sort((a, b) => a.km - b.km)[0];
+
+    if (!nearest) {
+      throw new BadRequestException('This address is outside our delivery area');
+    }
+
+    return this.createOrder({
+      storeId: nearest.store.id,
+      source: OrderSource.ONLINE,
+      customerId: user.id,
+      addressId: address.id,
+      items: dto.items,
+      paymentMethod: dto.paymentMethod,
+      couponCode: dto.couponCode,
+    });
+  }
+
+  async createPos(user: AuthUser, dto: CreatePosOrderDto) {
+    if (!POS_METHODS.includes(dto.paymentMethod)) {
+      throw new BadRequestException('Invalid payment method for a counter sale');
+    }
+    const storeId = this.resolveStore(user, dto.storeId);
+    return this.createOrder({
+      storeId,
+      source: OrderSource.POS,
+      customerId: null,
+      addressId: null,
+      items: dto.items,
+      paymentMethod: dto.paymentMethod,
+      couponCode: dto.couponCode,
+      cashierId: user.id,
+    });
+  }
+
+  async list(user: AuthUser, filters: { status?: string; storeId?: string }) {
+    const status = filters.status as OrderStatus | undefined;
+
+    if (user.role === 'CUSTOMER') {
+      return this.prisma.order.findMany({
+        where: { customerId: user.id, ...(status && { status }) },
+        orderBy: { placedAt: 'desc' },
+        include: { items: true, delivery: true },
+      });
+    }
+
+    const storeId = this.resolveStore(user, filters.storeId);
+    return this.prisma.order.findMany({
+      where: { storeId, ...(status && { status }) },
+      orderBy: { placedAt: 'desc' },
+      include: {
+        items: true,
+        delivery: true,
+        customer: { select: { name: true, phone: true } },
+      },
+    });
+  }
+
+  async get(user: AuthUser, id: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id },
+      include: {
+        items: true,
+        payments: true,
+        delivery: { include: { rider: { include: { user: true } } } },
+        address: true,
+        customer: true,
+        store: true,
+      },
+    });
+    if (!order) throw new NotFoundException('Order not found');
+
+    if (user.role === 'CUSTOMER' && order.customerId !== user.id) {
+      throw new ForbiddenException();
+    }
+    if (user.role !== 'CUSTOMER' && user.role !== 'ADMIN' && order.storeId !== user.storeId) {
+      throw new ForbiddenException();
+    }
+    return order;
+  }
+
+  async updateStatus(user: AuthUser, orderId: string, dto: UpdateOrderStatusDto) {
+    return this.prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { items: true, delivery: true },
+      });
+      if (!order) throw new NotFoundException('Order not found');
+      if (user.role !== 'ADMIN' && order.storeId !== user.storeId) {
+        throw new ForbiddenException('Not your store');
+      }
+
+      const target = dto.status as OrderStatus;
+      if (!ALLOWED_TRANSITIONS[order.status].includes(target)) {
+        throw new BadRequestException(`Cannot move an order from ${order.status} to ${target}`);
+      }
+      if (target === 'OUT_FOR_DELIVERY' && !order.delivery?.riderId) {
+        throw new BadRequestException('Assign a rider before marking out for delivery');
+      }
+
+      if (target === 'CANCELLED') {
+        await this.restockOrRelease(tx, order);
+      }
+
+      const updated = await tx.order.update({
+        where: { id: orderId },
+        data: {
+          status: target,
+          ...(target === 'DELIVERED' &&
+            order.paymentMethod === 'COD' && { paymentStatus: 'PAID' as const }),
+        },
+      });
+
+      if (target === 'OUT_FOR_DELIVERY') {
+        await tx.delivery.update({ where: { orderId }, data: { pickedUpAt: new Date() } });
+      }
+      if (target === 'DELIVERED') {
+        await tx.delivery.update({ where: { orderId }, data: { deliveredAt: new Date() } });
+        if (order.paymentMethod === 'COD') {
+          await tx.payment.updateMany({ where: { orderId }, data: { status: 'PAID' } });
+        }
+      }
+
+      return updated;
+    });
+  }
+
+  async assignRider(user: AuthUser, orderId: string, riderId: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: { delivery: true },
+    });
+    if (!order) throw new NotFoundException('Order not found');
+    if (user.role !== 'ADMIN' && order.storeId !== user.storeId) {
+      throw new ForbiddenException('Not your store');
+    }
+    if (!['CONFIRMED', 'PACKED'].includes(order.status)) {
+      throw new BadRequestException('Rider can only be assigned once the order is confirmed');
+    }
+    if (!order.delivery) {
+      throw new BadRequestException('This order has no delivery to assign a rider to');
+    }
+
+    const rider = await this.prisma.rider.findUnique({ where: { id: riderId } });
+    if (!rider || rider.storeId !== order.storeId) {
+      throw new BadRequestException('Rider does not belong to this store');
+    }
+
+    return this.prisma.delivery.update({
+      where: { orderId },
+      data: { riderId, assignedAt: new Date() },
+    });
+  }
+
+  // --- internals ---
+
+  private resolveStore(user: AuthUser, requested?: string): string {
+    if (user.role === 'ADMIN') {
+      if (!requested) throw new BadRequestException('storeId is required');
+      return requested;
+    }
+    if (!user.storeId) throw new BadRequestException('User is not assigned to a store');
+    if (requested && requested !== user.storeId) {
+      throw new ForbiddenException('Not your store');
+    }
+    return user.storeId;
+  }
+
+  private async createOrder(input: {
+    storeId: string;
+    source: OrderSource;
+    customerId: string | null;
+    addressId: string | null;
+    items: OrderItemInput[];
+    paymentMethod: PaymentMethod;
+    couponCode?: string;
+    cashierId?: string;
+  }) {
+    if (input.items.length === 0) {
+      throw new BadRequestException('Order must have at least one item');
+    }
+
+    const isPos = input.source === OrderSource.POS;
+    // POS sales and cash-on-delivery orders aren't gated by an online
+    // payment, so their stock is deducted immediately. A Razorpay order
+    // only reserves stock until the payment is confirmed — see
+    // payments/confirm-payment.ts.
+    const immediateSale = isPos || input.paymentMethod !== PaymentMethod.RAZORPAY;
+
+    let attempt = 0;
+    for (;;) {
+      try {
+        const order = await this.prisma.$transaction(async (tx) => {
+          const store = await tx.store.findUniqueOrThrow({ where: { id: input.storeId } });
+
+          const variantIds = input.items.map((item) => item.variantId);
+          const inventories = await tx.storeInventory.findMany({
+            where: { storeId: input.storeId, variantId: { in: variantIds } },
+            include: { variant: { include: { product: true } } },
+          });
+          const byVariant = new Map(inventories.map((inv) => [inv.variantId, inv]));
+
+          let subtotal = 0;
+          const itemsToCreate: Prisma.OrderItemCreateWithoutOrderInput[] = [];
+
+          for (const line of input.items) {
+            const inv = byVariant.get(line.variantId);
+            if (!inv || !inv.variant.isActive || !inv.isListed) {
+              throw new BadRequestException(`Item not available: ${line.variantId}`);
+            }
+
+            // Guard the stock change atomically in the database itself —
+            // comparing `stock`/`reserved` against the requested qty has to
+            // happen in the same statement as the update, otherwise two
+            // concurrent orders could both pass a check done in JS first.
+            if (immediateSale) {
+              const affected = await tx.$executeRaw`
+                UPDATE "StoreInventory" SET stock = stock - ${line.qty}
+                WHERE id = ${inv.id} AND stock >= ${line.qty}
+              `;
+              if (affected === 0) {
+                throw new BadRequestException(
+                  `Not enough stock for ${inv.variant.product.name} (${inv.variant.label})`,
+                );
+              }
+            } else {
+              const affected = await tx.$executeRaw`
+                UPDATE "StoreInventory" SET reserved = reserved + ${line.qty}
+                WHERE id = ${inv.id} AND (stock - reserved) >= ${line.qty}
+              `;
+              if (affected === 0) {
+                throw new BadRequestException(
+                  `Not enough stock for ${inv.variant.product.name} (${inv.variant.label})`,
+                );
+              }
+            }
+
+            const lineTotal = Math.round(inv.variant.price * line.qty);
+            subtotal += lineTotal;
+
+            itemsToCreate.push({
+              variant: { connect: { id: inv.variantId } },
+              nameSnapshot: `${inv.variant.product.name} (${inv.variant.label})`,
+              qty: line.qty,
+              unitPrice: inv.variant.price,
+              gstPercent: inv.variant.gstPercent,
+              lineTotal,
+            });
+
+            if (immediateSale) {
+              await tx.stockMovement.create({
+                data: {
+                  inventoryId: inv.id,
+                  delta: -line.qty,
+                  reason: isPos ? 'POS_SALE' : 'ONLINE_SALE',
+                  refType: 'Order',
+                  createdBy: input.cashierId ?? input.customerId ?? undefined,
+                },
+              });
+            }
+          }
+
+          let discount = 0;
+          let couponId: string | undefined;
+          if (input.couponCode) {
+            const coupon = await validateCoupon(tx, input.couponCode, subtotal);
+            discount = coupon.discount;
+            couponId = coupon.id;
+          }
+
+          const deliveryFee =
+            input.source === OrderSource.ONLINE && subtotal - discount < FREE_DELIVERY_ABOVE
+              ? FLAT_DELIVERY_FEE
+              : 0;
+          const total = subtotal - discount + deliveryFee;
+
+          // Invoice-style order numbers: <store code>-<O|B><yymmdd>-<seq>.
+          // Uniqueness is ultimately enforced by the DB constraint on
+          // `number`; a collision here just triggers a retry below.
+          const prefix = `${store.code}-${isPos ? 'B' : 'O'}${new Date()
+            .toISOString()
+            .slice(2, 10)
+            .replace(/-/g, '')}`;
+          const seq = await tx.order.count({ where: { number: { startsWith: prefix } } });
+          const number = `${prefix}-${String(seq + 1).padStart(4, '0')}`;
+
+          const createdOrder = await tx.order.create({
+            data: {
+              number,
+              source: input.source,
+              storeId: input.storeId,
+              customerId: input.customerId ?? undefined,
+              addressId: input.addressId ?? undefined,
+              status: isPos
+                ? 'DELIVERED'
+                : input.paymentMethod === 'RAZORPAY'
+                  ? 'PLACED'
+                  : 'CONFIRMED',
+              subtotal,
+              discount,
+              deliveryFee,
+              tax: 0,
+              total,
+              couponId,
+              paymentMethod: input.paymentMethod,
+              paymentStatus: isPos ? 'PAID' : 'PENDING',
+              items: { create: itemsToCreate },
+              payments: {
+                create: {
+                  method: input.paymentMethod,
+                  status: isPos ? 'PAID' : 'PENDING',
+                  amount: total,
+                },
+              },
+            },
+            include: { items: true, payments: true },
+          });
+
+          // In-store sales are handed over at the counter; there's nothing
+          // to deliver, so no Delivery row is created for them.
+          if (!isPos) {
+            await tx.delivery.create({
+              data: { orderId: createdOrder.id, otp: generateOtp() },
+            });
+          }
+
+          if (couponId) {
+            await incrementCouponUsage(tx, couponId);
+          }
+
+          return createdOrder;
+        });
+
+        if (!isPos && input.paymentMethod === PaymentMethod.RAZORPAY) {
+          return this.attachRazorpayOrder(order);
+        }
+        return { order, razorpay: null };
+      } catch (err) {
+        const isOrderNumberClash =
+          err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
+        if (isOrderNumberClash && attempt < 2) {
+          attempt += 1;
+          continue;
+        }
+        throw err;
+      }
+    }
+  }
+
+  private async attachRazorpayOrder(
+    order: Prisma.OrderGetPayload<{ include: { payments: true } }>,
+  ) {
+    const rzp = await this.razorpay.createOrder(order.total, order.number);
+    if (!rzp) {
+      this.logger.warn(`Razorpay not configured — order ${order.number} created unpaid`);
+      return { order, razorpay: null, razorpayError: 'Payment gateway not configured yet' };
+    }
+
+    const payment = order.payments[0];
+    await this.prisma.payment.update({
+      where: { id: payment.id },
+      data: { razorpayOrderId: rzp.id },
+    });
+
+    return {
+      order,
+      razorpay: {
+        orderId: rzp.id,
+        amount: rzp.amount,
+        currency: rzp.currency,
+        keyId: this.razorpay.publicKeyId,
+      },
+    };
+  }
+
+  private async restockOrRelease(tx: Prisma.TransactionClient, order: OrderWithItems) {
+    // Was stock already deducted for this order, or only reserved? Only an
+    // unpaid Razorpay order is still in the "reserved" state; everything
+    // else (POS, COD, a paid Razorpay order) already took real stock.
+    const stockAlreadyDeducted = !(
+      order.paymentMethod === 'RAZORPAY' && order.paymentStatus === 'PENDING'
+    );
+
+    for (const item of order.items) {
+      const qty = item.qty.toNumber();
+      if (stockAlreadyDeducted) {
+        await tx.$executeRaw`
+          UPDATE "StoreInventory" SET stock = stock + ${qty}
+          WHERE "storeId" = ${order.storeId} AND "variantId" = ${item.variantId}
+        `;
+      } else {
+        await tx.$executeRaw`
+          UPDATE "StoreInventory" SET reserved = reserved - ${qty}
+          WHERE "storeId" = ${order.storeId} AND "variantId" = ${item.variantId}
+        `;
+      }
+
+      const inv = await tx.storeInventory.findUnique({
+        where: { storeId_variantId: { storeId: order.storeId, variantId: item.variantId } },
+      });
+      if (inv) {
+        await tx.stockMovement.create({
+          data: {
+            inventoryId: inv.id,
+            delta: stockAlreadyDeducted ? qty : 0,
+            reason: stockAlreadyDeducted ? 'RETURN' : 'RESERVE_RELEASE',
+            refType: 'Order',
+            refId: order.id,
+            note: 'Order cancelled',
+          },
+        });
+      }
+    }
+
+    if (order.paymentStatus === 'PAID') {
+      await tx.payment.updateMany({ where: { orderId: order.id }, data: { status: 'REFUNDED' } });
+      // TODO: call Razorpay's refund API here once a refund policy is defined.
+    }
+  }
+}

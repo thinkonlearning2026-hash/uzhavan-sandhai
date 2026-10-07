@@ -5,6 +5,12 @@ import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { StoresModule } from './stores/stores.module';
 import { InventoryModule } from './inventory/inventory.module';
+import { AddressesModule } from './addresses/addresses.module';
+import { OrdersModule } from './orders/orders.module';
+import { PaymentsModule } from './payments/payments.module';
+import { CouponsModule } from './coupons/coupons.module';
+import { RidersModule } from './riders/riders.module';
+import { DeliveryModule } from './delivery/delivery.module';
 
 @Module({
   imports: [
@@ -14,6 +20,12 @@ import { InventoryModule } from './inventory/inventory.module';
     CatalogModule,
     StoresModule,
     InventoryModule,
+    AddressesModule,
+    OrdersModule,
+    PaymentsModule,
+    CouponsModule,
+    RidersModule,
+    DeliveryModule,
   ],
 })
 export class AppModule {}

@@ -1,0 +1,74 @@
+import { BadRequestException, Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { Auth, AuthUser } from '../common/roles';
+import { CurrentUser } from '../common/current-user.decorator';
+import { CreateRiderDto, RiderOnlineDto } from './dto';
+
+@Controller('riders')
+export class RidersController {
+  constructor(private prisma: PrismaService) {}
+
+  // Promotes an existing user account to a delivery rider at a store.
+  @Auth('ADMIN')
+  @Post()
+  create(@Body() dto: CreateRiderDto) {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.rider.findUnique({ where: { userId: dto.userId } });
+      if (existing) {
+        throw new BadRequestException('This user is already a rider');
+      }
+      await tx.user.update({
+        where: { id: dto.userId },
+        data: { role: 'RIDER', storeId: dto.storeId },
+      });
+      return tx.rider.create({
+        data: { userId: dto.userId, storeId: dto.storeId, vehicle: dto.vehicle },
+      });
+    });
+  }
+
+  @Auth('ADMIN', 'STAFF')
+  @Get()
+  list(@CurrentUser() user: AuthUser, @Query('storeId') storeId?: string) {
+    const id = user.role === 'ADMIN' ? storeId : user.storeId;
+    if (!id) throw new BadRequestException('storeId is required');
+    return this.prisma.rider.findMany({
+      where: { storeId: id },
+      include: { user: { select: { name: true, phone: true } } },
+    });
+  }
+
+  // A rider toggling their own online/offline status and pinging location.
+  @Auth('RIDER')
+  @Patch('me/online')
+  async setOnline(@CurrentUser() user: AuthUser, @Body() dto: RiderOnlineDto) {
+    const rider = await this.prisma.rider.findUniqueOrThrow({ where: { userId: user.id } });
+    return this.prisma.rider.update({
+      where: { id: rider.id },
+      data: {
+        isOnline: dto.online,
+        ...(dto.lat != null && { lat: dto.lat }),
+        ...(dto.lng != null && { lng: dto.lng }),
+      },
+    });
+  }
+
+  // Deliveries currently assigned to this rider, awaiting pickup or in transit.
+  @Auth('RIDER')
+  @Get('me/deliveries')
+  async myDeliveries(@CurrentUser() user: AuthUser) {
+    const rider = await this.prisma.rider.findUniqueOrThrow({ where: { userId: user.id } });
+    return this.prisma.delivery.findMany({
+      where: { riderId: rider.id, order: { status: { in: ['PACKED', 'OUT_FOR_DELIVERY'] } } },
+      include: {
+        order: {
+          include: {
+            items: true,
+            address: true,
+            customer: { select: { name: true, phone: true } },
+          },
+        },
+      },
+    });
+  }
+}
