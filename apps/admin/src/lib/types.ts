@@ -1,0 +1,152 @@
+export type Unit = 'KG' | 'GRAM' | 'PIECE' | 'BUNCH' | 'LITRE' | 'PACK';
+
+export type OrderStatus =
+  | 'PLACED'
+  | 'CONFIRMED'
+  | 'PACKED'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED'
+  | 'CANCELLED';
+
+export type PaymentMethod = 'RAZORPAY' | 'COD' | 'CASH' | 'UPI_COUNTER' | 'CARD_COUNTER';
+export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  parentId: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  label: string;
+  unit: Unit;
+  unitQty: string | number;
+  sku: string | null;
+  barcode: string | null;
+  mrp: number;
+  price: number;
+  gstPercent: string | number;
+  isWeighed: boolean;
+  isActive: boolean;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  imageUrl: string | null;
+  categoryId: string;
+  hsnCode: string | null;
+  isActive: boolean;
+  variants: ProductVariant[];
+}
+
+export interface StoreInventoryRow {
+  id: string;
+  storeId: string;
+  variantId: string;
+  stock: string | number;
+  reserved: string | number;
+  lowStockAt: string | number;
+  isListed: boolean;
+  updatedAt: string;
+  variant: ProductVariant & { product: { id: string; name: string } };
+}
+
+export interface OrderItem {
+  id: string;
+  orderId: string;
+  variantId: string;
+  nameSnapshot: string;
+  qty: string | number;
+  unitPrice: number;
+  gstPercent: string | number;
+  lineTotal: number;
+}
+
+export interface Payment {
+  id: string;
+  orderId: string;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  amount: number;
+  createdAt: string;
+}
+
+export interface Address {
+  id: string;
+  line1: string;
+  line2: string | null;
+  landmark: string | null;
+  city: string;
+  pincode: string;
+  lat: number | null;
+  lng: number | null;
+}
+
+export interface Delivery {
+  id: string;
+  orderId: string;
+  riderId: string | null;
+  assignedAt: string | null;
+  pickedUpAt: string | null;
+  deliveredAt: string | null;
+  fee: number;
+  otp: string | null;
+  rider?: { id: string; user: { name: string | null; phone: string } } | null;
+}
+
+export interface Order {
+  id: string;
+  number: string;
+  source: 'ONLINE' | 'POS';
+  storeId: string;
+  customerId: string | null;
+  customer?: { name: string | null; phone: string } | null;
+  addressId: string | null;
+  address?: Address | null;
+  status: OrderStatus;
+  subtotal: number;
+  discount: number;
+  deliveryFee: number;
+  tax: number;
+  total: number;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  placedAt: string;
+  items: OrderItem[];
+  payments?: Payment[];
+  delivery?: Delivery | null;
+}
+
+export interface Rider {
+  id: string;
+  userId: string;
+  storeId: string;
+  isOnline: boolean;
+  vehicle: string | null;
+  lat: number | null;
+  lng: number | null;
+  user: { name: string | null; phone: string };
+}
+
+export interface Coupon {
+  id: string;
+  code: string;
+  percentOff: number | null;
+  flatOff: number | null;
+  maxDiscount: number | null;
+  minOrder: number;
+  validFrom: string;
+  validTo: string;
+  usageLimit: number | null;
+  usedCount: number;
+  isActive: boolean;
+}
