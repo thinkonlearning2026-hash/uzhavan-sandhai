@@ -3,3 +3,8 @@ dist
 .env
 .turbo
 *.log
+
+# Git worktrees for parallel per-app sessions — see WORKTREES.md.
+# Each one is its own full checkout on its own branch; keep them out of
+# the main repo's status/diffs.
+.worktrees/
