@@ -1,0 +1,369 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { api, ApiError } from '../lib/api';
+import { searchCatalog } from '../lib/catalog';
+import { formatMoney } from '../lib/money';
+import { useStore } from '../lib/store';
+import type { CreatePosOrderResponse, Order, PaymentMethod, SearchableItem } from '../lib/types';
+import ReceiptPreview from '../components/ReceiptPreview';
+
+interface BillLine {
+  key: string; // variantId
+  product: SearchableItem['product'];
+  variant: SearchableItem['variant'];
+  qty: number;
+}
+
+const PAYMENT_OPTIONS: { label: string; value: PaymentMethod; key: string }[] = [
+  { label: 'Cash', value: 'CASH', key: 'F7' },
+  { label: 'UPI', value: 'UPI_COUNTER', key: 'F8' },
+  { label: 'Card', value: 'CARD_COUNTER', key: 'F9' },
+];
+
+function lineAmount(line: BillLine): number {
+  return Math.round(line.variant.price * line.qty);
+}
+
+export default function Billing() {
+  const { store, loading: storeLoading, error: storeError } = useStore();
+
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<SearchableItem[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [lines, setLines] = useState<BillLine[]>([]);
+  const [payment, setPayment] = useState<PaymentMethod>('CASH');
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const debounceRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  // Refocus the search box whenever the receipt preview closes, or a sale
+  // completes, so the cashier can go straight into the next bill.
+  useEffect(() => {
+    if (!completedOrder) inputRef.current?.focus();
+  }, [completedOrder]);
+
+  useEffect(() => {
+    if (!store) return;
+    window.clearTimeout(debounceRef.current);
+    const q = query.trim();
+    if (!q) {
+      setResults([]);
+      return;
+    }
+    setSearching(true);
+    debounceRef.current = window.setTimeout(async () => {
+      try {
+        const items = await searchCatalog(q, store.id);
+        setResults(items);
+      } catch (err) {
+        setResults([]);
+      } finally {
+        setSearching(false);
+      }
+    }, 250);
+    return () => window.clearTimeout(debounceRef.current);
+  }, [query, store]);
+
+  function addItem(item: SearchableItem) {
+    setLines((prev) => {
+      const existing = prev.find((l) => l.key === item.variant.id);
+      if (existing) {
+        return prev.map((l) =>
+          l.key === item.variant.id ? { ...l, qty: l.qty + 1 } : l,
+        );
+      }
+      return [...prev, { key: item.variant.id, product: item.product, variant: item.variant, qty: 1 }];
+    });
+    setQuery('');
+    setResults([]);
+    setError(null);
+  }
+
+  function handleSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (results.length > 0) {
+        addItem(results[0]);
+      }
+    } else if (e.key === 'Escape') {
+      setQuery('');
+      setResults([]);
+    }
+  }
+
+  function updateQty(key: string, qty: number) {
+    setLines((prev) =>
+      prev.map((l) => (l.key === key ? { ...l, qty: Math.max(0.001, qty) } : l)),
+    );
+  }
+
+  function removeLine(key: string) {
+    setLines((prev) => prev.filter((l) => l.key !== key));
+  }
+
+  function clearBill() {
+    setLines([]);
+    setError(null);
+  }
+
+  const subtotal = useMemo(() => lines.reduce((sum, l) => sum + lineAmount(l), 0), [lines]);
+
+  const gstGroups = useMemo(() => {
+    const byRate = new Map<string, { rate: number; taxable: number; tax: number }>();
+    for (const line of lines) {
+      const rate =
+        typeof line.variant.gstPercent === 'string'
+          ? parseFloat(line.variant.gstPercent)
+          : line.variant.gstPercent;
+      const amount = lineAmount(line);
+      const taxable = amount / (1 + rate / 100);
+      const tax = amount - taxable;
+      const key = rate.toString();
+      const existing = byRate.get(key);
+      if (existing) {
+        existing.taxable += taxable;
+        existing.tax += tax;
+      } else {
+        byRate.set(key, { rate, taxable, tax });
+      }
+    }
+    return Array.from(byRate.values()).sort((a, b) => a.rate - b.rate);
+  }, [lines]);
+
+  const totalGst = gstGroups.reduce((s, g) => s + g.tax, 0);
+
+  async function handleSaveAndPrint() {
+    if (!store || lines.length === 0 || saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await api.post<CreatePosOrderResponse>('/pos/orders', {
+        storeId: store.id,
+        paymentMethod: payment,
+        items: lines.map((l) => ({ variantId: l.variant.id, qty: l.qty })),
+      });
+      setCompletedOrder(res.order);
+      setLines([]);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not save the bill. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (storeLoading) {
+    return <div className="flex h-full items-center justify-center text-slate-500">Loading store...</div>;
+  }
+  if (storeError || !store) {
+    return (
+      <div className="flex h-full items-center justify-center text-red-600">
+        {storeError ?? 'No store available.'}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center justify-between border-b-2 border-slate-200 px-6 py-4">
+        <div>
+          <h1 className="text-xl font-bold">Billing</h1>
+          <p className="text-sm text-slate-500">{store.name}</p>
+        </div>
+        <button
+          onClick={clearBill}
+          disabled={lines.length === 0}
+          className="rounded border-2 border-red-300 px-4 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-40"
+        >
+          Clear Bill
+        </button>
+      </header>
+
+      <div className="flex flex-1 gap-4 overflow-hidden p-4">
+        {/* Left: search + items table */}
+        <div className="flex min-w-0 flex-[2] flex-col">
+          <div className="relative mb-3">
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Scan or type item name / barcode / SKU, then press Enter..."
+              className="w-full rounded border-2 border-brand px-4 py-4 text-lg focus:outline-none focus:ring-2 focus:ring-brand"
+            />
+            {query && (
+              <div className="absolute z-10 mt-1 max-h-72 w-full overflow-auto rounded border-2 border-slate-200 bg-white shadow-lg">
+                {searching && <div className="p-3 text-sm text-slate-500">Searching...</div>}
+                {!searching && results.length === 0 && (
+                  <div className="p-3 text-sm text-slate-500">
+                    No matches. (Seed data has no barcodes set — try a product name.)
+                  </div>
+                )}
+                {results.map((item, idx) => (
+                  <button
+                    key={item.variant.id}
+                    onClick={() => addItem(item)}
+                    className={`flex w-full items-center justify-between border-b border-slate-100 px-4 py-3 text-left hover:bg-brand-light ${
+                      idx === 0 ? 'bg-brand-light/50' : ''
+                    }`}
+                  >
+                    <span>
+                      <span className="font-semibold">{item.product.name}</span>{' '}
+                      <span className="text-sm text-slate-500">({item.variant.label})</span>
+                      {idx === 0 && (
+                        <span className="ml-2 rounded bg-brand px-1.5 py-0.5 text-xs font-bold text-white">
+                          Enter
+                        </span>
+                      )}
+                    </span>
+                    <span className="font-mono font-semibold">Rs. {formatMoney(item.variant.price)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex-1 overflow-auto rounded border-2 border-slate-200">
+            <table className="w-full text-left">
+              <thead className="sticky top-0 bg-slate-100 text-sm uppercase text-slate-600">
+                <tr>
+                  <th className="px-3 py-2">Item</th>
+                  <th className="px-3 py-2">Qty</th>
+                  <th className="px-3 py-2">Rate (Rs.)</th>
+                  <th className="px-3 py-2">GST %</th>
+                  <th className="px-3 py-2 text-right">Amount (Rs.)</th>
+                  <th className="px-3 py-2"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {lines.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-10 text-center text-slate-400">
+                      No items yet. Scan or search above to start a bill.
+                    </td>
+                  </tr>
+                )}
+                {lines.map((line) => (
+                  <tr key={line.key} className="border-t border-slate-100">
+                    <td className="px-3 py-2">
+                      <div className="font-semibold">{line.product.name}</div>
+                      <div className="text-xs text-slate-500">{line.variant.label}</div>
+                    </td>
+                    <td className="px-3 py-2">
+                      <input
+                        type="number"
+                        step={line.variant.isWeighed ? 0.001 : 1}
+                        min={0.001}
+                        value={line.qty}
+                        onChange={(e) => updateQty(line.key, parseFloat(e.target.value) || 0)}
+                        className="w-24 rounded border-2 border-slate-300 px-2 py-1 text-right focus:border-brand focus:outline-none"
+                      />
+                    </td>
+                    <td className="px-3 py-2 font-mono">{formatMoney(line.variant.price)}</td>
+                    <td className="px-3 py-2 font-mono">
+                      {typeof line.variant.gstPercent === 'string'
+                        ? line.variant.gstPercent
+                        : line.variant.gstPercent}
+                      %
+                    </td>
+                    <td className="px-3 py-2 text-right font-mono font-semibold">
+                      {formatMoney(lineAmount(line))}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      <button
+                        onClick={() => removeLine(line.key)}
+                        className="rounded px-2 py-1 font-bold text-red-500 hover:bg-red-50"
+                        aria-label={`Remove ${line.product.name}`}
+                      >
+                        ×
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Right: totals + payment */}
+        <div className="flex w-96 shrink-0 flex-col rounded border-2 border-slate-200 bg-slate-50 p-4">
+          <div className="space-y-1 text-base">
+            <div className="flex justify-between">
+              <span className="text-slate-600">Items</span>
+              <span className="font-semibold">{lines.length}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-600">Subtotal</span>
+              <span className="font-mono font-semibold">Rs. {formatMoney(subtotal)}</span>
+            </div>
+            {gstGroups
+              .filter((g) => g.rate > 0)
+              .map((g) => (
+                <div key={g.rate} className="flex justify-between text-sm text-slate-500">
+                  <span>GST {g.rate}% (incl.)</span>
+                  <span className="font-mono">Rs. {g.tax.toFixed(2)}</span>
+                </div>
+              ))}
+            {totalGst > 0 && (
+              <div className="flex justify-between text-sm text-slate-500">
+                <span>Total GST (incl.)</span>
+                <span className="font-mono">Rs. {totalGst.toFixed(2)}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="my-3 border-t-2 border-dashed border-slate-300" />
+
+          <div className="flex justify-between text-2xl font-bold text-brand-dark">
+            <span>Grand Total</span>
+            <span className="font-mono">Rs. {formatMoney(subtotal)}</span>
+          </div>
+          <p className="mb-4 text-xs text-slate-400">
+            Estimate — the confirmed total is shown on the receipt after Save &amp; Print.
+          </p>
+
+          <div className="mb-2 text-sm font-semibold text-slate-700">Payment method</div>
+          <div className="mb-4 grid grid-cols-3 gap-2">
+            {PAYMENT_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => setPayment(opt.value)}
+                className={`rounded border-2 py-3 font-bold ${
+                  payment === opt.value
+                    ? 'border-brand bg-brand text-white'
+                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {opt.label}
+                <div className="text-xs font-normal opacity-70">[{opt.key}]</div>
+              </button>
+            ))}
+          </div>
+
+          {error && (
+            <div className="mb-3 rounded border-2 border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-700">
+              {error}
+            </div>
+          )}
+
+          <button
+            onClick={handleSaveAndPrint}
+            disabled={lines.length === 0 || saving}
+            className="mt-auto w-full rounded bg-brand py-4 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+          >
+            {saving ? 'Saving...' : `Save & Print — Rs. ${formatMoney(subtotal)}`}
+          </button>
+        </div>
+      </div>
+
+      {completedOrder && (
+        <ReceiptPreview order={completedOrder} onClose={() => setCompletedOrder(null)} />
+      )}
+    </div>
+  );
+}
