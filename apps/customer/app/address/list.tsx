@@ -1,11 +1,12 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../../lib/api';
 import { Address } from '../../lib/types';
 import { colors, radius, shadow } from '../../constants/theme';
 import { useLocationContext } from '../../lib/location-context';
+import { confirmAction } from '../../lib/confirm';
 
 export default function AddressListScreen() {
   const router = useRouter();
@@ -30,17 +31,10 @@ export default function AddressListScreen() {
   );
 
   const remove = (id: string) => {
-    Alert.alert('Remove address', 'Are you sure you want to delete this address?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          await api.delete(`/addresses/${id}`);
-          load();
-        },
-      },
-    ]);
+    confirmAction('Remove address', 'Are you sure you want to delete this address?', 'Delete', async () => {
+      await api.delete(`/addresses/${id}`);
+      load();
+    });
   };
 
   const choose = async (addr: Address) => {

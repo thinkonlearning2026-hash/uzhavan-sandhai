@@ -1,0 +1,190 @@
+{
+  "results": [
+    {
+      "name": "Login: phone+OTP flow lands on home/tabs",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Login: session persists after reload",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Home: categories & product rails render seeded data",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Home: tapping a category navigates to Categories tab",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Product detail: variant switch updates price",
+      "status": "PASS",
+      "note": "₹90 (500g) -> ₹180 (1kg)"
+    },
+    {
+      "name": "Product detail: qty stepper increment/decrement/remove-at-0",
+      "status": "PASS",
+      "note": "qty after increment=2, back to Add to Basket=true"
+    },
+    {
+      "name": "Cart: added items show correctly",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Cart: edit qty / remove item / bill total recalculates",
+      "status": "PASS",
+      "note": "qty=3, total before=₹120, after remove=₹270 (expected ₹270), bananaGone=true"
+    },
+    {
+      "name": "Checkout: add delivery address via real form",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Checkout happy path: COD order placed, success screen shows order # and delivery OTP",
+      "status": "PASS",
+      "note": "order=#MAIN-O261007-0016, otp=4381"
+    },
+    {
+      "name": "Checkout error path: invalid coupon shows real server message, no order created",
+      "status": "PASS",
+      "note": "stayedOnCheckout=true, message=\"Coupon is not valid\", ordersBefore=1, noBadOrder=true"
+    },
+    {
+      "name": "Order tracking: timeline renders and hero matches the order's real status",
+      "status": "PASS",
+      "note": "server status=CONFIRMED"
+    },
+    {
+      "name": "Order tracking: CONFIRMED->PACKED->rider assigned->OUT_FOR_DELIVERY->DELIVERED reflected on refresh; OTP hidden & PAID shown once delivered",
+      "status": "PASS",
+      "note": "delivered=true, otpHidden=true, paid=true"
+    },
+    {
+      "name": "Orders tab: order appears in history and opens correct tracking screen",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "name": "Account: edit name/email persists",
+      "status": "PASS",
+      "note": "nameShown=true, emailShown=true, afterReload=true"
+    },
+    {
+      "name": "Account -> Addresses: add second address, delete one, list updates",
+      "status": "PASS",
+      "note": "before=1, afterAdd=2, afterDelete=1, secondVisible=true, secondGone=true"
+    },
+    {
+      "name": "Auth guard: logout returns to login state and protected data is inaccessible",
+      "status": "PASS",
+      "note": "accountLoggedOut=true, ordersGuarded=true, checkoutBounced=true"
+    }
+  ],
+  "consoleIssues": [
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/account"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/product/apple"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/product/banana"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/cart"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/product/carrot"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/cart"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "url": "http://localhost:8082/checkout"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/cart"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/order/cmuyjjihv003li9fsr190hbwq"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/order/cmuyjjihv003li9fsr190hbwq"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/order/cmuyjjihv003li9fsr190hbwq"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/order/cmuyjjihv003li9fsr190hbwq"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/order/cmuyjjihv003li9fsr190hbwq"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/orders"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/account"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/account"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/account"
+    },
+    {
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\".",
+      "url": "http://localhost:8082/checkout"
+    }
+  ],
+  "consoleSummary": {
+    "\"shadow*\" style props are deprecated. Use \"boxShadow\".": 18,
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)": 1
+  }
+}

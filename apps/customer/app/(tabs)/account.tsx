@@ -6,13 +6,13 @@ import {
   Pressable,
   StyleSheet,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAuth } from '../../lib/auth-context';
 import { ApiError } from '../../lib/api';
 import { colors, radius, shadow } from '../../constants/theme';
+import { confirmAction } from '../../lib/confirm';
 
 export default function AccountScreen() {
   const { user, logout, updateMe } = useAuth();
@@ -49,10 +49,7 @@ export default function AccountScreen() {
   };
 
   const confirmLogout = () => {
-    Alert.alert('Log out', 'Are you sure you want to log out?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Log out', style: 'destructive', onPress: logout },
-    ]);
+    confirmAction('Log out', 'Are you sure you want to log out?', 'Log out', logout);
   };
 
   return (

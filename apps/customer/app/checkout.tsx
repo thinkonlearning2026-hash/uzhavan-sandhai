@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,7 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api, ApiError } from '../lib/api';
 import { Address, Order, PaymentMethod } from '../lib/types';
@@ -32,18 +32,32 @@ export default function CheckoutScreen() {
   useEffect(() => {
     if (!user) {
       router.replace({ pathname: '/login', params: { returnTo: '/checkout' } });
-      return;
     }
-    api
-      .get<Address[]>('/addresses')
-      .then((addrs) => {
-        setAddresses(addrs);
-        const def = addrs.find((a) => a.isDefault) ?? addrs[0];
-        if (def) setSelectedAddressId(def.id);
-      })
-      .catch((err) => console.warn(err))
-      .finally(() => setLoadingAddresses(false));
   }, [user]);
+
+  // Refetch on every focus (not just first mount) -- the "Add a delivery
+  // address" button pushes /address/new and pops back to this same screen
+  // instance via router.back(), which doesn't remount it. Without this, a
+  // freshly added address is saved to the server but never appears here
+  // until the user manually reloads the page.
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) return;
+      setLoadingAddresses(true);
+      api
+        .get<Address[]>('/addresses')
+        .then((addrs) => {
+          setAddresses(addrs);
+          setSelectedAddressId((prev) => {
+            if (prev && addrs.some((a) => a.id === prev)) return prev;
+            const def = addrs.find((a) => a.isDefault) ?? addrs[0];
+            return def ? def.id : null;
+          });
+        })
+        .catch((err) => console.warn(err))
+        .finally(() => setLoadingAddresses(false));
+    }, [user]),
+  );
 
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId) ?? null;
 
