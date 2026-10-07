@@ -338,10 +338,7 @@ export default function Orders() {
                 <Button
                   key={next}
                   variant={next === 'CANCELLED' ? 'danger' : 'primary'}
-                  disabled={
-                    busy ||
-                    (next === 'OUT_FOR_DELIVERY' && !selected.delivery?.riderId)
-                  }
+                  disabled={busy}
                   onClick={() => handleStatusChange(selected, next)}
                   title={
                     next === 'OUT_FOR_DELIVERY' && !selected.delivery?.riderId
