@@ -10,6 +10,9 @@ import Categories from './pages/Categories';
 import Inventory from './pages/Inventory';
 import Riders from './pages/Riders';
 import Coupons from './pages/Coupons';
+import Reports from './pages/Reports';
+import Staff from './pages/Staff';
+import Settings from './pages/Settings';
 import Profile from './pages/Profile';
 
 export default function App() {
@@ -31,6 +34,9 @@ export default function App() {
         <Route path="inventory" element={<Inventory />} />
         <Route path="riders" element={<Riders />} />
         <Route path="coupons" element={<Coupons />} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="staff" element={<Staff />} />
+        <Route path="settings" element={<Settings />} />
         <Route path="profile" element={<Profile />} />
       </Route>
     </Routes>

@@ -150,3 +150,26 @@ export interface Coupon {
   usedCount: number;
   isActive: boolean;
 }
+
+export type StaffRole = 'STAFF' | 'BILLING';
+
+export interface StaffMember {
+  id: string;
+  name: string | null;
+  phone: string;
+  role: StaffRole;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface ReportSummary {
+  range: { from: string; to: string };
+  totalSales: number;
+  totalOrders: number;
+  avgOrderValue: number;
+  gstCollected: number;
+  byPaymentMethod: { key: PaymentMethod; count: number; amount: number }[];
+  bySource: { key: 'ONLINE' | 'POS'; count: number; amount: number }[];
+  topProducts: { name: string; qty: number; amount: number }[];
+  salesByDay: { date: string; amount: number; orders: number }[];
+}

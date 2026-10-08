@@ -11,6 +11,9 @@ const NAV_ITEMS = [
   { to: '/inventory', label: 'Inventory', icon: '📦' },
   { to: '/riders', label: 'Riders', icon: '🛵' },
   { to: '/coupons', label: 'Coupons', icon: '🏷️' },
+  { to: '/reports', label: 'Reports', icon: '📈' },
+  { to: '/staff', label: 'Staff', icon: '🧑‍💼' },
+  { to: '/settings', label: 'Settings', icon: '⚙️' },
 ];
 
 export default function Layout() {
