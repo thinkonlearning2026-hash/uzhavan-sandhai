@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Receipt } from 'lucide-react';
 import { api } from '../lib/api';
 import { Order } from '../lib/types';
 import { formatPaise } from '../lib/format';
@@ -29,7 +30,9 @@ export function OrdersListPage() {
   if (orders.length === 0) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <div className="text-5xl mb-4">🧾</div>
+        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary-light flex items-center justify-center text-primary">
+          <Receipt size={30} strokeWidth={1.75} />
+        </div>
         <h1 className="font-display font-bold text-xl text-gray-900 mb-2">No orders yet</h1>
         <p className="text-gray-500 mb-6">Your placed orders will show up here.</p>
         <Link to="/" className="inline-block px-6 py-3 rounded-xl bg-primary text-white font-bold">

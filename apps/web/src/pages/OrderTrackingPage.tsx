@@ -1,15 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Bike,
+  Check,
+  CheckCircle2,
+  Home,
+  Package,
+  Receipt,
+  type LucideIcon,
+} from 'lucide-react';
 import { api } from '../lib/api';
 import { Order, OrderStatus } from '../lib/types';
 import { formatPaise } from '../lib/format';
 
-const STEPS: { status: OrderStatus; label: string; icon: string }[] = [
-  { status: 'PLACED', label: 'Order Placed', icon: '🧾' },
-  { status: 'CONFIRMED', label: 'Confirmed', icon: '✅' },
-  { status: 'PACKED', label: 'Packed', icon: '📦' },
-  { status: 'OUT_FOR_DELIVERY', label: 'Out for Delivery', icon: '🛵' },
-  { status: 'DELIVERED', label: 'Delivered', icon: '🏠' },
+const STEPS: { status: OrderStatus; label: string; Icon: LucideIcon }[] = [
+  { status: 'PLACED', label: 'Order Placed', Icon: Receipt },
+  { status: 'CONFIRMED', label: 'Confirmed', Icon: CheckCircle2 },
+  { status: 'PACKED', label: 'Packed', Icon: Package },
+  { status: 'OUT_FOR_DELIVERY', label: 'Out for Delivery', Icon: Bike },
+  { status: 'DELIVERED', label: 'Delivered', Icon: Home },
 ];
 
 function formatTime(iso?: string | null) {
@@ -47,8 +57,8 @@ export function OrderTrackingPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center">
         <p className="text-red-500 mb-4">{error || 'Order not found'}</p>
-        <Link to="/orders" className="text-primary font-semibold">
-          ← Back to my orders
+        <Link to="/orders" className="text-primary font-semibold inline-flex items-center gap-1.5">
+          <ArrowLeft size={16} /> Back to my orders
         </Link>
       </div>
     );
@@ -103,7 +113,11 @@ export function OrderTrackingPage() {
                           done ? 'bg-primary text-white' : 'bg-gray-100 text-gray-300'
                         } ${isCurrent ? 'ring-4 ring-primary-light' : ''}`}
                       >
-                        {done ? (i === currentIdx ? step.icon : '✓') : step.icon}
+                        {done && !isCurrent ? (
+                          <Check size={16} strokeWidth={3} />
+                        ) : (
+                          <step.Icon size={16} strokeWidth={2.25} />
+                        )}
                       </div>
                       {i < STEPS.length - 1 && (
                         <div className={`w-0.5 flex-1 min-h-[28px] ${i < currentIdx ? 'bg-primary' : 'bg-gray-100'}`} />

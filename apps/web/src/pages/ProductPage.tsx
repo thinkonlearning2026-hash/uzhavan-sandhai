@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, ShieldCheck, Zap } from 'lucide-react';
 import { api } from '../lib/api';
 import { Product } from '../lib/types';
 import { discountPercent, formatPaise, formatQty } from '../lib/format';
@@ -54,7 +55,7 @@ export function ProductPage() {
         onClick={() => navigate(-1)}
         className="mb-4 text-gray-500 hover:text-primary text-sm font-semibold flex items-center gap-1"
       >
-        ← Back
+        <ArrowLeft size={15} /> Back
       </button>
 
       <div className="grid lg:grid-cols-2 gap-8">
@@ -64,7 +65,7 @@ export function ProductPage() {
 
         <div>
           <span className="inline-flex items-center gap-1 text-xs font-bold text-primary bg-primary-light px-2 py-1 rounded-full mb-3">
-            ⚡ 10 mins to your door
+            <Zap size={12} strokeWidth={3} /> 10 mins to your door
           </span>
           <h1 className="font-display font-extrabold text-2xl lg:text-3xl text-gray-900">
             {product.name}
@@ -115,7 +116,7 @@ export function ProductPage() {
           )}
 
           <div className="bg-offwhite rounded-xl p-4 mt-6 flex items-center gap-3">
-            <span className="text-xl">✅</span>
+            <ShieldCheck size={22} className="text-primary shrink-0" />
             <p className="text-sm text-gray-600">
               <span className="font-bold">100% Quality Guarantee</span> — instant replacement or
               refund if you're not satisfied with freshness.

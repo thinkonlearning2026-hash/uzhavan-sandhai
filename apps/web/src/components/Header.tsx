@@ -1,5 +1,17 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import {
+  ChevronDown,
+  Home,
+  LayoutGrid,
+  MapPin,
+  Receipt,
+  Search,
+  ShoppingBasket,
+  ShoppingCart,
+  User,
+  Zap,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useAddresses } from '../context/AddressContext';
@@ -31,16 +43,17 @@ export function Header() {
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-4">
             {/* Brand */}
-            <Link to="/" className="flex items-center gap-2 shrink-0">
-              <div className="w-9 h-9 rounded-full bg-primary-light text-primary flex items-center justify-center text-lg">
-                ⚡
+            <Link to="/" className="flex items-center gap-2.5 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
+                <ShoppingBasket size={20} strokeWidth={2.25} />
               </div>
               <div className="leading-none">
-                <h1 className="font-display font-extrabold text-xl text-primary tracking-tight">
+                <h1 className="font-display font-extrabold text-xl text-gray-900 tracking-tight">
                   Fresh Basket
                 </h1>
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-accent-light text-accent mt-0.5">
-                  ⚡ 10 mins
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-accent-light text-accent mt-0.5">
+                  <Zap size={10} strokeWidth={3} />
+                  10 mins
                 </span>
               </div>
             </Link>
@@ -65,7 +78,7 @@ export function Header() {
             {/* Search - desktop/tablet */}
             <form onSubmit={handleSearch} className="hidden sm:flex flex-1 max-w-md">
               <div className="flex items-center w-full h-11 px-4 rounded-full bg-offwhite border border-gray-200 focus-within:border-primary transition-colors">
-                <span className="text-primary mr-2">🔍</span>
+                <Search size={16} className="text-gray-400 mr-2 shrink-0" />
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
@@ -79,10 +92,10 @@ export function Header() {
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 to="/cart"
-                className="relative w-10 h-10 rounded-full flex items-center justify-center hover:bg-offwhite transition-colors"
+                className="relative w-10 h-10 rounded-full flex items-center justify-center text-gray-600 hover:bg-offwhite hover:text-primary transition-colors"
                 aria-label="Cart"
               >
-                <span className="text-xl">🛒</span>
+                <ShoppingCart size={20} />
                 {count > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 bg-accent text-white text-[10px] font-bold w-4.5 min-w-[18px] h-[18px] rounded-full flex items-center justify-center">
                     {count}
@@ -91,10 +104,10 @@ export function Header() {
               </Link>
               <Link
                 to={isLoggedIn ? '/profile' : '/login'}
-                className="w-10 h-10 rounded-full bg-offwhite flex items-center justify-center text-primary hover:ring-2 hover:ring-primary/20 transition-all"
+                className="w-10 h-10 rounded-full bg-offwhite flex items-center justify-center text-primary font-semibold text-sm hover:ring-2 hover:ring-primary/20 transition-all"
                 aria-label="Profile"
               >
-                {isLoggedIn ? (user?.name?.charAt(0).toUpperCase() ?? '👤') : '👤'}
+                {isLoggedIn && user?.name ? user.name.charAt(0).toUpperCase() : <User size={18} />}
               </Link>
             </div>
           </div>
@@ -105,7 +118,7 @@ export function Header() {
               onClick={() => setShowAddressModal(true)}
               className="flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-primary transition-colors w-fit"
             >
-              <span className="text-primary">📍</span>
+              <MapPin size={15} className="text-primary shrink-0" />
               <span className="truncate max-w-[260px]">
                 {isLoggedIn
                   ? selectedAddress
@@ -115,11 +128,11 @@ export function Header() {
                       : 'Select delivery address'
                   : 'Login to set delivery address'}
               </span>
-              <span className="text-gray-400">▾</span>
+              <ChevronDown size={14} className="text-gray-400" />
             </button>
             <form onSubmit={handleSearch} className="flex sm:hidden">
               <div className="flex items-center w-full h-11 px-4 rounded-full bg-offwhite border border-gray-200 focus-within:border-primary transition-colors">
-                <span className="text-primary mr-2">🔍</span>
+                <Search size={16} className="text-gray-400 mr-2 shrink-0" />
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
@@ -147,11 +160,11 @@ export function BottomTabBar() {
   const { isLoggedIn } = useAuth();
 
   const tabs = [
-    { to: '/', label: 'Home', icon: '🏠' },
-    { to: '/categories', label: 'Categories', icon: '🗂️' },
-    { to: '/cart', label: 'Cart', icon: '🛒', badge: count },
-    { to: '/orders', label: 'Orders', icon: '🧾' },
-    { to: isLoggedIn ? '/profile' : '/login', label: 'Account', icon: '👤' },
+    { to: '/', label: 'Home', Icon: Home },
+    { to: '/categories', label: 'Categories', Icon: LayoutGrid },
+    { to: '/cart', label: 'Cart', Icon: ShoppingCart, badge: count },
+    { to: '/orders', label: 'Orders', Icon: Receipt },
+    { to: isLoggedIn ? '/profile' : '/login', label: 'Account', Icon: User },
   ];
 
   return (
@@ -166,7 +179,7 @@ export function BottomTabBar() {
               active ? 'text-primary' : 'text-gray-400'
             }`}
           >
-            <span className="text-lg leading-none">{t.icon}</span>
+            <t.Icon size={20} strokeWidth={active ? 2.25 : 2} />
             {!!t.badge && (
               <span className="absolute top-0 right-[30%] bg-accent text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                 {t.badge}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Zap } from 'lucide-react';
 import { Product } from '../lib/types';
 import { discountPercent, formatPaise, formatQty } from '../lib/format';
 import { useCart } from '../context/CartContext';
@@ -32,7 +33,7 @@ export function ProductCard({ product }: { product: Product }) {
           <ProductImage imageUrl={product.imageUrl} name={product.name} className="w-full h-full" />
         </div>
         <span className="text-[11px] font-semibold text-primary flex items-center gap-1">
-          ⚡ 10 mins
+          <Zap size={11} strokeWidth={3} /> 10 mins
         </span>
         <h3 className="text-sm font-bold text-gray-900 leading-tight line-clamp-2 min-h-[2.2em] mt-0.5">
           {product.name}

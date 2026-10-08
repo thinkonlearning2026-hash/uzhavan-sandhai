@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { api } from '../lib/api';
 import { Product } from '../lib/types';
 import { ProductCard } from '../components/ProductCard';
@@ -43,7 +44,7 @@ export function BrowsePage() {
     <div className="max-w-7xl mx-auto px-4 lg:px-8 py-6 pb-24 lg:pb-10">
       <form onSubmit={handleSearch} className="mb-5 sm:hidden">
         <div className="flex items-center w-full h-11 px-4 rounded-full bg-white border border-gray-200 focus-within:border-primary shadow-sm">
-          <span className="text-primary mr-2">🔍</span>
+          <Search size={16} className="text-gray-400 mr-2 shrink-0" />
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}

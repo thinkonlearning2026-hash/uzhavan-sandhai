@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Banknote, CreditCard, MapPin, Smartphone, Tag } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAddresses } from '../context/AddressContext';
 import { api, ApiError } from '../lib/api';
@@ -54,8 +55,8 @@ export function CheckoutPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
         <p className="text-gray-500 mb-4">Your cart is empty — add items before checking out.</p>
-        <button onClick={() => navigate('/')} className="text-primary font-semibold">
-          ← Back to shopping
+        <button onClick={() => navigate('/')} className="text-primary font-semibold inline-flex items-center gap-1.5">
+          <ArrowLeft size={16} /> Back to shopping
         </button>
       </div>
     );
@@ -68,7 +69,9 @@ export function CheckoutPage() {
       {/* Address */}
       <section className="bg-white rounded-2xl shadow-card p-5 mb-5">
         <div className="flex justify-between items-center mb-3">
-          <h2 className="font-bold text-gray-900 flex items-center gap-2">📍 Delivery Address</h2>
+          <h2 className="font-bold text-gray-900 flex items-center gap-2">
+            <MapPin size={17} className="text-primary" /> Delivery Address
+          </h2>
           <button
             onClick={() => setShowAddressModal(true)}
             className="text-primary text-sm font-bold hover:underline"
@@ -123,7 +126,9 @@ export function CheckoutPage() {
 
       {/* Payment */}
       <section className="bg-white rounded-2xl shadow-card p-5 mb-5">
-        <h2 className="font-bold text-gray-900 mb-3 flex items-center gap-2">💳 Payment Method</h2>
+        <h2 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
+          <CreditCard size={17} className="text-primary" /> Payment Method
+        </h2>
         <div className="flex flex-col gap-2">
           <label
             className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer ${
@@ -137,7 +142,7 @@ export function CheckoutPage() {
               onChange={() => setPayment('COD')}
               className="accent-primary"
             />
-            <span className="text-xl">💵</span>
+            <Banknote size={20} className="text-primary shrink-0" />
             <div>
               <p className="font-bold text-sm text-gray-900">Cash on Delivery</p>
               <p className="text-xs text-gray-500">Pay with cash when your order arrives</p>
@@ -145,7 +150,7 @@ export function CheckoutPage() {
           </label>
           <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-gray-100 opacity-50 cursor-not-allowed">
             <input type="radio" disabled className="accent-primary" />
-            <span className="text-xl">📱</span>
+            <Smartphone size={20} className="text-gray-400 shrink-0" />
             <div className="flex-1">
               <p className="font-bold text-sm text-gray-900">UPI / Card / Razorpay</p>
               <p className="text-xs text-gray-500">Online payment gateway</p>
@@ -159,7 +164,9 @@ export function CheckoutPage() {
 
       {/* Coupon */}
       <section className="bg-white rounded-2xl shadow-card p-5 mb-5">
-        <h2 className="font-bold text-gray-900 mb-3 flex items-center gap-2">🏷️ Coupon Code</h2>
+        <h2 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
+          <Tag size={17} className="text-primary" /> Coupon Code
+        </h2>
         <input
           value={couponInput}
           onChange={(e) => {

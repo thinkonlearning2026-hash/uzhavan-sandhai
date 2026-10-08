@@ -1,17 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { MapPin } from 'lucide-react';
 import { api } from '../lib/api';
 import { Category, Product } from '../lib/types';
 import { ProductCard } from '../components/ProductCard';
 import { AddressModal } from '../components/AddressModal';
 import { useAuth } from '../context/AuthContext';
 import { useAddresses } from '../context/AddressContext';
-
-const CATEGORY_EMOJI: Record<string, string> = {
-  vegetables: '🥕',
-  fruits: '🍎',
-  'leafy-greens': '🥬',
-};
+import { categoryIcon } from '../lib/categoryIcons';
 
 export function HomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -50,7 +46,7 @@ export function HomePage() {
       {showAddressPrompt && (
         <div className="mb-4 bg-accent-light border border-accent/30 rounded-xl p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xl">📍</span>
+            <MapPin size={18} className="text-accent shrink-0" />
             <p className="text-sm font-semibold text-gray-800">
               Add a delivery address to see what's available near you.
             </p>
@@ -86,20 +82,23 @@ export function HomePage() {
           <h2 className="font-display font-bold text-lg text-gray-900">Explore Categories</h2>
         </div>
         <div className="flex gap-4 lg:gap-6 overflow-x-auto no-scrollbar">
-          {categories.map((c) => (
-            <Link
-              key={c.id}
-              to={`/search?categoryId=${c.id}&name=${encodeURIComponent(c.name)}`}
-              className="flex flex-col items-center gap-1.5 shrink-0 w-20 group"
-            >
-              <div className="w-16 h-16 rounded-full bg-primary-light flex items-center justify-center text-2xl shadow-sm group-hover:scale-105 transition-transform">
-                {CATEGORY_EMOJI[c.slug] ?? '🛒'}
-              </div>
-              <span className="text-xs font-semibold text-gray-700 text-center leading-tight">
-                {c.name}
-              </span>
-            </Link>
-          ))}
+          {categories.map((c) => {
+            const Icon = categoryIcon(c.slug);
+            return (
+              <Link
+                key={c.id}
+                to={`/search?categoryId=${c.id}&name=${encodeURIComponent(c.name)}`}
+                className="flex flex-col items-center gap-1.5 shrink-0 w-20 group"
+              >
+                <div className="w-16 h-16 rounded-full bg-primary-light flex items-center justify-center text-primary shadow-sm group-hover:scale-105 transition-transform">
+                  <Icon size={26} strokeWidth={1.75} />
+                </div>
+                <span className="text-xs font-semibold text-gray-700 text-center leading-tight">
+                  {c.name}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -109,11 +108,12 @@ export function HomePage() {
         categories.map((c) => {
           const items = byCategory.get(c.id) ?? [];
           if (items.length === 0) return null;
+          const Icon = categoryIcon(c.slug);
           return (
             <section key={c.id} className="mb-8">
               <div className="flex justify-between items-center mb-3">
                 <h2 className="font-display font-bold text-lg text-gray-900 flex items-center gap-2">
-                  <span>{CATEGORY_EMOJI[c.slug] ?? '🛒'}</span> {c.name}
+                  <Icon size={19} className="text-primary" strokeWidth={2} /> {c.name}
                 </h2>
                 <Link
                   to={`/search?categoryId=${c.id}&name=${encodeURIComponent(c.name)}`}
