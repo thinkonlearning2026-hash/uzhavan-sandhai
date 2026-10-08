@@ -2,8 +2,10 @@ import { Type } from 'class-transformer';
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateRiderDto {
+  // Identify the person by phone, not an opaque userId — the admin has no
+  // way to know a userId, but they always know the rider's phone number.
   @IsString()
-  userId: string;
+  phone: string;
 
   @IsString()
   storeId: string;

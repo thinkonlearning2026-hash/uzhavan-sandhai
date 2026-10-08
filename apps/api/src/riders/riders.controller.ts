@@ -8,27 +8,31 @@ import { CreateRiderDto, RiderOnlineDto } from './dto';
 export class RidersController {
   constructor(private prisma: PrismaService) {}
 
-  // Promotes an existing user account to a delivery rider at a store.
+  // Promotes an existing user account to a delivery rider at a store. The
+  // person has to have logged in via OTP at least once already (on any app)
+  // so their User row exists — the admin identifies them by phone number,
+  // not an opaque userId, which they'd have no way to know.
   @Auth('ADMIN')
   @Post()
   create(@Body() dto: CreateRiderDto) {
     return this.prisma.$transaction(async (tx) => {
-      const user = await tx.user.findUnique({ where: { id: dto.userId } });
+      const user = await tx.user.findUnique({ where: { phone: dto.phone } });
       if (!user) {
         throw new BadRequestException(
-          'No user with that id exists yet — they need to log in via OTP at least once first',
+          `No account yet for ${dto.phone}. Ask them to open the Delivery app and log in with ` +
+            'their phone number (enter the OTP they receive) — that creates their account. Then try again.',
         );
       }
-      const existing = await tx.rider.findUnique({ where: { userId: dto.userId } });
+      const existing = await tx.rider.findUnique({ where: { userId: user.id } });
       if (existing) {
-        throw new BadRequestException('This user is already a rider');
+        throw new BadRequestException('This person is already a rider');
       }
       await tx.user.update({
-        where: { id: dto.userId },
+        where: { id: user.id },
         data: { role: 'RIDER', storeId: dto.storeId },
       });
       return tx.rider.create({
-        data: { userId: dto.userId, storeId: dto.storeId, vehicle: dto.vehicle },
+        data: { userId: user.id, storeId: dto.storeId, vehicle: dto.vehicle },
       });
     });
   }
