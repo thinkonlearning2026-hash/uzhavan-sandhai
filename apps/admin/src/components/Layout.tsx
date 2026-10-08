@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useMainStore } from '../lib/useStore';
 
@@ -49,7 +49,7 @@ export default function Layout() {
         </nav>
 
         <div className="border-t border-gray-100 p-4">
-          <div className="mb-3 flex items-center gap-2.5">
+          <Link to="/profile" className="mb-3 flex items-center gap-2.5 rounded-lg -mx-1.5 px-1.5 py-1 hover:bg-brand-50">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
               {(user?.name || user?.phone || '?').slice(0, 1).toUpperCase()}
             </div>
@@ -59,7 +59,7 @@ export default function Layout() {
               </div>
               <div className="text-xs text-gray-400">{user?.role}</div>
             </div>
-          </div>
+          </Link>
           <button
             onClick={logout}
             className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
@@ -75,7 +75,7 @@ export default function Layout() {
             <span className={`h-2 w-2 rounded-full ${store?.isOpen ? 'bg-brand-600' : 'bg-red-500'}`} />
             {store ? store.name : 'Loading store…'}
           </div>
-          <div className="flex items-center gap-3">
+          <Link to="/profile" className="flex items-center gap-3 rounded-lg px-2 py-1 hover:bg-gray-50">
             <div className="hidden text-right sm:block">
               <div className="text-sm font-medium text-gray-800">{user?.name || 'Admin'}</div>
               <div className="text-xs text-gray-400">+91 {user?.phone}</div>
@@ -83,7 +83,7 @@ export default function Layout() {
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-500/10 text-sm font-semibold text-accent-600">
               {(user?.name || user?.phone || '?').slice(0, 1).toUpperCase()}
             </div>
-          </div>
+          </Link>
         </header>
 
         <main className="flex-1 overflow-y-auto p-6">
