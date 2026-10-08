@@ -1,19 +1,31 @@
 import React from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import {
+  Bike,
+  LayoutDashboard,
+  LayoutGrid,
+  Package,
+  Receipt,
+  Settings,
+  ShoppingBasket,
+  Tag,
+  TrendingUp,
+  Users,
+} from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useMainStore } from '../lib/useStore';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: '📊', end: true },
-  { to: '/orders', label: 'Orders', icon: '🧾' },
-  { to: '/products', label: 'Products', icon: '🥬' },
-  { to: '/categories', label: 'Categories', icon: '🗂️' },
-  { to: '/inventory', label: 'Inventory', icon: '📦' },
-  { to: '/riders', label: 'Riders', icon: '🛵' },
-  { to: '/coupons', label: 'Coupons', icon: '🏷️' },
-  { to: '/reports', label: 'Reports', icon: '📈' },
-  { to: '/staff', label: 'Staff', icon: '🧑‍💼' },
-  { to: '/settings', label: 'Settings', icon: '⚙️' },
+  { to: '/', label: 'Dashboard', Icon: LayoutDashboard, end: true },
+  { to: '/orders', label: 'Orders', Icon: Receipt },
+  { to: '/products', label: 'Products', Icon: ShoppingBasket },
+  { to: '/categories', label: 'Categories', Icon: LayoutGrid },
+  { to: '/inventory', label: 'Inventory', Icon: Package },
+  { to: '/riders', label: 'Riders', Icon: Bike },
+  { to: '/coupons', label: 'Coupons', Icon: Tag },
+  { to: '/reports', label: 'Reports', Icon: TrendingUp },
+  { to: '/staff', label: 'Staff', Icon: Users },
+  { to: '/settings', label: 'Settings', Icon: Settings },
 ];
 
 export default function Layout() {
@@ -23,8 +35,10 @@ export default function Layout() {
   return (
     <div className="flex h-screen bg-gray-50">
       <aside className="flex w-64 flex-shrink-0 flex-col border-r border-gray-100 bg-white">
-        <div className="flex items-center gap-2 px-5 py-5">
-          <span className="text-2xl">🥦</span>
+        <div className="flex items-center gap-2.5 px-5 py-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+            <ShoppingBasket size={20} strokeWidth={2.25} />
+          </div>
           <div>
             <div className="text-lg font-bold leading-tight text-brand-700">Fresh Basket</div>
             <div className="text-xs text-gray-400">Admin Dashboard</div>
@@ -45,7 +59,7 @@ export default function Layout() {
                 }`
               }
             >
-              <span className="text-base">{item.icon}</span>
+              <item.Icon size={18} strokeWidth={2} />
               {item.label}
             </NavLink>
           ))}

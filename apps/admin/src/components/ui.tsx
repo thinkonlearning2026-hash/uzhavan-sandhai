@@ -1,4 +1,5 @@
 import React from 'react';
+import { X } from 'lucide-react';
 
 export function Card({
   children,
@@ -136,7 +137,7 @@ export function Modal({
             className="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
             aria-label="Close"
           >
-            ✕
+            <X size={18} />
           </button>
         </div>
         <div className="max-h-[75vh] overflow-y-auto px-6 py-5">{children}</div>
