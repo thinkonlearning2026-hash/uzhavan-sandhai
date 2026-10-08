@@ -25,6 +25,11 @@ export interface Store {
   lng: number;
   serviceRadiusKm: number;
   isOpen: boolean;
+  // Delivery fee rule. Only present when the store row came from GET
+  // /stores (admin-only) — the non-admin placeholder store doesn't have
+  // these, so treat as optional.
+  freeDeliveryAboveAmount?: number; // paise
+  flatDeliveryFee?: number; // paise
 }
 
 export interface ProductVariant {
@@ -107,4 +112,59 @@ export interface Order {
 export interface CreatePosOrderResponse {
   order: Order;
   razorpay: null;
+}
+
+// -- Returns --------------------------------------------------------------
+
+// An OrderItem enriched by GET /returns/lookup/:number with how much of
+// that line has already been returned, so the UI can cap the qty input.
+export interface ReturnableOrderItem extends OrderItem {
+  alreadyReturnedQty: number;
+}
+
+// The shape returned by GET /returns/lookup/:number: an Order whose items
+// carry alreadyReturnedQty.
+export interface ReturnLookupOrder extends Omit<Order, 'items'> {
+  items: ReturnableOrderItem[];
+}
+
+export interface ReturnItemRecord {
+  id: string;
+  returnId: string;
+  orderItemId: string;
+  qty: string | number;
+  lineAmount: number; // paise
+  orderItem: OrderItem;
+}
+
+export interface ReturnRecord {
+  id: string;
+  number: string; // credit note number, e.g. "MAIN-CN261008-0001"
+  orderId: string;
+  storeId: string;
+  reason: string;
+  refundMode: PaymentMethod;
+  refundAmount: number; // paise
+  createdBy: string | null;
+  createdAt: string;
+  items: ReturnItemRecord[];
+  // Present on list()/get() responses, not on the create() response.
+  order?: { number: string; source: 'ONLINE' | 'POS' } & Partial<Order>;
+}
+
+// -- Shifts -----------------------------------------------------------------
+
+export interface Shift {
+  id: string;
+  storeId: string;
+  openedBy: string;
+  // Included by start/current/list; the close endpoint's response omits
+  // this relation, so treat it as possibly absent everywhere.
+  openedByUser?: { name: string | null; phone: string };
+  openingCash: number; // paise
+  closedAt: string | null;
+  closingCash: number | null; // paise
+  expectedCash: number | null; // paise
+  notes: string | null;
+  createdAt: string;
 }

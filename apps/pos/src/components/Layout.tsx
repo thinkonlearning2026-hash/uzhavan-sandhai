@@ -6,7 +6,8 @@ const NAV_ITEMS = [
   { to: '/billing', label: 'Billing', key: 'F1' },
   { to: '/bills', label: 'Bills History', key: 'F2' },
   { to: '/returns', label: 'Returns', key: 'F3' },
-  { to: '/settings', label: 'Settings', key: 'F4' },
+  { to: '/shift', label: 'My Shift', key: 'F4' },
+  { to: '/settings', label: 'Settings', key: 'F5' },
 ];
 
 export default function Layout() {

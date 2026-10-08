@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Billing from './pages/Billing';
 import BillsHistory from './pages/BillsHistory';
 import Returns from './pages/Returns';
+import Shift from './pages/Shift';
 import Settings from './pages/Settings';
 
 function RequireAuth({ children }: { children: JSX.Element }) {
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="billing" element={<Billing />} />
         <Route path="bills" element={<BillsHistory />} />
         <Route path="returns" element={<Returns />} />
+        <Route path="shift" element={<Shift />} />
         <Route path="settings" element={<Settings />} />
       </Route>
 
