@@ -1,0 +1,102 @@
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { AuthUser } from '../common/roles';
+
+@Injectable()
+export class ReportsService {
+  constructor(private prisma: PrismaService) {}
+
+  // A sales summary over a date range. "Sales" here means every order that
+  // wasn't cancelled — including COD orders still awaiting delivery, since
+  // the sale is committed (stock is already deducted) even before cash
+  // actually changes hands. GST is the amount extracted from each line's
+  // tax-inclusive price, not an additional charge.
+  async summary(user: AuthUser, storeId: string | undefined, fromStr?: string, toStr?: string) {
+    const id = this.resolveStore(user, storeId);
+    const to = toStr ? new Date(toStr) : new Date();
+    const from = fromStr ? new Date(fromStr) : new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    const orders = await this.prisma.order.findMany({
+      where: {
+        storeId: id,
+        placedAt: { gte: from, lte: to },
+        status: { not: 'CANCELLED' },
+      },
+      include: { items: true },
+    });
+
+    const totalSales = orders.reduce((sum, o) => sum + o.total, 0);
+    const totalOrders = orders.length;
+    const avgOrderValue = totalOrders ? Math.round(totalSales / totalOrders) : 0;
+
+    const byPaymentMethod = this.groupSum(orders, (o) => o.paymentMethod);
+    const bySource = this.groupSum(orders, (o) => o.source);
+
+    const productTotals = new Map<string, { qty: number; amount: number }>();
+    let gstCollected = 0;
+    for (const order of orders) {
+      for (const item of order.items) {
+        const qty = item.qty.toNumber();
+        const gstPercent = item.gstPercent.toNumber();
+        gstCollected += item.lineTotal - item.lineTotal / (1 + gstPercent / 100);
+
+        const existing = productTotals.get(item.nameSnapshot) ?? { qty: 0, amount: 0 };
+        existing.qty += qty;
+        existing.amount += item.lineTotal;
+        productTotals.set(item.nameSnapshot, existing);
+      }
+    }
+    const topProducts = [...productTotals.entries()]
+      .map(([name, v]) => ({ name, qty: v.qty, amount: v.amount }))
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, 10);
+
+    const byDay = new Map<string, { amount: number; orders: number }>();
+    for (const order of orders) {
+      const day = order.placedAt.toISOString().slice(0, 10);
+      const existing = byDay.get(day) ?? { amount: 0, orders: 0 };
+      existing.amount += order.total;
+      existing.orders += 1;
+      byDay.set(day, existing);
+    }
+    const salesByDay = [...byDay.entries()]
+      .map(([date, v]) => ({ date, ...v }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    return {
+      range: { from: from.toISOString(), to: to.toISOString() },
+      totalSales,
+      totalOrders,
+      avgOrderValue,
+      gstCollected: Math.round(gstCollected),
+      byPaymentMethod,
+      bySource,
+      topProducts,
+      salesByDay,
+    };
+  }
+
+  private groupSum<T extends { total: number }>(rows: T[], keyOf: (row: T) => string) {
+    const map = new Map<string, { count: number; amount: number }>();
+    for (const row of rows) {
+      const key = keyOf(row);
+      const existing = map.get(key) ?? { count: 0, amount: 0 };
+      existing.count += 1;
+      existing.amount += row.total;
+      map.set(key, existing);
+    }
+    return [...map.entries()].map(([key, v]) => ({ key, ...v }));
+  }
+
+  private resolveStore(user: AuthUser, requested?: string): string {
+    if (user.role === 'ADMIN') {
+      if (!requested) throw new BadRequestException('storeId is required');
+      return requested;
+    }
+    if (!user.storeId) throw new BadRequestException('User is not assigned to a store');
+    if (requested && requested !== user.storeId) {
+      throw new ForbiddenException('Not your store');
+    }
+    return user.storeId;
+  }
+}

@@ -86,4 +86,16 @@ export class UpdateStoreDto {
   @IsOptional()
   @IsBoolean()
   isOpen?: boolean;
+
+  // Delivery fee rule, in rupees in the admin UI but paise here, same
+  // convention as every other money field.
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  freeDeliveryAboveAmount?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  flatDeliveryFee?: number;
 }

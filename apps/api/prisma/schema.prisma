@@ -97,6 +97,7 @@ model User {
   addresses Address[]
   orders    Order[]   @relation("CustomerOrders")
   rider     Rider?
+  shifts    Shift[]
 }
 
 // One-time codes issued for phone login. Short-lived and single-use.
@@ -146,12 +147,18 @@ model Store {
   lng             Float
   serviceRadiusKm Float    @default(5)
   isOpen          Boolean  @default(true)
+  // Delivery fee rule, configurable per store from the admin Settings
+  // screen instead of being hardcoded in the order service.
+  freeDeliveryAboveAmount Int @default(19900) // paise
+  flatDeliveryFee         Int @default(2500) // paise
   createdAt       DateTime @default(now())
 
   users     User[]
   inventory StoreInventory[]
   orders    Order[]
   riders    Rider[]
+  returns   Return[]
+  shifts    Shift[]
 }
 
 // A product category, optionally nested under a parent (e.g. "Leafy
@@ -295,6 +302,7 @@ model Order {
   items    OrderItem[]
   payments Payment[]
   delivery Delivery?
+  returns  Return[]
 
   @@index([customerId, placedAt])
   @@index([storeId, status])
@@ -313,6 +321,8 @@ model OrderItem {
   unitPrice     Int
   gstPercent    Decimal  @db.Decimal(5, 2)
   lineTotal     Int
+
+  returnItems ReturnItem[]
 }
 
 // A payment attempt against an order (Razorpay online, or cash/UPI/card at
@@ -361,4 +371,55 @@ model Delivery {
   deliveredAt  DateTime?
   fee          Int       @default(0)
   otp          String?
+}
+
+// A return/refund against a previously billed or delivered order. Issued as
+// a credit note; restocks whatever was physically returned.
+model Return {
+  id           String        @id @default(cuid())
+  number       String        @unique
+  orderId      String
+  order        Order         @relation(fields: [orderId], references: [id])
+  storeId      String
+  store        Store         @relation(fields: [storeId], references: [id])
+  reason       String
+  refundMode   PaymentMethod
+  refundAmount Int // paise
+  createdBy    String?
+  createdAt    DateTime      @default(now())
+
+  items ReturnItem[]
+
+  @@index([storeId, createdAt])
+}
+
+// One returned line within a Return, tied back to the original sold line so
+// "already returned" quantity can always be checked against it.
+model ReturnItem {
+  id          String    @id @default(cuid())
+  returnId    String
+  return      Return    @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  orderItemId String
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id])
+  qty         Decimal   @db.Decimal(10, 3)
+  lineAmount  Int // paise refunded for this line
+}
+
+// A cashier's counter session: opening float, and a cash reconciliation
+// when it's closed. Scoped to a store, not an individual till, since v1 is
+// single-counter-per-store.
+model Shift {
+  id           String    @id @default(cuid())
+  storeId      String
+  store        Store     @relation(fields: [storeId], references: [id])
+  openedBy     String
+  openedByUser User      @relation(fields: [openedBy], references: [id])
+  openingCash  Int // paise
+  closedAt     DateTime?
+  closingCash  Int? // counted at close, paise
+  expectedCash Int? // computed at close from the till's activity, paise
+  notes        String?
+  createdAt    DateTime  @default(now())
+
+  @@index([storeId, closedAt])
 }

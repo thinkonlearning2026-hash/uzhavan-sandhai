@@ -11,6 +11,10 @@ import { PaymentsModule } from './payments/payments.module';
 import { CouponsModule } from './coupons/coupons.module';
 import { RidersModule } from './riders/riders.module';
 import { DeliveryModule } from './delivery/delivery.module';
+import { ReturnsModule } from './returns/returns.module';
+import { ShiftsModule } from './shifts/shifts.module';
+import { StaffModule } from './staff/staff.module';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [
@@ -26,6 +30,10 @@ import { DeliveryModule } from './delivery/delivery.module';
     CouponsModule,
     RidersModule,
     DeliveryModule,
+    ReturnsModule,
+    ShiftsModule,
+    StaffModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}

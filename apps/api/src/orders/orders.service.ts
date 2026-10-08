@@ -19,11 +19,6 @@ import {
   UpdateOrderStatusDto,
 } from './dto';
 
-// Delivery fee rule for v1: a flat fee below a free-delivery threshold.
-// TODO: move to per-store settings once the admin Settings page is wired up.
-const FREE_DELIVERY_ABOVE = 19900; // paise
-const FLAT_DELIVERY_FEE = 2500; // paise
-
 const ONLINE_METHODS: PaymentMethod[] = [PaymentMethod.RAZORPAY, PaymentMethod.COD];
 const POS_METHODS: PaymentMethod[] = [
   PaymentMethod.CASH,
@@ -345,8 +340,8 @@ export class OrdersService {
           }
 
           const deliveryFee =
-            input.source === OrderSource.ONLINE && subtotal - discount < FREE_DELIVERY_ABOVE
-              ? FLAT_DELIVERY_FEE
+            input.source === OrderSource.ONLINE && subtotal - discount < store.freeDeliveryAboveAmount
+              ? store.flatDeliveryFee
               : 0;
           const total = subtotal - discount + deliveryFee;
 
