@@ -13,6 +13,12 @@ export class RidersController {
   @Post()
   create(@Body() dto: CreateRiderDto) {
     return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUnique({ where: { id: dto.userId } });
+      if (!user) {
+        throw new BadRequestException(
+          'No user with that id exists yet — they need to log in via OTP at least once first',
+        );
+      }
       const existing = await tx.rider.findUnique({ where: { userId: dto.userId } });
       if (existing) {
         throw new BadRequestException('This user is already a rider');
@@ -36,6 +42,15 @@ export class RidersController {
       where: { storeId: id },
       include: { user: { select: { name: true, phone: true } } },
     });
+  }
+
+  // A rider's own current status, so the app can restore the online/offline
+  // toggle and last-known location after a reload or re-login instead of
+  // always starting back at "offline".
+  @Auth('RIDER')
+  @Get('me')
+  me(@CurrentUser() user: AuthUser) {
+    return this.prisma.rider.findUniqueOrThrow({ where: { userId: user.id } });
   }
 
   // A rider toggling their own online/offline status and pinging location.
