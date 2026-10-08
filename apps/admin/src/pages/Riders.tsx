@@ -20,7 +20,7 @@ export default function Riders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
-  const [userId, setUserId] = useState('');
+  const [phone, setPhone] = useState('');
   const [vehicle, setVehicle] = useState('');
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -46,16 +46,17 @@ export default function Riders() {
 
   async function createRider() {
     if (!store) return;
-    if (!userId.trim()) {
-      setFormError('User ID is required');
+    const digits = phone.trim();
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      setFormError('Enter a valid 10-digit phone number');
       return;
     }
     setSaving(true);
     setFormError(null);
     try {
-      await api.post('/riders', { userId: userId.trim(), storeId: store.id, vehicle: vehicle || undefined });
+      await api.post('/riders', { phone: digits, storeId: store.id, vehicle: vehicle || undefined });
       setFormOpen(false);
-      setUserId('');
+      setPhone('');
       setVehicle('');
       load();
     } catch (err) {
@@ -120,11 +121,17 @@ export default function Riders() {
         <div className="space-y-4">
           {formError && <ErrorBanner message={formError} />}
           <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
-            The rider must have logged in at least once via OTP on their phone number first (to
-            create their user account) before they can be promoted to a rider here. Ask them to
-            log in once on the customer app, then paste their user ID below.
+            The rider needs to log in once in the Delivery app first (phone number + the OTP code
+            they receive) so their account exists. Then enter the same phone number here.
           </p>
-          <Input label="User ID" placeholder="e.g. cl9ab..." value={userId} onChange={(e) => setUserId(e.target.value)} />
+          <Input
+            label="Phone number"
+            placeholder="9876543210"
+            inputMode="numeric"
+            maxLength={10}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+          />
           <Input label="Vehicle (optional)" placeholder="e.g. Hero Electric Moped" value={vehicle} onChange={(e) => setVehicle(e.target.value)} />
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setFormOpen(false)}>Cancel</Button>
