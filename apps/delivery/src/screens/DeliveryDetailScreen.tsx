@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Card } from '../components/Card';
 import { Badge } from '../components/Badge';
@@ -76,7 +77,9 @@ export default function DeliveryDetailScreen({ route, navigation }: Props) {
   if (done) {
     return (
       <View style={styles.doneScreen}>
-        <Text style={styles.doneEmoji}>✅</Text>
+        <View style={styles.doneIconCircle}>
+          <Ionicons name="checkmark" size={36} color="#fff" />
+        </View>
         <Text style={typography.h2}>Delivered!</Text>
         <Text style={styles.subtitle}>Order #{order.number} is complete.</Text>
         <Button title="Back to deliveries" onPress={() => navigation.goBack()} />
@@ -221,5 +224,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
   },
-  doneEmoji: { fontSize: 56 },
+  doneIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

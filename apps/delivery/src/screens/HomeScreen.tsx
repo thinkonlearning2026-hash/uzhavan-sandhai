@@ -11,6 +11,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as Location from 'expo-location';
+import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../components/Card';
 import { Badge } from '../components/Badge';
 import { useAuth } from '../context/AuthContext';
@@ -143,7 +144,7 @@ export default function HomeScreen({ navigation }: Props) {
         ListEmptyComponent={
           !loading ? (
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>📦</Text>
+              <Ionicons name="cube-outline" size={40} color={colors.textMuted} style={styles.emptyIcon} />
               <Text style={typography.bodyBold}>No deliveries assigned yet</Text>
               <Text style={styles.subtitle}>
                 Pull down to refresh, or wait — new orders appear automatically.
@@ -205,5 +206,5 @@ const styles = StyleSheet.create({
   },
   itemCount: { ...typography.small },
   empty: { alignItems: 'center', paddingVertical: spacing.xl, gap: 4 },
-  emptyEmoji: { fontSize: 40, marginBottom: spacing.sm },
+  emptyIcon: { marginBottom: spacing.sm },
 });

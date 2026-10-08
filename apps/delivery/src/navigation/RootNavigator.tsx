@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../context/AuthContext';
@@ -27,7 +28,9 @@ function Tabs() {
         component={HomeStackNavigator}
         options={{
           title: 'Orders',
-          tabBarIcon: ({ color, size }) => <TabEmoji emoji="🛵" color={color} size={size} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'bicycle' : 'bicycle-outline'} size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -35,15 +38,13 @@ function Tabs() {
         component={ProfileScreen}
         options={{
           title: 'Earnings & Profile',
-          tabBarIcon: ({ color, size }) => <TabEmoji emoji="👤" color={color} size={size} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
+          ),
         }}
       />
     </Tab.Navigator>
   );
-}
-
-function TabEmoji({ emoji, size }: { emoji: string; color: string; size: number }) {
-  return <Text style={{ fontSize: size }}>{emoji}</Text>;
 }
 
 export default function RootNavigator() {
