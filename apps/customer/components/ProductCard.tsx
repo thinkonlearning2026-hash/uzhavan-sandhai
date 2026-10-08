@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Product } from '../lib/types';
 import { useCart } from '../lib/cart-context';
 import { formatPaise, discountPercent } from '../lib/format';
@@ -41,7 +42,8 @@ export function ProductCard({ product, width = 150 }: { product: Product; width?
         )}
       </View>
       <View style={styles.timeBadge}>
-        <Text style={styles.timeBadgeText}>⚡ 10 mins</Text>
+        <Ionicons name="flash" size={9} color={colors.badgeText} />
+        <Text style={styles.timeBadgeText}>10 mins</Text>
       </View>
       <Text style={styles.name} numberOfLines={2}>
         {product.name}
@@ -89,6 +91,9 @@ const styles = StyleSheet.create({
   },
   discountText: { color: '#fff', fontSize: 9, fontWeight: '700' },
   timeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
     alignSelf: 'flex-start',
     backgroundColor: colors.badgeBg,
     borderRadius: 4,

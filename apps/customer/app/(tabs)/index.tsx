@@ -84,7 +84,8 @@ export default function HomeScreen() {
               <Ionicons name="flash" size={22} color={colors.primary} />
               <Text style={styles.brand}>Fresh Basket</Text>
               <View style={styles.minsBadge}>
-                <Text style={styles.minsBadgeText}>⚡ 10 MINS</Text>
+                <Ionicons name="flash" size={10} color={colors.badgeText} />
+                <Text style={styles.minsBadgeText}>10 MINS</Text>
               </View>
             </View>
             <View style={styles.brandRight}>
@@ -204,6 +205,9 @@ const styles = StyleSheet.create({
   brandLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   brand: { fontSize: 20, fontWeight: '800', color: colors.primaryDark },
   minsBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
     backgroundColor: colors.badgeBg,
     borderRadius: radius.pill,
     paddingHorizontal: 8,
