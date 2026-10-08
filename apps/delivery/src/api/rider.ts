@@ -21,6 +21,12 @@ export function setOnline(dto: { online: boolean; lat?: number; lng?: number }) 
   return api.patch<{ isOnline: boolean }>('/riders/me/online', dto);
 }
 
+// Current rider status — used to restore the online/offline toggle after
+// a reload or re-login instead of always starting back at "offline".
+export function getMyRiderStatus() {
+  return api.get<{ isOnline: boolean; lat: number | null; lng: number | null }>('/riders/me');
+}
+
 export function getMyDeliveries() {
   return api.get<Delivery[]>('/riders/me/deliveries');
 }

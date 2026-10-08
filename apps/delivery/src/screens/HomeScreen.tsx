@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
@@ -14,7 +14,7 @@ import * as Location from 'expo-location';
 import { Card } from '../components/Card';
 import { Badge } from '../components/Badge';
 import { useAuth } from '../context/AuthContext';
-import { getMyDeliveries, setOnline } from '../api/rider';
+import { getMyDeliveries, getMyRiderStatus, setOnline } from '../api/rider';
 import { ApiError } from '../api/client';
 import type { Delivery } from '../types/api';
 import type { HomeStackParamList } from '../types/navigation';
@@ -48,6 +48,17 @@ export default function HomeScreen({ navigation }: Props) {
       setLoading(false);
       setRefreshing(false);
     }
+  }, []);
+
+  // Restore the real online/offline state on launch or re-login instead of
+  // always assuming "offline" — the toggle used to be purely local state.
+  useEffect(() => {
+    getMyRiderStatus()
+      .then((status) => setIsOnline(status.isOnline))
+      .catch(() => {
+        // Non-fatal — the toggle just stays at its default (offline) if
+        // this fails, same as before this status endpoint existed.
+      });
   }, []);
 
   useFocusEffect(
