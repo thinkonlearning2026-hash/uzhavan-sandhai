@@ -27,6 +27,7 @@ export class ShiftsService {
 
     return this.prisma.shift.create({
       data: { storeId, openedBy: user.id, openingCash: dto.openingCash },
+      include: { openedByUser: { select: { name: true, phone: true } } },
     });
   }
 
@@ -78,6 +79,7 @@ export class ShiftsService {
         expectedCash,
         notes: dto.notes,
       },
+      include: { openedByUser: { select: { name: true, phone: true } } },
     });
   }
 
