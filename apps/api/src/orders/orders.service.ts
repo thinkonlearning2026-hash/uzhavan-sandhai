@@ -19,6 +19,15 @@ import {
   UpdateOrderStatusDto,
 } from './dto';
 
+// A rider holding this many active deliveries (assigned but not yet
+// DELIVERED/CANCELLED) at once can't be assigned another — prevents an
+// admin from accidentally stacking a pile of orders onto one person and
+// the rider losing track of which is which. Riders are in-house staff in
+// v1, not gig workers juggling a self-chosen queue, so a firm cap is the
+// right default; raise it per store later if a rider can genuinely
+// batch more deliveries on one trip.
+const MAX_CONCURRENT_DELIVERIES_PER_RIDER = 3;
+
 const ONLINE_METHODS: PaymentMethod[] = [PaymentMethod.RAZORPAY, PaymentMethod.COD];
 const POS_METHODS: PaymentMethod[] = [
   PaymentMethod.CASH,
@@ -215,6 +224,18 @@ export class OrdersService {
     const rider = await this.prisma.rider.findUnique({ where: { id: riderId } });
     if (!rider || rider.storeId !== order.storeId) {
       throw new BadRequestException('Rider does not belong to this store');
+    }
+
+    const activeCount = await this.prisma.delivery.count({
+      where: {
+        riderId,
+        order: { status: { in: ['CONFIRMED', 'PACKED', 'OUT_FOR_DELIVERY'] } },
+      },
+    });
+    if (activeCount >= MAX_CONCURRENT_DELIVERIES_PER_RIDER) {
+      throw new BadRequestException(
+        `This rider already has ${activeCount} active deliveries (max ${MAX_CONCURRENT_DELIVERIES_PER_RIDER} at once). Assign a different rider or wait for one of theirs to complete.`,
+      );
     }
 
     return this.prisma.delivery.update({
