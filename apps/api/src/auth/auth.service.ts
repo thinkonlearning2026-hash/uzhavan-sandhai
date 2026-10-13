@@ -97,6 +97,7 @@ export class AuthService {
       sub: user.id,
       role: user.role,
       storeId: user.storeId,
+      tv: user.tokenVersion,
     });
 
     return { token, user };

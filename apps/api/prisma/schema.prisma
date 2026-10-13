@@ -91,6 +91,11 @@ model User {
   storeId   String?
   store     Store?   @relation(fields: [storeId], references: [id])
   isActive  Boolean  @default(true)
+  // Bumped whenever this account is deactivated, so every JWT signed
+  // before that point is rejected immediately instead of remaining valid
+  // until its natural 30-day expiry. Checked against the JWT's own
+  // `tv` claim on every authenticated request.
+  tokenVersion Int   @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

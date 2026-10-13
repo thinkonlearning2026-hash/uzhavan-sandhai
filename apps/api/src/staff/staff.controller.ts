@@ -47,9 +47,12 @@ export class StaffController {
     if (!user || !['STAFF', 'BILLING'].includes(user.role)) {
       throw new BadRequestException('Not a staff account');
     }
+    // Deactivating revokes any token they're already carrying, not just
+    // future logins — see the comment on JwtStrategy for why this matters.
+    const isDeactivating = dto.isActive === false && user.isActive;
     return this.prisma.user.update({
       where: { id },
-      data: dto,
+      data: { ...dto, ...(isDeactivating && { tokenVersion: { increment: 1 } }) },
       select: { id: true, name: true, phone: true, role: true, isActive: true },
     });
   }
