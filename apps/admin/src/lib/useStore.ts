@@ -17,34 +17,49 @@ export interface Store {
   flatDeliveryFee: number | null;
 }
 
-// There is exactly one seeded store ("MAIN") for v1. This hook fetches it
-// once and hands back its id for every store-scoped request.
+const SELECTED_STORE_KEY = 'fb_admin_selected_store_id';
+
+// The database has always supported many stores (every order/stock row
+// carries a storeId); this was the one place that hardcoded "the first
+// store in the list" instead of letting the admin pick which one they're
+// managing. Now backed by a real switcher — see the Stores page and the
+// header dropdown in Layout.tsx.
+let cachedStores: Store[] | null = null;
 let cachedStore: Store | null = null;
-const listeners = new Set<(store: Store) => void>();
+const listeners = new Set<(store: Store | null, stores: Store[]) => void>();
+
+function notify() {
+  listeners.forEach((fn) => fn(cachedStore, cachedStores ?? []));
+}
+
+async function loadStores(): Promise<Store[]> {
+  const res = await api.get<Store[]>('/stores');
+  cachedStores = res.data;
+
+  const savedId = localStorage.getItem(SELECTED_STORE_KEY);
+  const selected = cachedStores.find((s) => s.id === savedId) ?? cachedStores[0] ?? null;
+  cachedStore = selected;
+  notify();
+  return cachedStores;
+}
 
 export function useMainStore() {
   const [store, setStore] = useState<Store | null>(cachedStore);
-  const [loading, setLoading] = useState(!cachedStore);
+  const [loading, setLoading] = useState(!cachedStores);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    listeners.add(setStore);
+    const listener = (s: Store | null) => setStore(s);
+    listeners.add(listener);
     return () => {
-      listeners.delete(setStore);
+      listeners.delete(listener);
     };
   }, []);
 
   useEffect(() => {
-    if (cachedStore) return;
+    if (cachedStores) return;
     let active = true;
-    api
-      .get<Store[]>('/stores')
-      .then((res) => {
-        if (!active) return;
-        const first = res.data[0] ?? null;
-        cachedStore = first;
-        if (first) setStore(first);
-      })
+    loadStores()
       .catch((err) => {
         if (!active) return;
         setError(err?.response?.data?.message ?? 'Failed to load store');
@@ -58,10 +73,51 @@ export function useMainStore() {
   return { store, loading, error };
 }
 
-// Called after Settings saves store changes, so every screen that reads
-// useMainStore() (the header's open/closed dot, etc.) reflects the update
-// immediately without a full page reload.
+// All stores this admin can switch between, for the header dropdown and
+// the Stores management page.
+export function useStores() {
+  const [stores, setStores] = useState<Store[]>(cachedStores ?? []);
+  const [loading, setLoading] = useState(!cachedStores);
+
+  useEffect(() => {
+    const listener = (_s: Store | null, all: Store[]) => setStores(all);
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (cachedStores) return;
+    let active = true;
+    loadStores().finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return { stores, loading, reload: loadStores };
+}
+
+// Switches which store the admin is currently managing — every screen
+// reading useMainStore() re-renders with the new one immediately.
+export function selectStore(storeId: string) {
+  const match = (cachedStores ?? []).find((s) => s.id === storeId);
+  if (!match) return;
+  localStorage.setItem(SELECTED_STORE_KEY, storeId);
+  cachedStore = match;
+  notify();
+}
+
+// Called after Settings saves changes to the currently-selected store, or
+// after a new store is created, so every screen reflects it immediately
+// without a full page reload.
 export function setMainStore(store: Store) {
-  cachedStore = store;
-  listeners.forEach((fn) => fn(store));
+  cachedStores = (cachedStores ?? []).some((s) => s.id === store.id)
+    ? (cachedStores ?? []).map((s) => (s.id === store.id ? store : s))
+    : [...(cachedStores ?? []), store];
+  if (cachedStore?.id === store.id || !cachedStore) {
+    cachedStore = store;
+  }
+  notify();
 }

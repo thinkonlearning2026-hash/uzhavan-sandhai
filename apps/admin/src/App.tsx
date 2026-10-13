@@ -12,6 +12,7 @@ import Riders from './pages/Riders';
 import Coupons from './pages/Coupons';
 import Reports from './pages/Reports';
 import Staff from './pages/Staff';
+import Stores from './pages/Stores';
 import Settings from './pages/Settings';
 import Profile from './pages/Profile';
 
@@ -36,6 +37,7 @@ export default function App() {
         <Route path="coupons" element={<Coupons />} />
         <Route path="reports" element={<Reports />} />
         <Route path="staff" element={<Staff />} />
+        <Route path="stores" element={<Stores />} />
         <Route path="settings" element={<Settings />} />
         <Route path="profile" element={<Profile />} />
       </Route>

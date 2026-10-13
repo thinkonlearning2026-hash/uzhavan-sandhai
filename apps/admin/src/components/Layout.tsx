@@ -2,18 +2,20 @@ import React from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   Bike,
+  ChevronDown,
   LayoutDashboard,
   LayoutGrid,
   Package,
   Receipt,
   Settings,
   ShoppingBasket,
+  Store as StoreIcon,
   Tag,
   TrendingUp,
   Users,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
-import { useMainStore } from '../lib/useStore';
+import { selectStore, useMainStore, useStores } from '../lib/useStore';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', Icon: LayoutDashboard, end: true },
@@ -25,12 +27,48 @@ const NAV_ITEMS = [
   { to: '/coupons', label: 'Coupons', Icon: Tag },
   { to: '/reports', label: 'Reports', Icon: TrendingUp },
   { to: '/staff', label: 'Staff', Icon: Users },
+  { to: '/stores', label: 'Stores', Icon: StoreIcon },
   { to: '/settings', label: 'Settings', Icon: Settings },
 ];
 
+function StoreSwitcher() {
+  const { store } = useMainStore();
+  const { stores } = useStores();
+
+  if (!store) return <span className="text-sm text-gray-400">Loading store…</span>;
+
+  // Only one store exists — show it plainly, nothing to switch between yet.
+  if (stores.length <= 1) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-gray-500">
+        <span className={`h-2 w-2 rounded-full ${store.isOpen ? 'bg-brand-600' : 'bg-red-500'}`} />
+        {store.name}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex items-center gap-2 text-sm text-gray-700">
+      <span className={`h-2 w-2 shrink-0 rounded-full ${store.isOpen ? 'bg-brand-600' : 'bg-red-500'}`} />
+      <select
+        value={store.id}
+        onChange={(e) => selectStore(e.target.value)}
+        className="appearance-none rounded-lg border border-transparent bg-transparent py-1 pl-0 pr-6 font-medium hover:border-gray-200 hover:bg-gray-50 focus:border-brand-500 focus:outline-none"
+        aria-label="Switch store"
+      >
+        {stores.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.name}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={14} className="pointer-events-none absolute right-0 text-gray-400" />
+    </div>
+  );
+}
+
 export default function Layout() {
   const { user, logout } = useAuth();
-  const { store } = useMainStore();
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -88,10 +126,7 @@ export default function Layout() {
 
       <div className="flex flex-1 flex-col overflow-hidden">
         <header className="flex h-16 flex-shrink-0 items-center justify-between border-b border-gray-100 bg-white px-6">
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <span className={`h-2 w-2 rounded-full ${store?.isOpen ? 'bg-brand-600' : 'bg-red-500'}`} />
-            {store ? store.name : 'Loading store…'}
-          </div>
+          <StoreSwitcher />
           <Link to="/profile" className="flex items-center gap-3 rounded-lg px-2 py-1 hover:bg-gray-50">
             <div className="hidden text-right sm:block">
               <div className="text-sm font-medium text-gray-800">{user?.name || 'Admin'}</div>
