@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Fresh Basket",
-    "slug": "fresh-basket-customer",
+    "name": "Ulavan Santhai",
+    "slug": "ulavan-santhai-customer",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "freshbasket",
+    "scheme": "ulavansanthai",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "plugins": ["expo-router"],

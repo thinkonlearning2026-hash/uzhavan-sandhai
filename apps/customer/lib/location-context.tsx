@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from './api';
 import { Address } from './types';
 
-// The seeded shop's own coordinates (Fresh Basket - Indiranagar, Bengaluru).
+// The seeded shop's own coordinates (Ulavan Santhai, Bengaluru).
 // Used as a sensible default location so catalog browsing works before a
 // customer has logged in or saved an address.
 export const DEFAULT_LAT = 12.9716;

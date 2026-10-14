@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Image,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -80,10 +81,11 @@ export default function LoginScreen() {
           <Ionicons name="close" size={22} color={colors.text} />
         </Pressable>
 
-        <View style={styles.logoRow}>
-          <Ionicons name="flash" size={28} color={colors.primary} />
-          <Text style={styles.brand}>Fresh Basket</Text>
-        </View>
+        <Image
+          source={require('../assets/brand/logo.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
         <Text style={styles.tagline}>Groceries delivered in 10 minutes</Text>
 
         <View style={styles.card}>
@@ -149,7 +151,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   wrap: { flex: 1, padding: 24, paddingTop: 40 },
   closeBtn: { alignSelf: 'flex-end' },
-  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20 },
+  logo: { width: 160, height: 80, marginTop: 20, alignSelf: 'center' },
   brand: { fontSize: 26, fontWeight: '800', color: colors.primaryDark },
   tagline: { color: colors.textMuted, marginTop: 6, marginBottom: 30 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 20, ...shadow },

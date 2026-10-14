@@ -8,6 +8,7 @@ import {
   TextInput,
   ActivityIndicator,
   RefreshControl,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -81,8 +82,8 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View style={styles.brandRow}>
             <View style={styles.brandLeft}>
-              <Ionicons name="flash" size={22} color={colors.primary} />
-              <Text style={styles.brand}>Fresh Basket</Text>
+              <Image source={require('../../assets/brand/icon.png')} style={styles.brandIcon} />
+              <Text style={styles.brand}>Ulavan Santhai</Text>
               <View style={styles.minsBadge}>
                 <Ionicons name="flash" size={10} color={colors.badgeText} />
                 <Text style={styles.minsBadgeText}>10 MINS</Text>
@@ -203,6 +204,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
   brandRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brandLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  brandIcon: { width: 24, height: 24, borderRadius: 6 },
   brand: { fontSize: 20, fontWeight: '800', color: colors.primaryDark },
   minsBadge: {
     flexDirection: 'row',

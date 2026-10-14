@@ -101,7 +101,7 @@ export default function OrderTrackingScreen() {
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={styles.riderName}>{order.delivery.rider.user.name || 'Delivery Partner'}</Text>
-            <Text style={styles.riderSub}>Fresh Basket Express</Text>
+            <Text style={styles.riderSub}>Ulavan Santhai Express</Text>
           </View>
         </View>
       )}

@@ -59,7 +59,7 @@ export default function AccountScreen() {
           <Ionicons name="person" size={30} color={colors.primary} />
         </View>
         <View style={{ marginLeft: 14 }}>
-          <Text style={styles.name}>{user.name || 'Fresh Basket Customer'}</Text>
+          <Text style={styles.name}>{user.name || 'Ulavan Santhai Customer'}</Text>
           <Text style={styles.phone}>+91 {user.phone}</Text>
         </View>
       </View>

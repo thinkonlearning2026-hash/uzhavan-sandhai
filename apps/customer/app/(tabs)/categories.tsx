@@ -64,7 +64,7 @@ export default function CategoriesScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={styles.header}>
-        <Text style={styles.title}>Fresh Basket</Text>
+        <Text style={styles.title}>Ulavan Santhai</Text>
         <View style={styles.searchBox}>
           <Ionicons name="search" size={18} color={colors.textMuted} />
           <TextInput
