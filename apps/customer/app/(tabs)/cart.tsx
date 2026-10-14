@@ -54,7 +54,7 @@ export default function CartScreen() {
         ListHeaderComponent={<Text style={styles.sectionTitle}>Added Groceries</Text>}
         renderItem={({ item }) => (
           <View style={styles.lineRow}>
-            <ImagePlaceholder seed={item.productId} size={56} />
+            <ImagePlaceholder seed={item.productId} imageUrl={item.imageUrl} size={56} />
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={styles.lineName} numberOfLines={2}>
                 {item.productName}

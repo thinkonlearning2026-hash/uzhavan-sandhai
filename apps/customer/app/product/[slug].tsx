@@ -68,7 +68,7 @@ export default function ProductDetailScreen() {
       <Stack.Screen options={{ title: product.name }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
         <View style={styles.imageWrap}>
-          <ImagePlaceholder seed={product.slug} size={220} />
+          <ImagePlaceholder seed={product.slug} imageUrl={product.imageUrl} size={220} />
           <View style={styles.organicBadge}>
             <Ionicons name="leaf" size={12} color={colors.primary} />
             <Text style={styles.organicText}> Farm Fresh</Text>

@@ -34,7 +34,7 @@ export function ProductCard({ product, width = 150 }: { product: Product; width?
       style={[styles.card, { width }]}
     >
       <View style={styles.imageWrap}>
-        <ImagePlaceholder seed={product.slug} size={width - 24} />
+        <ImagePlaceholder seed={product.slug} imageUrl={product.imageUrl} size={width - 24} />
         {pct > 0 && (
           <View style={styles.discountBadge}>
             <Text style={styles.discountText}>{pct}% OFF</Text>

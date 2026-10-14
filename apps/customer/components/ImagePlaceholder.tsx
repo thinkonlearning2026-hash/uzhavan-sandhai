@@ -1,10 +1,12 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Image, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors, radius } from '../constants/theme';
 
-// Seed data has no product photos, so every product/variant card falls back
-// to this leafy placeholder instead of a broken image.
+// Renders the product's real photo when it has one, falling back to this
+// leafy placeholder both for products with no photo yet and for one whose
+// photo URL fails to load (e.g. a flaky connection) — a broken image icon
+// would look like an app bug to the customer, this doesn't.
 const PALETTE = ['#DCFCE7', '#FEF3C7', '#FFEDD5', '#E0F2FE', '#FCE7F3'];
 
 function hashToIndex(seed: string, mod: number) {
@@ -15,14 +17,32 @@ function hashToIndex(seed: string, mod: number) {
 
 export function ImagePlaceholder({
   seed,
+  imageUrl,
   size = 64,
   style,
 }: {
   seed: string;
+  imageUrl?: string | null;
   size?: number;
   style?: any;
 }) {
+  const [failed, setFailed] = useState(false);
   const bg = PALETTE[hashToIndex(seed, PALETTE.length)];
+
+  if (imageUrl && !failed) {
+    return (
+      <Image
+        source={{ uri: imageUrl }}
+        style={[
+          { width: size, height: size, borderRadius: radius.md, backgroundColor: bg },
+          style,
+        ]}
+        resizeMode="cover"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
   return (
     <View
       style={[
