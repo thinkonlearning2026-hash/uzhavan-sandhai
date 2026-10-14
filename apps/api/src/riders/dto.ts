@@ -13,6 +13,13 @@ export class CreateRiderDto {
   @IsOptional()
   @IsString()
   vehicle?: string;
+
+  // The account may already have a name (if they'd logged in and set one
+  // themselves); this lets the admin set or correct it at the same time
+  // they're promoted to rider, rather than needing a separate step.
+  @IsOptional()
+  @IsString()
+  name?: string;
 }
 
 export class RiderOnlineDto {

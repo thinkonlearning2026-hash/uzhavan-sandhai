@@ -29,10 +29,15 @@ export class RidersController {
       }
       await tx.user.update({
         where: { id: user.id },
-        data: { role: 'RIDER', storeId: dto.storeId },
+        data: {
+          role: 'RIDER',
+          storeId: dto.storeId,
+          ...(dto.name?.trim() && { name: dto.name.trim() }),
+        },
       });
       return tx.rider.create({
         data: { userId: user.id, storeId: dto.storeId, vehicle: dto.vehicle },
+        include: { user: { select: { name: true, phone: true } } },
       });
     });
   }
