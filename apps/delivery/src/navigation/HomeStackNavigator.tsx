@@ -16,7 +16,7 @@ export default function HomeStackNavigator() {
         headerTitleStyle: { fontWeight: '700' },
       }}
     >
-      <Stack.Screen name="HomeList" component={HomeScreen} options={{ title: 'Fresh Basket Rider' }} />
+      <Stack.Screen name="HomeList" component={HomeScreen} options={{ title: 'Ulavan Santhai Rider' }} />
       <Stack.Screen
         name="DeliveryDetail"
         component={DeliveryDetailScreen}

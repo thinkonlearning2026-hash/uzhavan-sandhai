@@ -1,4 +1,4 @@
-// Fresh Basket Rider — shared design tokens.
+// Ulavan Santhai Rider — shared design tokens.
 // Brand: green primary, orange accent, big bold text/buttons (riders glance
 // at this screen while moving/outdoors), high contrast, light mode only.
 

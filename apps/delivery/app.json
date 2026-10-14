@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Fresh Basket Rider",
-    "slug": "fresh-basket-delivery",
+    "name": "Ulavan Santhai Rider",
+    "slug": "ulavan-santhai-delivery",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -25,7 +25,7 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Fresh Basket Rider uses your location to show nearby delivery requests and share your position with customers while you're online."
+          "locationAlwaysAndWhenInUsePermission": "Ulavan Santhai Rider uses your location to show nearby delivery requests and share your position with customers while you're online."
         }
       ]
     ]

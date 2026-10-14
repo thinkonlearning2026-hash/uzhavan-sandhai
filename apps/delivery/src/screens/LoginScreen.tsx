@@ -74,10 +74,11 @@ export default function LoginScreen() {
     >
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View style={styles.logoCircle}>
-            <Text style={styles.logoText}>FB</Text>
-          </View>
-          <Text style={typography.h1}>Fresh Basket</Text>
+          <Image
+            source={require('../../assets/brand/logo.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
           <Text style={styles.subtitle}>Rider App</Text>
         </View>
 
@@ -146,16 +147,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.bg },
   container: { flexGrow: 1, padding: spacing.lg, justifyContent: 'center' },
   header: { alignItems: 'center', marginBottom: spacing.xl },
-  logoCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-  },
-  logoText: { color: colors.white, fontSize: 28, fontWeight: '800' },
+  logo: { width: 180, height: 90, marginBottom: spacing.md },
   subtitle: { ...typography.body, color: colors.textMuted, marginTop: 4 },
   form: { gap: spacing.md },
   helper: { ...typography.small, marginBottom: spacing.sm },
