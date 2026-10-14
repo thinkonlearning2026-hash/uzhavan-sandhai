@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   Bike,
   ChevronDown,
+  IndianRupee,
   LayoutDashboard,
   LayoutGrid,
   Package,
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', Icon: LayoutDashboard, end: true },
   { to: '/orders', label: 'Orders', Icon: Receipt },
   { to: '/products', label: 'Products', Icon: ShoppingBasket },
+  { to: '/daily-prices', label: 'Daily Prices', Icon: IndianRupee },
   { to: '/categories', label: 'Categories', Icon: LayoutGrid },
   { to: '/inventory', label: 'Inventory', Icon: Package },
   { to: '/riders', label: 'Riders', Icon: Bike },
