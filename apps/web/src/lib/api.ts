@@ -1,4 +1,4 @@
-// Small fetch wrapper around the Fresh Basket API.
+// Small fetch wrapper around the Ulavan Santhai API.
 // Adds the JWT (from localStorage) to every request and normalises errors.
 
 const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3000/api';

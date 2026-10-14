@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingBasket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const PHONE_REGEX = /^[6-9]\d{9}$/;
@@ -57,10 +56,7 @@ export function LoginPage() {
     <div className="min-h-screen bg-offwhite flex items-center justify-center px-4">
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-soft p-7">
         <div className="flex flex-col items-center mb-6">
-          <div className="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center mb-3 shadow-sm">
-            <ShoppingBasket size={28} strokeWidth={2} />
-          </div>
-          <h1 className="font-display font-extrabold text-2xl text-gray-900">Fresh Basket</h1>
+          <img src="/logo.png" alt="Ulavan Santhai" className="h-20 w-auto mb-3" />
           <p className="text-sm text-gray-500 mt-1">Groceries delivered in 10 minutes</p>
         </div>
 

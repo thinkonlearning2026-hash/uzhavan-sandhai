@@ -7,7 +7,6 @@ import {
   MapPin,
   Receipt,
   Search,
-  ShoppingBasket,
   ShoppingCart,
   User,
   Zap,
@@ -44,12 +43,10 @@ export function Header() {
           <div className="flex items-center justify-between h-16 gap-4">
             {/* Brand */}
             <Link to="/" className="flex items-center gap-2.5 shrink-0">
-              <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
-                <ShoppingBasket size={20} strokeWidth={2.25} />
-              </div>
+              <img src="/favicon.png" alt="" className="w-9 h-9 rounded-xl shadow-sm" />
               <div className="leading-none">
                 <h1 className="font-display font-extrabold text-xl text-gray-900 tracking-tight">
-                  Fresh Basket
+                  Ulavan Santhai
                 </h1>
                 <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-accent-light text-accent mt-0.5">
                   <Zap size={10} strokeWidth={3} />
