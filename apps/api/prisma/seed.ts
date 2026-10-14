@@ -361,7 +361,7 @@ async function main() {
     const productName = `${item.en} (${item.ta})`;
     const product = await prisma.product.upsert({
       where: { slug: slugify(item.en) },
-      update: { imageUrl: IMAGE_BY_KEY[item.key] },
+      update: { name: productName, imageUrl: IMAGE_BY_KEY[item.key] },
       create: {
         name: productName,
         slug: slugify(item.en),
@@ -370,7 +370,9 @@ async function main() {
       },
     });
 
-    for (const spec of variantSpecsFor(item)) {
+    const specs = variantSpecsFor(item);
+
+    for (const spec of specs) {
       const existing = await prisma.productVariant.findFirst({
         where: { productId: product.id, label: spec.label },
       });
@@ -412,6 +414,16 @@ async function main() {
         },
       });
     }
+
+    // A product that's switched selling unit since the last seed (e.g. the
+    // old demo "Banana" sold by weight, the real one by piece count) leaves
+    // its old variants behind with labels the new spec no longer produces —
+    // deactivate those rather than let them linger as phantom options.
+    const currentLabels = specs.map((s) => s.label);
+    await prisma.productVariant.updateMany({
+      where: { productId: product.id, label: { notIn: currentLabels }, isActive: true },
+      data: { isActive: false },
+    });
   }
 
   // --- Packaged goods: GST-applicable, barcoded, sold by the pack ---
