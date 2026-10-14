@@ -20,6 +20,7 @@ export default function Riders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [vehicle, setVehicle] = useState('');
   const [saving, setSaving] = useState(false);
@@ -54,8 +55,14 @@ export default function Riders() {
     setSaving(true);
     setFormError(null);
     try {
-      await api.post('/riders', { phone: digits, storeId: store.id, vehicle: vehicle || undefined });
+      await api.post('/riders', {
+        phone: digits,
+        storeId: store.id,
+        name: name.trim() || undefined,
+        vehicle: vehicle || undefined,
+      });
       setFormOpen(false);
+      setName('');
       setPhone('');
       setVehicle('');
       load();
@@ -124,6 +131,12 @@ export default function Riders() {
             The rider needs to log in once in the Delivery app first (phone number + the OTP code
             they receive) so their account exists. Then enter the same phone number here.
           </p>
+          <Input
+            label="Name"
+            placeholder="e.g. Ravi Kumar"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
           <Input
             label="Phone number"
             placeholder="9876543210"
