@@ -1,5 +1,7 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMinSize,
+  IsArray,
   IsBoolean,
   IsEnum,
   IsInt,
@@ -7,6 +9,7 @@ import {
   IsOptional,
   IsString,
   Min,
+  ValidateNested,
 } from 'class-validator';
 import { Unit } from '@prisma/client';
 
@@ -184,4 +187,30 @@ export class UpdateVariantDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+}
+
+// One variant's new price in a bulk update — kept to just id/mrp/price since
+// that's all a daily "today's vegetable prices" pass needs to touch.
+export class BulkPriceEntryDto {
+  @IsString()
+  id: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  price: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  mrp?: number;
+}
+
+export class BulkPriceUpdateDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => BulkPriceEntryDto)
+  updates: BulkPriceEntryDto[];
 }

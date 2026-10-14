@@ -18,6 +18,7 @@ import {
   UpdateProductDto,
   VariantDto,
   UpdateVariantDto,
+  BulkPriceUpdateDto,
 } from './dto';
 
 // Turns a product/category name into a URL-safe slug.
@@ -136,6 +137,23 @@ export class CatalogController {
     return this.prisma.productVariant.create({
       data: { ...dto, productId },
     });
+  }
+
+  // Vegetable prices move daily — this lets staff push a whole batch of new
+  // prices in one request instead of saving each variant one at a time.
+  // Registered ahead of the "variants/:id" route below so "bulk-price"
+  // isn't swallowed as an :id.
+  @Auth('ADMIN', 'STAFF')
+  @Patch('variants/bulk-price')
+  async bulkUpdatePrices(@Body() dto: BulkPriceUpdateDto) {
+    return this.prisma.$transaction(
+      dto.updates.map((u) =>
+        this.prisma.productVariant.update({
+          where: { id: u.id },
+          data: { price: u.price, ...(u.mrp != null && { mrp: u.mrp }) },
+        }),
+      ),
+    );
   }
 
   @Auth('ADMIN', 'STAFF')
