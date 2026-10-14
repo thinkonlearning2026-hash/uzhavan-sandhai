@@ -7,10 +7,12 @@ import { AuthProvider } from '../lib/auth-context';
 import { CartProvider } from '../lib/cart-context';
 import { CouponProvider } from '../lib/coupon-context';
 import { LocationProvider } from '../lib/location-context';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { colors } from '../constants/theme';
 
 export default function RootLayout() {
   return (
+    <ErrorBoundary>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <AuthProvider>
@@ -44,5 +46,6 @@ export default function RootLayout() {
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
+    </ErrorBoundary>
   );
 }

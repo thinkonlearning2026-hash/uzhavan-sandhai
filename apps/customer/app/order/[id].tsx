@@ -63,7 +63,10 @@ export default function OrderTrackingScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
       <View style={styles.topHeader}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+          hitSlop={8}
+        >
           <Ionicons name="arrow-back" size={22} color="#fff" />
         </Pressable>
         <View style={{ alignItems: 'center' }}>

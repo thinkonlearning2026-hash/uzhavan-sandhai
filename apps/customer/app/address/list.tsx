@@ -40,7 +40,7 @@ export default function AddressListScreen() {
   const choose = async (addr: Address) => {
     await selectAddress(addr);
     if (pick) {
-      router.back();
+      router.canGoBack() ? router.back() : router.replace('/(tabs)');
     }
   };
 

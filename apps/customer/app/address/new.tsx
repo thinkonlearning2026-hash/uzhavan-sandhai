@@ -50,7 +50,7 @@ export default function NewAddressScreen() {
         isDefault,
       });
       await selectAddress(created);
-      router.back();
+      router.canGoBack() ? router.back() : router.replace('/(tabs)');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not save address.');
     } finally {

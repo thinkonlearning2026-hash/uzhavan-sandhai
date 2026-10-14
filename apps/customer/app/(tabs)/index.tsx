@@ -18,6 +18,7 @@ import { colors, radius, shadow } from '../../constants/theme';
 import { ProductCard } from '../../components/ProductCard';
 import { CartBar } from '../../components/CartBar';
 import { ImagePlaceholder } from '../../components/ImagePlaceholder';
+import { ErrorState } from '../../components/ErrorState';
 import { useLocationContext } from '../../lib/location-context';
 import { useAuth } from '../../lib/auth-context';
 
@@ -36,8 +37,10 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState('');
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
+    setLoadError(false);
     try {
       const cats = await api.get<Category[]>('/catalog/categories', false);
       setCategories(cats);
@@ -53,7 +56,10 @@ export default function HomeScreen() {
       cats.forEach((c, i) => (map[c.id] = results[i]));
       setByCategory(map);
     } catch (err) {
+      // Logged for developers only — never shown verbatim to the
+      // customer. The screen itself renders a friendly retry state below.
       console.warn('Failed to load home data', err);
+      setLoadError(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -83,7 +89,9 @@ export default function HomeScreen() {
           <View style={styles.brandRow}>
             <View style={styles.brandLeft}>
               <Image source={require('../../assets/brand/icon.png')} style={styles.brandIcon} />
-              <Text style={styles.brand}>Ulavan Santhai</Text>
+              <Text style={styles.brand} allowFontScaling={false} numberOfLines={1}>
+                Ulavan Santhai
+              </Text>
               <View style={styles.minsBadge}>
                 <Ionicons name="flash" size={10} color={colors.badgeText} />
                 <Text style={styles.minsBadgeText}>10 MINS</Text>
@@ -159,6 +167,11 @@ export default function HomeScreen() {
 
         {loading ? (
           <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+        ) : loadError && categories.length === 0 ? (
+          <ErrorState
+            message="Couldn't load the store. Check your connection and try again."
+            onRetry={load}
+          />
         ) : (
           categories.map((c) => {
             const products = byCategory[c.id] ?? [];
