@@ -1,4 +1,4 @@
-# Fresh Basket — Quick-commerce vegetables & groceries (India)
+# Ulavan Santhai — Quick-commerce vegetables & groceries (India)
 
 A Blinkit/Zepto-style platform: one backend, five front ends, single shop at
 launch with a multi-store-ready database.
