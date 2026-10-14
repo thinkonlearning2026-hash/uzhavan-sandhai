@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingBasket } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { apiErrorMessage } from '../lib/api';
 import { Button, ErrorBanner, Input } from '../components/ui';
@@ -50,10 +49,7 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-50 via-white to-orange-50 px-4">
       <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow-card border border-gray-100">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm">
-            <ShoppingBasket size={28} strokeWidth={2} />
-          </div>
-          <h1 className="text-xl font-bold text-brand-700">Fresh Basket</h1>
+          <img src="/logo.png" alt="Ulavan Santhai" className="mb-3 h-20 w-auto" />
           <p className="mt-1 text-sm text-gray-500">Admin Dashboard login</p>
         </div>
 

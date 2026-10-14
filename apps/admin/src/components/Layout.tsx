@@ -74,11 +74,9 @@ export default function Layout() {
     <div className="flex h-screen bg-gray-50">
       <aside className="flex w-64 flex-shrink-0 flex-col border-r border-gray-100 bg-white">
         <div className="flex items-center gap-2.5 px-5 py-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-            <ShoppingBasket size={20} strokeWidth={2.25} />
-          </div>
+          <img src="/favicon.png" alt="" className="h-9 w-9 rounded-xl shadow-sm" />
           <div>
-            <div className="text-lg font-bold leading-tight text-brand-700">Fresh Basket</div>
+            <div className="text-lg font-bold leading-tight text-brand-700">Ulavan Santhai</div>
             <div className="text-xs text-gray-400">Admin Dashboard</div>
           </div>
         </div>

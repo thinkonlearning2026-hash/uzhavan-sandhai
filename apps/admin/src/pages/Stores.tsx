@@ -75,7 +75,7 @@ function CreateStoreForm({
       <div className="grid grid-cols-2 gap-3">
         <Input
           label="Store name"
-          placeholder="e.g. Fresh Basket - Koramangala"
+          placeholder="e.g. Ulavan Santhai - Koramangala"
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
         />

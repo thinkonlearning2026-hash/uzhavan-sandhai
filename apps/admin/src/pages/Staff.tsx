@@ -152,7 +152,7 @@ export default function Staff() {
         <div className="space-y-4">
           {formError && <ErrorBanner message={formError} />}
           <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
-            The person needs to log in once (phone number + OTP) on any Fresh Basket app first, so
+            The person needs to log in once (phone number + OTP) on any Ulavan Santhai app first, so
             their account exists. Then enter the same phone number here to promote them.
           </p>
           <Input
