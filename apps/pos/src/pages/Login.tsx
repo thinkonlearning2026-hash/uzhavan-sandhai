@@ -51,10 +51,7 @@ export default function Login() {
     <div className="flex h-screen w-screen items-center justify-center bg-slate-50">
       <div className="w-full max-w-sm rounded-xl border-2 border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6 flex flex-col items-center">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-lg bg-brand text-2xl font-bold text-white">
-            FB
-          </div>
-          <h1 className="text-xl font-bold">Fresh Basket POS</h1>
+          <img src="/logo.png" alt="Ulavan Santhai" className="mb-3 h-16 w-auto" />
           <p className="text-sm text-slate-500">Counter billing login</p>
         </div>
 

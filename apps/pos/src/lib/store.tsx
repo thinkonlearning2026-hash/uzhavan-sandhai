@@ -46,7 +46,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             if (!cancelled) {
               setStore({
                 id: user.storeId,
-                name: 'Fresh Basket',
+                name: 'Ulavan Santhai',
                 code: '',
                 address: '',
                 gstin: null,

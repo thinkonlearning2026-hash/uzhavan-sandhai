@@ -1,4 +1,4 @@
-// Thin fetch wrapper for the Fresh Basket API. Reads the JWT from
+// Thin fetch wrapper for the Ulavan Santhai API. Reads the JWT from
 // localStorage and attaches it as a Bearer token on every request.
 
 const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:3000/api';

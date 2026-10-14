@@ -18,11 +18,9 @@ export default function Layout() {
     <div className="flex h-screen w-screen bg-white text-slate-900">
       <aside className="flex w-56 shrink-0 flex-col border-r-2 border-slate-200 bg-slate-50">
         <div className="flex items-center gap-2 border-b-2 border-slate-200 px-4 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded bg-brand text-white font-bold">
-            FB
-          </div>
+          <img src="/favicon.png" alt="" className="h-9 w-9 rounded" />
           <div>
-            <div className="text-sm font-bold leading-tight">Fresh Basket</div>
+            <div className="text-sm font-bold leading-tight">Ulavan Santhai</div>
             <div className="text-xs leading-tight text-slate-500">POS Billing</div>
           </div>
         </div>
