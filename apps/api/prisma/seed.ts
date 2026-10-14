@@ -91,9 +91,11 @@ async function main() {
   // --- Store ---
   const store = await prisma.store.upsert({
     where: { code: 'MAIN' },
-    update: {},
+    // Placeholder address/coordinates — replace with the real shop
+    // location once it's confirmed; the name is real.
+    update: { name: 'Ulavan Santhai' },
     create: {
-      name: 'Fresh Basket - Indiranagar',
+      name: 'Ulavan Santhai',
       code: 'MAIN',
       address: '100 Ft Road, Indiranagar, Bengaluru, Karnataka 560038',
       lat: 12.9716,
