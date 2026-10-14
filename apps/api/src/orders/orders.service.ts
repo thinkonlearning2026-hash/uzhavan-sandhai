@@ -201,7 +201,54 @@ export class OrdersService {
         }
       }
 
+      // An order is only worth handing to a rider once it's packed and
+      // ready to go out. If staff haven't already picked someone, try to
+      // find one automatically so packing isn't blocked on a human
+      // remembering to open the rider dropdown. This never throws — if no
+      // rider is free, the order just stays unassigned for a staff member
+      // to assign by hand, same as before this existed.
+      if (target === 'PACKED' && !order.delivery?.riderId) {
+        await this.tryAutoAssignRider(tx, orderId, order.storeId);
+      }
+
       return updated;
+    });
+  }
+
+  private async tryAutoAssignRider(
+    tx: Prisma.TransactionClient,
+    orderId: string,
+    storeId: string,
+  ) {
+    const onlineRiders = await tx.rider.findMany({
+      where: { storeId, isOnline: true },
+    });
+    if (onlineRiders.length === 0) return;
+
+    const loads = await Promise.all(
+      onlineRiders.map(async (rider) => ({
+        rider,
+        activeCount: await tx.delivery.count({
+          where: {
+            riderId: rider.id,
+            order: { status: { in: ['CONFIRMED', 'PACKED', 'OUT_FOR_DELIVERY'] } },
+          },
+        }),
+      })),
+    );
+
+    const best = loads
+      .filter((l) => l.activeCount < MAX_CONCURRENT_DELIVERIES_PER_RIDER)
+      .sort((a, b) => a.activeCount - b.activeCount)[0];
+
+    if (!best) {
+      this.logger.warn(`No rider available to auto-assign for order ${orderId} (store ${storeId})`);
+      return;
+    }
+
+    await tx.delivery.update({
+      where: { orderId },
+      data: { riderId: best.rider.id, assignedAt: new Date() },
     });
   }
 
