@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, LocateFixed } from 'lucide-react';
 import { useAddresses, AddressInput } from '../context/AddressContext';
 import { api } from '../lib/api';
 import { ServiceableResult } from '../lib/types';
@@ -35,8 +35,37 @@ export function AddressModal({
   const [serviceability, setServiceability] = useState<ServiceableResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [locating, setLocating] = useState(false);
+  const [locateMessage, setLocateMessage] = useState('');
 
   if (!open) return null;
+
+  // Without this, lat/lng just sit at the default above (the shop's own
+  // location) unless someone manually edits the raw number boxes below —
+  // which a real customer never does. That would make every address look
+  // like it's right next to the store: the delivery-area check would
+  // always pass, and a rider's live distance/ETA would be measured against
+  // the wrong destination. The browser's own location API needs no key.
+  function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      setLocateMessage("Your browser doesn't support location — set the pin manually below.");
+      return;
+    }
+    setLocating(true);
+    setLocateMessage('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setForm((f) => ({ ...f, lat: pos.coords.latitude, lng: pos.coords.longitude }));
+        setLocateMessage('Location detected — check the address fields below.');
+        setLocating(false);
+      },
+      () => {
+        setLocateMessage('Could not get your location — set the pin manually below, or just save as-is.');
+        setLocating(false);
+      },
+      { timeout: 10000 },
+    );
+  }
 
   async function checkServiceable() {
     setChecking(true);
@@ -99,6 +128,17 @@ export function AddressModal({
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={useCurrentLocation}
+            disabled={locating}
+            className="flex items-center justify-center gap-2 h-11 rounded-xl border border-primary bg-primary-light text-primary-dark text-sm font-bold disabled:opacity-60"
+          >
+            <LocateFixed size={16} />
+            {locating ? 'Detecting…' : 'Use my current location'}
+          </button>
+          {locateMessage && <p className="text-xs text-gray-500 -mt-1">{locateMessage}</p>}
 
           <input
             className="input"
