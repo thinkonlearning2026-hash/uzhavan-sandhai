@@ -159,6 +159,49 @@ export class OrdersService {
     return order;
   }
 
+  // The rider's live position for a customer's order, plus a straight-line
+  // distance/ETA — not a road-based one, since that needs a paid routing
+  // API (Google Directions/Distance Matrix) this project isn't using yet.
+  // Only meaningful once the order is actually out for delivery and a rider
+  // has a GPS fix; otherwise there's nothing to show.
+  async tracking(user: AuthUser, orderId: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: { delivery: { include: { rider: { include: { user: true } } } }, address: true },
+    });
+    if (!order) throw new NotFoundException('Order not found');
+    if (user.role === 'CUSTOMER' && order.customerId !== user.id) {
+      throw new ForbiddenException();
+    }
+
+    const rider = order.delivery?.rider;
+    const dest = order.address;
+    const hasFix =
+      order.status === 'OUT_FOR_DELIVERY' &&
+      rider?.lat != null &&
+      rider?.lng != null &&
+      dest?.lat != null &&
+      dest?.lng != null;
+
+    if (!hasFix) {
+      return { available: false as const };
+    }
+
+    const km = distanceKm(rider!.lat as number, rider!.lng as number, dest!.lat as number, dest!.lng as number);
+    // Average two-wheeler speed for in-town delivery, accounting for
+    // traffic/stops — not a precise figure, just enough to turn a distance
+    // into a rough "~N mins away".
+    const AVG_SPEED_KMH = 18;
+    const etaMinutes = Math.max(1, Math.round((km / AVG_SPEED_KMH) * 60));
+
+    return {
+      available: true as const,
+      rider: { name: rider!.user.name, lat: rider!.lat, lng: rider!.lng },
+      distanceKm: Math.round(km * 10) / 10,
+      etaMinutes,
+    };
+  }
+
   async updateStatus(user: AuthUser, orderId: string, dto: UpdateOrderStatusDto) {
     return this.prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({

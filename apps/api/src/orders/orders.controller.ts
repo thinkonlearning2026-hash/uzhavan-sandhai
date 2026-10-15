@@ -43,6 +43,12 @@ export class OrdersController {
     return this.orders.get(user, id);
   }
 
+  @Auth()
+  @Get('orders/:id/tracking')
+  tracking(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.orders.tracking(user, id);
+  }
+
   @Auth('ADMIN', 'STAFF')
   @Patch('orders/:id/status')
   updateStatus(
