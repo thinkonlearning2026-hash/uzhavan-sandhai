@@ -34,9 +34,6 @@ export interface ProductVariant {
   gstPercent: string | number;
   isWeighed: boolean;
   isActive: boolean;
-  // Only present when /catalog/products was called with a storeId — one row
-  // for that store's stock on this variant.
-  inventory?: { storeId: string; stock: string | number }[];
 }
 
 export interface Product {
@@ -49,18 +46,22 @@ export interface Product {
   hsnCode: string | null;
   isActive: boolean;
   variants: ProductVariant[];
+  // Only present when /catalog/products was called with a storeId — one
+  // row for that store's shared stock on this product (across all its
+  // variants/pack sizes).
+  inventory?: { storeId: string; stock: string | number }[];
 }
 
 export interface StoreInventoryRow {
   id: string;
   storeId: string;
-  variantId: string;
+  productId: string;
   stock: string | number;
   reserved: string | number;
   lowStockAt: string | number;
   isListed: boolean;
   updatedAt: string;
-  variant: ProductVariant & { product: { id: string; name: string } };
+  product: { id: string; name: string; variants: ProductVariant[] };
 }
 
 export interface OrderItem {

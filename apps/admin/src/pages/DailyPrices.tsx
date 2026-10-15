@@ -8,8 +8,9 @@ import { Card, EmptyState, ErrorBanner, Input, PageHeader, Spinner, Button } fro
 // single flat list of every variant with an editable price box — update as
 // many as changed this morning and save them all in one go, instead of
 // opening each product's edit modal one at a time. Stock also moves daily
-// for the same perishables, so each row also has a stock adjustment box
-// right next to the price.
+// for the same perishables, so each product also gets a "current quantity"
+// box (shown once, on its first pack-size row — stock is shared across all
+// of a product's sizes, not counted separately per size).
 export default function DailyPrices() {
   const { store } = useMainStore();
   const [products, setProducts] = useState<Product[] | null>(null);
@@ -22,7 +23,7 @@ export default function DailyPrices() {
   // Price edits this page filled in itself (derived from the 1kg price),
   // as opposed to ones the admin typed directly — see setPriceEdit below.
   const [autoFilled, setAutoFilled] = useState<Record<string, boolean>>({});
-  const [stockDeltas, setStockDeltas] = useState<Record<string, string>>({});
+  const [stockEdits, setStockEdits] = useState<Record<string, string>>({}); // keyed by productId
 
   async function load() {
     if (!store) return;
@@ -69,16 +70,28 @@ export default function DailyPrices() {
     return edited !== undefined && edited !== '' && Math.round(Number(edited) * 100) !== currentPrice;
   }
 
+  function stockIsChanged(productId: string, currentStock: number): boolean {
+    const edited = stockEdits[productId];
+    return edited !== undefined && edited !== '' && Number(edited) !== currentStock;
+  }
+
   const changedPriceCount = useMemo(
-    () =>
-      rows.filter(({ variant }) => priceIsChanged(variant.id, variant.price)).length,
+    () => rows.filter(({ variant }) => priceIsChanged(variant.id, variant.price)).length,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [edits, rows],
   );
-  const changedStockCount = useMemo(
-    () => Object.values(stockDeltas).filter((v) => v !== '' && Number(v) !== 0).length,
-    [stockDeltas],
-  );
+  const changedStockCount = useMemo(() => {
+    const seen = new Set<string>();
+    let count = 0;
+    for (const { product } of rows) {
+      if (seen.has(product.id)) continue;
+      seen.add(product.id);
+      const currentStock = Number(product.inventory?.[0]?.stock ?? 0);
+      if (stockIsChanged(product.id, currentStock)) count++;
+    }
+    return count;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stockEdits, rows]);
 
   // Setting a 1kg variant's price also fills in every sibling KG variant of
   // the same product (250g, 500g, 2kg, ...) proportionally, so a daily price
@@ -106,8 +119,8 @@ export default function DailyPrices() {
     setAutoFilled(nextAutoFilled);
   }
 
-  function setStockDelta(variantId: string, value: string) {
-    setStockDeltas((prev) => ({ ...prev, [variantId]: value }));
+  function setStockEdit(productId: string, value: string) {
+    setStockEdits((prev) => ({ ...prev, [productId]: value }));
   }
 
   async function saveAll() {
@@ -122,14 +135,19 @@ export default function DailyPrices() {
       })
       .filter((u): u is { id: string; price: number } => u !== null);
 
+    const seenProducts = new Set<string>();
     const stockUpdates = rows
-      .map(({ variant }) => {
-        const raw = stockDeltas[variant.id];
-        const delta = Number(raw);
-        if (raw === undefined || raw === '' || !Number.isFinite(delta) || delta === 0) return null;
-        return { variantId: variant.id, delta };
+      .map(({ product }) => {
+        if (seenProducts.has(product.id)) return null;
+        seenProducts.add(product.id);
+        const edited = stockEdits[product.id];
+        if (edited === undefined || edited === '') return null;
+        const stockNum = Number(edited);
+        const currentStock = Number(product.inventory?.[0]?.stock ?? 0);
+        if (!Number.isFinite(stockNum) || stockNum < 0 || stockNum === currentStock) return null;
+        return { productId: product.id, stock: stockNum };
       })
-      .filter((u): u is { variantId: string; delta: number } => u !== null);
+      .filter((u): u is { productId: string; stock: number } => u !== null);
 
     if (priceUpdates.length === 0 && stockUpdates.length === 0) return;
 
@@ -143,9 +161,9 @@ export default function DailyPrices() {
           : Promise.resolve(),
         ...stockUpdates.map((u) =>
           api.post('/inventory/adjust', {
-            variantId: u.variantId,
+            productId: u.productId,
             storeId: store.id,
-            delta: u.delta,
+            stock: u.stock,
             reason: 'ADJUSTMENT',
             note: 'Daily Prices page',
           }),
@@ -153,12 +171,12 @@ export default function DailyPrices() {
       ]);
       const parts = [
         priceUpdates.length > 0 && `${priceUpdates.length} price${priceUpdates.length === 1 ? '' : 's'}`,
-        stockUpdates.length > 0 && `${stockUpdates.length} stock adjustment${stockUpdates.length === 1 ? '' : 's'}`,
+        stockUpdates.length > 0 && `${stockUpdates.length} stock quantit${stockUpdates.length === 1 ? 'y' : 'ies'}`,
       ].filter(Boolean);
       setSaveMessage(`Saved ${parts.join(' and ')}.`);
       setEdits({});
       setAutoFilled({});
-      setStockDeltas({});
+      setStockEdits({});
       await load();
     } catch (err) {
       setError(apiErrorMessage(err, 'Failed to save changes'));
@@ -168,6 +186,8 @@ export default function DailyPrices() {
   }
 
   const changeCount = changedPriceCount + changedStockCount;
+
+  const seenProductsForRender = new Set<string>();
 
   return (
     <div>
@@ -216,8 +236,7 @@ export default function DailyPrices() {
                   <th className="px-4 py-3">Variant</th>
                   <th className="px-4 py-3">Current price</th>
                   <th className="px-4 py-3">New price (₹)</th>
-                  <th className="px-4 py-3">Stock</th>
-                  <th className="px-4 py-3">Stock change</th>
+                  <th className="px-4 py-3">Current quantity</th>
                 </tr>
               </thead>
               <tbody>
@@ -225,8 +244,13 @@ export default function DailyPrices() {
                   const edited = edits[variant.id];
                   const isPriceChanged = priceIsChanged(variant.id, variant.price);
                   const wasAutoFilled = !!autoFilled[variant.id];
-                  const currentStock = variant.inventory?.[0]?.stock;
-                  const stockDelta = stockDeltas[variant.id] ?? '';
+
+                  const isFirstRowForProduct = !seenProductsForRender.has(product.id);
+                  seenProductsForRender.add(product.id);
+                  const currentStock = Number(product.inventory?.[0]?.stock ?? 0);
+                  const stockEdited = stockEdits[product.id] ?? '';
+                  const isStockChanged = stockIsChanged(product.id, currentStock);
+
                   return (
                     <tr key={variant.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/60">
                       <td className="px-4 py-2.5 font-medium text-gray-800">{product.name}</td>
@@ -252,22 +276,25 @@ export default function DailyPrices() {
                           }`}
                         />
                       </td>
-                      <td className="px-4 py-2.5 text-gray-500">
-                        {currentStock !== undefined ? Number(currentStock) : '—'}
-                      </td>
                       <td className="px-4 py-2.5">
-                        <input
-                          type="number"
-                          step="1"
-                          placeholder="+/-"
-                          value={stockDelta}
-                          onChange={(e) => setStockDelta(variant.id, e.target.value)}
-                          className={`w-20 rounded-lg border px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 ${
-                            stockDelta !== '' && Number(stockDelta) !== 0
-                              ? 'border-brand-400 bg-brand-50 focus:ring-brand-300'
-                              : 'border-gray-200 focus:ring-brand-200'
-                          }`}
-                        />
+                        {isFirstRowForProduct ? (
+                          <input
+                            type="number"
+                            step="0.001"
+                            min="0"
+                            placeholder={String(currentStock)}
+                            value={stockEdited}
+                            onChange={(e) => setStockEdit(product.id, e.target.value)}
+                            title="Stock is shared across all of this product's pack sizes"
+                            className={`w-24 rounded-lg border px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 ${
+                              isStockChanged
+                                ? 'border-brand-400 bg-brand-50 focus:ring-brand-300'
+                                : 'border-gray-200 focus:ring-brand-200'
+                            }`}
+                          />
+                        ) : (
+                          <span className="text-xs text-gray-300">shared ↑</span>
+                        )}
                       </td>
                     </tr>
                   );
