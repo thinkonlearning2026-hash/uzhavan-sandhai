@@ -15,7 +15,7 @@ export type Unit = 'KG' | 'GRAM' | 'PIECE' | 'BUNCH' | 'LITRE' | 'PACK';
 export interface StoreInventory {
   id: string;
   storeId: string;
-  variantId: string;
+  productId: string;
   stock: string;
   reserved: string;
   isListed: boolean;
@@ -32,7 +32,6 @@ export interface ProductVariant {
   gstPercent: string;
   isWeighed: boolean;
   isActive: boolean;
-  inventory?: StoreInventory[];
 }
 
 export interface Product {
@@ -45,6 +44,9 @@ export interface Product {
   hsnCode: string | null;
   isActive: boolean;
   variants: ProductVariant[];
+  // Only present when the catalog endpoint was called with a storeId — one
+  // row for that store's shared stock on this product.
+  inventory?: StoreInventory[];
 }
 
 export interface Category {
