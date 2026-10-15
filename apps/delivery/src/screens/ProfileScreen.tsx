@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Card } from '../components/Card';
-import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../api/client';
@@ -38,31 +37,6 @@ export default function ProfileScreen() {
         <Text style={typography.h2}>{user?.name || 'Rider'}</Text>
         <Text style={styles.phone}>+91 {user?.phone}</Text>
       </View>
-
-      <Card style={styles.earningsCard}>
-        <View style={styles.earningsHeader}>
-          <Text style={typography.h3}>Earnings</Text>
-          <Badge label="Coming soon" tone="accent" />
-        </View>
-        <Text style={styles.earningsHelp}>
-          Earnings and payouts aren't tracked by the API yet. This section is a placeholder —
-          it isn't connected to real delivery-fee data.
-        </Text>
-        <View style={styles.earningsStatsRow}>
-          <View style={styles.earningsStat}>
-            <Text style={styles.earningsStatValue}>--</Text>
-            <Text style={styles.earningsStatLabel}>Today</Text>
-          </View>
-          <View style={styles.earningsStat}>
-            <Text style={styles.earningsStatValue}>--</Text>
-            <Text style={styles.earningsStatLabel}>This week</Text>
-          </View>
-          <View style={styles.earningsStat}>
-            <Text style={styles.earningsStatValue}>--</Text>
-            <Text style={styles.earningsStatLabel}>Trips</Text>
-          </View>
-        </View>
-      </Card>
 
       <Card style={styles.section}>
         <Text style={typography.h3}>Edit profile</Text>
@@ -102,13 +76,6 @@ const styles = StyleSheet.create({
   },
   avatarText: { color: colors.white, fontSize: 28, fontWeight: '800' },
   phone: { ...typography.small },
-  earningsCard: { gap: spacing.sm, backgroundColor: colors.primaryLight },
-  earningsHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  earningsHelp: { ...typography.small },
-  earningsStatsRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.xs },
-  earningsStat: { alignItems: 'center', flex: 1 },
-  earningsStatValue: { fontSize: 20, fontWeight: '800', color: colors.textMuted },
-  earningsStatLabel: { ...typography.small },
   section: { gap: 4 },
   label: { ...typography.small, marginTop: spacing.sm },
   input: {

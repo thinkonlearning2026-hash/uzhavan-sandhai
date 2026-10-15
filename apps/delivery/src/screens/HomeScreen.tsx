@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FlatList,
+  Image,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -104,6 +105,13 @@ export default function HomeScreen({ navigation }: Props) {
 
   return (
     <View style={styles.screen}>
+      <View style={styles.brandRow}>
+        <Image source={require('../../assets/brand/icon.png')} style={styles.brandIcon} />
+        <Text style={styles.brandText} allowFontScaling={false} numberOfLines={1}>
+          Ulavan Santhai
+        </Text>
+      </View>
+
       <View style={styles.header}>
         <View>
           <Text style={typography.h2}>Hi, {user?.name || 'Rider'}</Text>
@@ -182,6 +190,9 @@ export default function HomeScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, padding: spacing.lg },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: spacing.md },
+  brandIcon: { width: 26, height: 26, borderRadius: 6 },
+  brandText: { fontSize: 18, fontWeight: '800', color: colors.primaryDark },
   header: { marginBottom: spacing.md },
   subtitle: { ...typography.small },
   onlineCard: { marginBottom: spacing.lg },

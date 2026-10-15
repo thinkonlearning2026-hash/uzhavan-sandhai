@@ -37,7 +37,7 @@ function Tabs() {
         name="ProfileTab"
         component={ProfileScreen}
         options={{
-          title: 'Earnings & Profile',
+          title: 'Profile',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
           ),
