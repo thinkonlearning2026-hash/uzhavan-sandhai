@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -15,12 +15,23 @@ import { Order } from '../../lib/types';
 import { formatPaise, STATUS_LABELS, STATUS_ORDER } from '../../lib/format';
 import { colors, radius, shadow } from '../../constants/theme';
 
+interface Tracking {
+  available: boolean;
+  rider?: { name: string | null; lat: number; lng: number };
+  distanceKm?: number;
+  etaMinutes?: number;
+}
+
+const TRACKING_POLL_MS = 15000;
+
 export default function OrderTrackingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [tracking, setTracking] = useState<Tracking | null>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -34,11 +45,36 @@ export default function OrderTrackingScreen() {
     }
   }, [id]);
 
+  const loadTracking = useCallback(async () => {
+    try {
+      const t = await api.get<Tracking>(`/orders/${id}/tracking`);
+      setTracking(t);
+    } catch (err) {
+      // Non-fatal — the rest of the tracking screen still works without
+      // this card; it just won't show while unavailable.
+      console.warn('Failed to load rider tracking', err);
+    }
+  }, [id]);
+
   useFocusEffect(
     useCallback(() => {
       load();
     }, [load]),
   );
+
+  // Only worth polling while there's actually a rider en route — avoids
+  // pointless requests for every other order status.
+  useEffect(() => {
+    if (order?.status !== 'OUT_FOR_DELIVERY') {
+      setTracking(null);
+      return;
+    }
+    loadTracking();
+    pollRef.current = setInterval(loadTracking, TRACKING_POLL_MS);
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, [order?.status, loadTracking]);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -106,6 +142,24 @@ export default function OrderTrackingScreen() {
             <Text style={styles.riderName}>{order.delivery.rider.user.name || 'Delivery Partner'}</Text>
             <Text style={styles.riderSub}>Ulavan Santhai Express</Text>
           </View>
+        </View>
+      )}
+
+      {order.status === 'OUT_FOR_DELIVERY' && (
+        <View style={styles.trackingCard}>
+          {tracking?.available ? (
+            <>
+              <View style={styles.trackingRow}>
+                <View style={styles.trackingPulseOuter}>
+                  <View style={styles.trackingPulseInner} />
+                </View>
+                <Text style={styles.trackingEta}>~{tracking.etaMinutes} mins away</Text>
+              </View>
+              <Text style={styles.trackingSub}>{tracking.distanceKm} km from your address · updates automatically</Text>
+            </>
+          ) : (
+            <Text style={styles.trackingSub}>Waiting for your delivery partner's location…</Text>
+          )}
         </View>
       )}
 
@@ -230,6 +284,26 @@ const styles = StyleSheet.create({
   },
   riderName: { fontWeight: '700', color: colors.text },
   riderSub: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
+  trackingCard: {
+    backgroundColor: colors.card,
+    margin: 16,
+    marginBottom: 0,
+    padding: 14,
+    borderRadius: radius.md,
+    ...shadow,
+  },
+  trackingRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  trackingPulseOuter: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trackingPulseInner: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
+  trackingEta: { fontWeight: '800', color: colors.text, fontSize: 15 },
+  trackingSub: { color: colors.textMuted, fontSize: 12, marginTop: 6 },
   otpCard: {
     flexDirection: 'row',
     alignItems: 'center',
