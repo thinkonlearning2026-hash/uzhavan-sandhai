@@ -314,20 +314,32 @@ async function main() {
   );
 
   // --- Store ---
-  // Coordinates are Dindigul's town center, not the shop's exact pin — the
-  // real address ("near Reliance, Palani Road, Dindigul") wasn't precise
-  // enough to geocode reliably. Correct this via Admin → Stores once the
-  // exact address/coordinates are known; a few hundred meters off doesn't
-  // meaningfully change who's in the service radius below.
+  // Address is the real one given for the shop. The coordinates aren't an
+  // exact house-level pin, though — "Ashok Nagar" and the named PNB branch
+  // aren't in OpenStreetMap's Dindigul data (checked), so this centers on
+  // the 624001 postcode area instead, which is in OSM. Close, not exact —
+  // get a precise pin by searching the address in Google Maps and reading
+  // the coordinates off a dropped marker.
+  //
+  // Careful: the `update` branch below re-applies these values on every
+  // `prisma db seed` run, so it will silently overwrite any correction made
+  // later through Admin → Stores. Once the real pin is confirmed, drop
+  // address/lat/lng from `update` (leave them only in `create`) so a
+  // reseed can't undo a manual fix.
   const store = await prisma.store.upsert({
     where: { code: 'MAIN' },
-    update: { name: 'Ulavan Santhai' },
+    update: {
+      name: 'Ulavan Santhai',
+      address: '20/40, Society St, near PNB Bank, Ashok Nagar, Dindigul, Tamil Nadu 624001',
+      lat: 10.3558,
+      lng: 77.9835,
+    },
     create: {
       name: 'Ulavan Santhai',
       code: 'MAIN',
-      address: 'Palani Road, Dindigul, Tamil Nadu 624001',
-      lat: 10.3673,
-      lng: 77.9803,
+      address: '20/40, Society St, near PNB Bank, Ashok Nagar, Dindigul, Tamil Nadu 624001',
+      lat: 10.3558,
+      lng: 77.9835,
       // Covers Dindigul's main town — no precise municipal boundary is
       // available in free map data (checked OpenStreetMap: only the much
       // larger district/taluk boundaries exist), so this radius is the
