@@ -3,11 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from './api';
 import { Address } from './types';
 
-// The shop's own town center (Ulavan Santhai, Dindigul).
+// The shop's own location (Ulavan Santhai, Ashok Nagar, Dindigul 624001).
 // Used as a sensible default location so catalog browsing works before a
 // customer has logged in or saved an address.
-export const DEFAULT_LAT = 10.3673;
-export const DEFAULT_LNG = 77.9803;
+export const DEFAULT_LAT = 10.3558;
+export const DEFAULT_LNG = 77.9835;
 
 const SELECTED_ADDRESS_KEY = 'fresh_basket_selected_address';
 
