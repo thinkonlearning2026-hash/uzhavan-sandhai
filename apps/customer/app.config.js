@@ -12,7 +12,16 @@ module.exports = {
     scheme: 'ulavansanthai',
     userInterfaceStyle: 'light',
     newArchEnabled: true,
-    plugins: ['expo-router'],
+    plugins: [
+      'expo-router',
+      [
+        'expo-location',
+        {
+          locationWhenInUsePermission:
+            'Ulavan Santhai uses your location to find your delivery address faster.',
+        },
+      ],
+    ],
     ios: {
       supportsTablet: true,
     },

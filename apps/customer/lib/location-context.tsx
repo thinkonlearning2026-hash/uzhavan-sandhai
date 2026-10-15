@@ -3,11 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from './api';
 import { Address } from './types';
 
-// The seeded shop's own coordinates (Ulavan Santhai, Bengaluru).
+// The shop's own town center (Ulavan Santhai, Dindigul).
 // Used as a sensible default location so catalog browsing works before a
 // customer has logged in or saved an address.
-export const DEFAULT_LAT = 12.9716;
-export const DEFAULT_LNG = 77.5946;
+export const DEFAULT_LAT = 10.3673;
+export const DEFAULT_LNG = 77.9803;
 
 const SELECTED_ADDRESS_KEY = 'fresh_basket_selected_address';
 
@@ -86,7 +86,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
 
   const addressLabel = selectedAddress
     ? selectedAddress.label || 'Delivery address'
-    : 'Indiranagar, Bengaluru';
+    : 'Dindigul';
   const addressSubLabel = selectedAddress
     ? [selectedAddress.line1, selectedAddress.line2].filter(Boolean).join(', ')
     : storeName || 'Choose your delivery location';

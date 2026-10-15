@@ -10,10 +10,14 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as Location from 'expo-location';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { api, ApiError } from '../../lib/api';
 import { Address } from '../../lib/types';
 import { colors, radius, shadow } from '../../constants/theme';
 import { useLocationContext, DEFAULT_LAT, DEFAULT_LNG } from '../../lib/location-context';
+
+type LocationStatus = 'idle' | 'detecting' | 'detected' | 'denied' | 'error';
 
 export default function NewAddressScreen() {
   const router = useRouter();
@@ -22,18 +26,59 @@ export default function NewAddressScreen() {
   const [line1, setLine1] = useState('');
   const [line2, setLine2] = useState('');
   const [landmark, setLandmark] = useState('');
-  const [city, setCity] = useState('Bengaluru');
+  const [city, setCity] = useState('Dindigul');
   const [pincode, setPincode] = useState('');
-  const [lat, setLat] = useState(String(DEFAULT_LAT));
-  const [lng, setLng] = useState(String(DEFAULT_LNG));
+  const [lat, setLat] = useState(DEFAULT_LAT);
+  const [lng, setLng] = useState(DEFAULT_LNG);
+  const [locationStatus, setLocationStatus] = useState<LocationStatus>('idle');
   const [isDefault, setIsDefault] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Pins the exact GPS spot (far more reliable than a typed address alone)
+  // and reverse-geocodes it to prefill city/area/pincode — the customer
+  // still has to type the house/flat number themselves, since no amount of
+  // GPS precision can know that. If permission is denied or detection
+  // fails, the form just falls back to fully manual entry, same as before
+  // this existed.
+  const useCurrentLocation = async () => {
+    setLocationStatus('detecting');
+    setError('');
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        setLocationStatus('denied');
+        return;
+      }
+      const pos = await Location.getCurrentPositionAsync({});
+      setLat(pos.coords.latitude);
+      setLng(pos.coords.longitude);
+
+      try {
+        const [place] = await Location.reverseGeocodeAsync({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+        });
+        if (place) {
+          if (place.city) setCity(place.city);
+          if (place.postalCode) setPincode(place.postalCode);
+          const street = [place.street, place.district].filter(Boolean).join(', ');
+          if (street) setLine2(street);
+        }
+      } catch {
+        // Position is still good even if reverse-geocoding (turning it into
+        // a readable address) fails — just skip the field prefill.
+      }
+      setLocationStatus('detected');
+    } catch {
+      setLocationStatus('error');
+    }
+  };
+
   const save = async () => {
     setError('');
     if (!line1.trim() || !city.trim() || !pincode.trim()) {
-      setError('Address line, city and pincode are required.');
+      setError('House/flat number, city and pincode are required.');
       return;
     }
     setLoading(true);
@@ -45,8 +90,8 @@ export default function NewAddressScreen() {
         landmark: landmark.trim() || undefined,
         city: city.trim(),
         pincode: pincode.trim(),
-        lat: lat ? Number(lat) : undefined,
-        lng: lng ? Number(lng) : undefined,
+        lat,
+        lng,
         isDefault,
       });
       await selectAddress(created);
@@ -74,37 +119,52 @@ export default function NewAddressScreen() {
           ))}
         </View>
 
-        <Field label="Address line 1 *" value={line1} onChangeText={setLine1} placeholder="Flat / House no, Building" />
-        <Field label="Address line 2" value={line2} onChangeText={setLine2} placeholder="Street, Area" />
+        <Pressable
+          style={[styles.locationBtn, locationStatus === 'detected' && styles.locationBtnDetected]}
+          onPress={useCurrentLocation}
+          disabled={locationStatus === 'detecting'}
+        >
+          {locationStatus === 'detecting' ? (
+            <ActivityIndicator color={colors.primary} size="small" />
+          ) : (
+            <Ionicons
+              name={locationStatus === 'detected' ? 'checkmark-circle' : 'locate'}
+              size={18}
+              color={colors.primary}
+            />
+          )}
+          <Text style={styles.locationBtnText}>
+            {locationStatus === 'detected' ? 'Location detected — check the details below' : 'Use my current location'}
+          </Text>
+        </Pressable>
+        {locationStatus === 'denied' && (
+          <Text style={styles.locationHint}>
+            Location permission denied — no problem, just fill in your address below.
+          </Text>
+        )}
+        {locationStatus === 'error' && (
+          <Text style={styles.locationHint}>
+            Couldn't detect your location — fill in your address below instead.
+          </Text>
+        )}
+
+        <Text style={[styles.sectionLabel, { marginTop: 16 }]}>ADDRESS DETAILS</Text>
+        <Field label="House / flat number *" value={line1} onChangeText={setLine1} placeholder="e.g. 12A, Ground Floor" />
+        <Field label="Street, area" value={line2} onChangeText={setLine2} placeholder="Street, Area" />
         <Field label="Landmark" value={landmark} onChangeText={setLandmark} placeholder="Near..." />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
-            <Field label="City *" value={city} onChangeText={setCity} placeholder="Bengaluru" />
+            <Field label="City *" value={city} onChangeText={setCity} placeholder="Dindigul" />
           </View>
           <View style={{ flex: 1 }}>
             <Field
               label="Pincode *"
               value={pincode}
               onChangeText={setPincode}
-              placeholder="560038"
+              placeholder="624001"
               keyboardType="number-pad"
               maxLength={6}
             />
-          </View>
-        </View>
-
-        <Text style={styles.sectionLabel}>LOCATION (for delivery distance)</Text>
-        <Text style={styles.hint}>
-          No live map is wired up yet — defaults to the store's own coordinates
-          (Indiranagar, Bengaluru) so delivery works out of the box. Edit if you want to
-          test a location outside the service radius.
-        </Text>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}>
-            <Field label="Latitude" value={lat} onChangeText={setLat} keyboardType="numbers-and-punctuation" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Field label="Longitude" value={lng} onChangeText={setLng} keyboardType="numbers-and-punctuation" />
           </View>
         </View>
 
@@ -154,12 +214,25 @@ function Field(props: {
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 18, ...shadow },
   sectionLabel: { fontSize: 11, fontWeight: '700', color: colors.textMuted, marginTop: 6, marginBottom: 8, letterSpacing: 0.5 },
-  hint: { color: colors.textMuted, fontSize: 11, marginBottom: 10, lineHeight: 16 },
   chipsRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 8 },
   chipActive: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
   chipText: { color: colors.textMuted, fontWeight: '600', fontSize: 12 },
   chipTextActive: { color: colors.primaryDark },
+  locationBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  locationBtnDetected: { borderStyle: 'dashed' },
+  locationBtnText: { color: colors.primaryDark, fontWeight: '700', fontSize: 13 },
+  locationHint: { color: colors.textMuted, fontSize: 11, marginTop: 6, lineHeight: 16 },
   fieldLabel: { fontSize: 12, color: colors.textMuted, marginBottom: 6, fontWeight: '600' },
   input: {
     borderWidth: 1,
