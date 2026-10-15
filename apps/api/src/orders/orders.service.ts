@@ -429,6 +429,7 @@ export class OrdersService {
               source: input.source,
               storeId: input.storeId,
               customerId: input.customerId ?? undefined,
+              cashierId: input.cashierId ?? undefined,
               addressId: input.addressId ?? undefined,
               status: isPos
                 ? 'DELIVERED'

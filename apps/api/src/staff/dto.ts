@@ -11,6 +11,10 @@ export class CreateStaffDto {
 
   @IsString()
   storeId: string;
+
+  @IsOptional()
+  @IsString()
+  name?: string;
 }
 
 export class UpdateStaffDto {

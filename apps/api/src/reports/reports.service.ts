@@ -76,6 +76,57 @@ export class ReportsService {
     };
   }
 
+  // Per-staff sales activity over a date range — "counter activity": how
+  // many orders each staff member rang up and for how much. Only POS orders
+  // carry a cashierId (online orders have no cashier), so this is scoped to
+  // in-store billing, which is what "counter" means here.
+  async byStaff(user: AuthUser, storeId: string | undefined, fromStr?: string, toStr?: string) {
+    const id = this.resolveStore(user, storeId);
+    const to = toStr ? new Date(toStr) : new Date();
+    const from = fromStr ? new Date(fromStr) : new Date(to.getTime() - 24 * 60 * 60 * 1000);
+
+    const orders = await this.prisma.order.findMany({
+      where: {
+        storeId: id,
+        placedAt: { gte: from, lte: to },
+        status: { not: 'CANCELLED' },
+        cashierId: { not: null },
+      },
+      select: { cashierId: true, total: true },
+    });
+
+    const byCashier = new Map<string, { orders: number; amount: number }>();
+    for (const order of orders) {
+      const key = order.cashierId as string;
+      const existing = byCashier.get(key) ?? { orders: 0, amount: 0 };
+      existing.orders += 1;
+      existing.amount += order.total;
+      byCashier.set(key, existing);
+    }
+
+    const staffIds = [...byCashier.keys()];
+    const staff = staffIds.length
+      ? await this.prisma.user.findMany({
+          where: { id: { in: staffIds } },
+          select: { id: true, name: true, phone: true },
+        })
+      : [];
+    const staffById = new Map(staff.map((s) => [s.id, s]));
+
+    return {
+      range: { from: from.toISOString(), to: to.toISOString() },
+      staff: staffIds
+        .map((staffId) => ({
+          staffId,
+          name: staffById.get(staffId)?.name ?? null,
+          phone: staffById.get(staffId)?.phone ?? '',
+          orders: byCashier.get(staffId)!.orders,
+          amount: byCashier.get(staffId)!.amount,
+        }))
+        .sort((a, b) => b.amount - a.amount),
+    };
+  }
+
   private groupSum<T extends { total: number }>(rows: T[], keyOf: (row: T) => string) {
     const map = new Map<string, { count: number; amount: number }>();
     for (const row of rows) {

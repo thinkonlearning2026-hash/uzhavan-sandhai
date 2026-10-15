@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   NotFoundException,
   Param,
@@ -86,6 +87,20 @@ export class CatalogController {
 
   // --- Admin/staff management endpoints ---
 
+  // Unlike the public "products" list above, this includes inactive
+  // (deleted) products and their inactive variants too, so staff can see
+  // and restore something they deleted by mistake instead of it just
+  // disappearing with no way back.
+  @Auth('ADMIN', 'STAFF')
+  @Get('admin/products')
+  async getAdminProducts(@Query('q') q?: string) {
+    return this.prisma.product.findMany({
+      where: q ? { name: { contains: q, mode: 'insensitive' } } : undefined,
+      include: { variants: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
   @Auth('ADMIN', 'STAFF')
   @Post('categories')
   createCategory(@Body() dto: CategoryDto) {
@@ -123,6 +138,20 @@ export class CatalogController {
         ...dto,
         ...(dto.name ? { slug: slugify(dto.name) } : {}),
       },
+    });
+  }
+
+  // "Delete" deactivates rather than removes the row — past orders still
+  // reference this product's variants (OrderItem has no cascade), so a real
+  // delete would either fail or silently corrupt order history. Deactivating
+  // hides it from customers and the default admin list immediately, and
+  // "admin/products" above still shows it for an undo.
+  @Auth('ADMIN', 'STAFF')
+  @Delete('products/:id')
+  deleteProduct(@Param('id') id: string) {
+    return this.prisma.product.update({
+      where: { id },
+      data: { isActive: false },
     });
   }
 

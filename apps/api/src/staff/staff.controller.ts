@@ -36,7 +36,11 @@ export class StaffController {
     }
     return this.prisma.user.update({
       where: { id: user.id },
-      data: { role: dto.role, storeId: dto.storeId },
+      data: {
+        role: dto.role,
+        storeId: dto.storeId,
+        ...(dto.name?.trim() && { name: dto.name.trim() }),
+      },
       select: { id: true, name: true, phone: true, role: true, isActive: true },
     });
   }

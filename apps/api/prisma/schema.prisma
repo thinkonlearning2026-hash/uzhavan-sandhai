@@ -99,10 +99,11 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  addresses Address[]
-  orders    Order[]   @relation("CustomerOrders")
-  rider     Rider?
-  shifts    Shift[]
+  addresses    Address[]
+  orders       Order[]   @relation("CustomerOrders")
+  cashierOrders Order[]  @relation("CashierOrders")
+  rider        Rider?
+  shifts       Shift[]
 }
 
 // One-time codes issued for phone login. Short-lived and single-use.
@@ -289,6 +290,11 @@ model Order {
   store         Store         @relation(fields: [storeId], references: [id])
   customerId    String?
   customer      User?         @relation("CustomerOrders", fields: [customerId], references: [id])
+  // Which staff member rang this up at the counter — null for ONLINE orders,
+  // since those have no cashier. Lets the admin dashboard break sales down
+  // per staff member ("counter activity").
+  cashierId     String?
+  cashier       User?         @relation("CashierOrders", fields: [cashierId], references: [id])
   addressId     String?
   address       Address?      @relation(fields: [addressId], references: [id])
   status        OrderStatus   @default(PLACED)
@@ -311,6 +317,7 @@ model Order {
 
   @@index([customerId, placedAt])
   @@index([storeId, status])
+  @@index([cashierId, placedAt])
 }
 
 // A single line item on an order. Name/price/GST are snapshotted at order

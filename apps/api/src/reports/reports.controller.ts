@@ -17,4 +17,14 @@ export class ReportsController {
   ) {
     return this.reports.summary(user, storeId, from, to);
   }
+
+  @Get('by-staff')
+  byStaff(
+    @CurrentUser() user: AuthUser,
+    @Query('storeId') storeId?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.reports.byStaff(user, storeId, from, to);
+  }
 }
