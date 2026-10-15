@@ -23,8 +23,6 @@ function VariantRow({ productId, variant, onSaved }: { productId: string; varian
     label: variant.label,
     unit: variant.unit,
     unitQty: String(variant.unitQty),
-    mrp: String(Number(variant.mrp) / 100),
-    price: String(Number(variant.price) / 100),
     gstPercent: String(variant.gstPercent),
     isWeighed: variant.isWeighed,
     isActive: variant.isActive,
@@ -42,8 +40,6 @@ function VariantRow({ productId, variant, onSaved }: { productId: string; varian
         label: form.label,
         unit: form.unit,
         unitQty: Number(form.unitQty),
-        mrp: Math.round(Number(form.mrp) * 100),
-        price: Math.round(Number(form.price) * 100),
         gstPercent: Number(form.gstPercent),
         isWeighed: form.isWeighed,
         isActive: form.isActive,
@@ -61,6 +57,10 @@ function VariantRow({ productId, variant, onSaved }: { productId: string; varian
   return (
     <div className="rounded-lg border border-gray-100 bg-gray-50 p-3">
       {error && <div className="mb-2"><ErrorBanner message={error} /></div>}
+      <p className="mb-2 text-xs text-gray-500">
+        Price: {formatPaise(variant.price)} · MRP: {formatPaise(variant.mrp)} — update these from the Daily
+        Prices page, not here.
+      </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Input label="Label" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
         <Select label="Unit" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value as Unit })}>
@@ -70,8 +70,6 @@ function VariantRow({ productId, variant, onSaved }: { productId: string; varian
         </Select>
         <Input label="Unit qty" type="number" step="0.001" value={form.unitQty} onChange={(e) => setForm({ ...form, unitQty: e.target.value })} />
         <Input label="GST %" type="number" step="0.01" value={form.gstPercent} onChange={(e) => setForm({ ...form, gstPercent: e.target.value })} />
-        <Input label="MRP (₹)" type="number" step="0.01" value={form.mrp} onChange={(e) => setForm({ ...form, mrp: e.target.value })} />
-        <Input label="Price (₹)" type="number" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
         <Input label="SKU" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
         <Input label="Barcode" value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
       </div>
@@ -140,6 +138,9 @@ function NewVariantForm({ productId, onCreated }: { productId: string; onCreated
   return (
     <div className="rounded-lg border border-dashed border-brand-300 bg-brand-50/40 p-3">
       {error && <div className="mb-2"><ErrorBanner message={error} /></div>}
+      <p className="mb-2 text-xs text-gray-500">
+        Set a starting price here — change it day to day from the Daily Prices page instead.
+      </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Input label="Label" placeholder="e.g. 1kg" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
         <Select label="Unit" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value as Unit })}>
