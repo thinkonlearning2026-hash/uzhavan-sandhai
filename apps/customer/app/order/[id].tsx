@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
+  Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -14,6 +15,7 @@ import { api } from '../../lib/api';
 import { Order } from '../../lib/types';
 import { formatPaise, STATUS_LABELS, STATUS_ORDER } from '../../lib/format';
 import { colors, radius, shadow } from '../../constants/theme';
+import { TrackingMap } from '../../components/TrackingMap';
 
 interface Tracking {
   available: boolean;
@@ -147,9 +149,15 @@ export default function OrderTrackingScreen() {
 
       {order.status === 'OUT_FOR_DELIVERY' && (
         <View style={styles.trackingCard}>
-          {tracking?.available ? (
+          {tracking?.available && tracking.rider ? (
             <>
-              <View style={styles.trackingRow}>
+              {Platform.OS !== 'web' && order.address?.lat != null && order.address?.lng != null && (
+                <TrackingMap
+                  rider={{ lat: tracking.rider.lat, lng: tracking.rider.lng }}
+                  destination={{ lat: order.address.lat, lng: order.address.lng }}
+                />
+              )}
+              <View style={[styles.trackingRow, Platform.OS !== 'web' && { marginTop: 12 }]}>
                 <View style={styles.trackingPulseOuter}>
                   <View style={styles.trackingPulseInner} />
                 </View>

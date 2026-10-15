@@ -1,0 +1,39 @@
+// Converted from app.json to a dynamic config so the Android Google Maps
+// key (needed for the live rider-tracking map) can be read from .env
+// instead of being hardcoded into a file that gets committed. Expo loads
+// .env automatically before this file runs.
+module.exports = {
+  expo: {
+    name: 'Ulavan Santhai',
+    slug: 'ulavan-santhai-customer',
+    version: '1.0.0',
+    orientation: 'portrait',
+    icon: './assets/icon.png',
+    scheme: 'ulavansanthai',
+    userInterfaceStyle: 'light',
+    newArchEnabled: true,
+    plugins: ['expo-router'],
+    ios: {
+      supportsTablet: true,
+    },
+    android: {
+      package: 'com.ulavansanthai.customer',
+      adaptiveIcon: {
+        backgroundColor: '#E6F4FE',
+        foregroundImage: './assets/android-icon-foreground.png',
+        backgroundImage: './assets/android-icon-background.png',
+        monochromeImage: './assets/android-icon-monochrome.png',
+      },
+      predictiveBackGestureEnabled: false,
+      config: {
+        googleMaps: {
+          apiKey: process.env.GOOGLE_MAPS_API_KEY,
+        },
+      },
+    },
+    web: {
+      favicon: './assets/favicon.png',
+      bundler: 'metro',
+    },
+  },
+};
