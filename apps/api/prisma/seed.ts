@@ -314,17 +314,25 @@ async function main() {
   );
 
   // --- Store ---
+  // Coordinates are Dindigul's town center, not the shop's exact pin — the
+  // real address ("near Reliance, Palani Road, Dindigul") wasn't precise
+  // enough to geocode reliably. Correct this via Admin → Stores once the
+  // exact address/coordinates are known; a few hundred meters off doesn't
+  // meaningfully change who's in the service radius below.
   const store = await prisma.store.upsert({
     where: { code: 'MAIN' },
-    // Placeholder address/coordinates — replace with the real shop
-    // location once it's confirmed; the name is real.
     update: { name: 'Ulavan Santhai' },
     create: {
       name: 'Ulavan Santhai',
       code: 'MAIN',
-      address: '100 Ft Road, Indiranagar, Bengaluru, Karnataka 560038',
-      lat: 12.9716,
-      lng: 77.5946,
+      address: 'Palani Road, Dindigul, Tamil Nadu 624001',
+      lat: 10.3673,
+      lng: 77.9803,
+      // Covers Dindigul's main town — no precise municipal boundary is
+      // available in free map data (checked OpenStreetMap: only the much
+      // larger district/taluk boundaries exist), so this radius is the
+      // closest approximation. Tighten/loosen from Admin → Stores once
+      // real-world delivery testing shows it's catching the wrong area.
       serviceRadiusKm: 5,
     },
   });
