@@ -193,7 +193,7 @@ function ProductForm({
   // When editing, re-fetch the product's fresh variant list after an add/edit.
   useEffect(() => {
     if (!savedProduct) return;
-    api.get<Product[]>('/catalog/products').then((res) => {
+    api.get<Product[]>('/catalog/admin/products').then((res) => {
       const fresh = res.data.find((p) => p.id === savedProduct.id);
       if (fresh) setSavedProduct(fresh);
     });
@@ -311,13 +311,14 @@ export default function Products() {
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function load(q?: string) {
     setLoading(true);
     setError(null);
     try {
       const [productsRes, categoriesRes] = await Promise.all([
-        api.get<Product[]>('/catalog/products', { params: q ? { q } : undefined }),
+        api.get<Product[]>('/catalog/admin/products', { params: q ? { q } : undefined }),
         categories.length ? Promise.resolve({ data: categories }) : api.get<Category[]>('/catalog/categories'),
       ]);
       setProducts(productsRes.data);
@@ -326,6 +327,35 @@ export default function Products() {
       setError(apiErrorMessage(err, 'Failed to load products'));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function deleteProduct(product: Product) {
+    if (!confirm(`Delete "${product.name}"? Customers will no longer see it — you can restore it later from here.`)) {
+      return;
+    }
+    setDeletingId(product.id);
+    setError(null);
+    try {
+      await api.delete(`/catalog/products/${product.id}`);
+      load(query || undefined);
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to delete product'));
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  async function restoreProduct(product: Product) {
+    setDeletingId(product.id);
+    setError(null);
+    try {
+      await api.patch(`/catalog/products/${product.id}`, { isActive: true });
+      load(query || undefined);
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to restore product'));
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -417,16 +447,37 @@ export default function Products() {
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Button
-                        variant="secondary"
-                        className="px-3 py-1.5 text-xs"
-                        onClick={() => {
-                          setEditing(p);
-                          setFormOpen(true);
-                        }}
-                      >
-                        Edit
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="secondary"
+                          className="px-3 py-1.5 text-xs"
+                          onClick={() => {
+                            setEditing(p);
+                            setFormOpen(true);
+                          }}
+                        >
+                          Edit
+                        </Button>
+                        {p.isActive ? (
+                          <Button
+                            variant="secondary"
+                            className="px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                            disabled={deletingId === p.id}
+                            onClick={() => deleteProduct(p)}
+                          >
+                            {deletingId === p.id ? 'Deleting…' : 'Delete'}
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="secondary"
+                            className="px-3 py-1.5 text-xs"
+                            disabled={deletingId === p.id}
+                            onClick={() => restoreProduct(p)}
+                          >
+                            {deletingId === p.id ? 'Restoring…' : 'Restore'}
+                          </Button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

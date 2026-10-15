@@ -34,6 +34,9 @@ export interface ProductVariant {
   gstPercent: string | number;
   isWeighed: boolean;
   isActive: boolean;
+  // Only present when /catalog/products was called with a storeId — one row
+  // for that store's stock on this variant.
+  inventory?: { storeId: string; stock: string | number }[];
 }
 
 export interface Product {

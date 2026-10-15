@@ -14,7 +14,17 @@ import {
   Select,
   Spinner,
 } from '../components/ui';
-import { formatDateOnly } from '../lib/format';
+import { formatDateOnly, formatPaise } from '../lib/format';
+
+interface StaffActivityRow {
+  staffId: string;
+  name: string | null;
+  phone: string;
+  orders: number;
+  amount: number;
+}
+
+type ActivityRange = 'today' | 'week';
 
 export default function Staff() {
   const { store } = useMainStore();
@@ -23,10 +33,14 @@ export default function Staff() {
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [phone, setPhone] = useState('');
+  const [name, setName] = useState('');
   const [role, setRole] = useState<StaffRole>('STAFF');
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [activityRange, setActivityRange] = useState<ActivityRange>('today');
+  const [activity, setActivity] = useState<StaffActivityRow[] | null>(null);
+  const [activityLoading, setActivityLoading] = useState(true);
 
   async function load() {
     if (!store) return;
@@ -42,10 +56,32 @@ export default function Staff() {
     }
   }
 
+  async function loadActivity() {
+    if (!store) return;
+    setActivityLoading(true);
+    try {
+      const days = activityRange === 'today' ? 1 : 7;
+      const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+      const res = await api.get<{ staff: StaffActivityRow[] }>('/reports/by-staff', {
+        params: { storeId: store.id, from },
+      });
+      setActivity(res.data.staff);
+    } catch {
+      setActivity(null);
+    } finally {
+      setActivityLoading(false);
+    }
+  }
+
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store?.id]);
+
+  useEffect(() => {
+    loadActivity();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store?.id, activityRange]);
 
   async function createStaff() {
     if (!store) return;
@@ -57,9 +93,10 @@ export default function Staff() {
     setSaving(true);
     setFormError(null);
     try {
-      await api.post('/staff', { phone: digits, role, storeId: store.id });
+      await api.post('/staff', { phone: digits, name: name.trim() || undefined, role, storeId: store.id });
       setFormOpen(false);
       setPhone('');
+      setName('');
       setRole('STAFF');
       load();
     } catch (err) {
@@ -95,6 +132,48 @@ export default function Staff() {
           <ErrorBanner message={error} />
         </div>
       )}
+
+      <Card className="mb-6">
+        <div className="mb-3 flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800">Counter activity</h3>
+            <p className="text-xs text-gray-400">Billing activity per staff member (POS sales only)</p>
+          </div>
+          <div className="flex gap-1 rounded-lg bg-gray-100 p-1 text-xs">
+            <button
+              className={`rounded-md px-2.5 py-1 font-medium ${activityRange === 'today' ? 'bg-white shadow-sm text-gray-800' : 'text-gray-500'}`}
+              onClick={() => setActivityRange('today')}
+            >
+              Today
+            </button>
+            <button
+              className={`rounded-md px-2.5 py-1 font-medium ${activityRange === 'week' ? 'bg-white shadow-sm text-gray-800' : 'text-gray-500'}`}
+              onClick={() => setActivityRange('week')}
+            >
+              Last 7 days
+            </button>
+          </div>
+        </div>
+        {activityLoading ? (
+          <div className="flex h-16 items-center justify-center">
+            <Spinner />
+          </div>
+        ) : !activity || activity.length === 0 ? (
+          <p className="py-3 text-sm text-gray-400">No billing activity in this range yet.</p>
+        ) : (
+          <div className="divide-y divide-gray-50">
+            {activity.map((row) => (
+              <div key={row.staffId} className="flex items-center justify-between py-2.5">
+                <div>
+                  <div className="text-sm font-medium text-gray-800">{row.name || row.phone}</div>
+                  <div className="text-xs text-gray-400">{row.orders} order{row.orders === 1 ? '' : 's'}</div>
+                </div>
+                <div className="text-sm font-semibold text-gray-800">{formatPaise(row.amount)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
 
       <Card className="overflow-hidden">
         {loading ? (
@@ -162,6 +241,12 @@ export default function Staff() {
             maxLength={10}
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+          />
+          <Input
+            label="Name (optional)"
+            placeholder="e.g. Ramesh Kumar"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
           <Select label="Role" value={role} onChange={(e) => setRole(e.target.value as StaffRole)}>
             <option value="STAFF">Staff</option>
