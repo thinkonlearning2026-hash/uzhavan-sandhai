@@ -83,6 +83,30 @@ export default function NewAddressScreen() {
     }
     setLoading(true);
     try {
+      // lat/lng only came from real GPS if "Use my current location" was
+      // used. Otherwise they're still sitting at the generic default
+      // (effectively the shop's own location) — saving that as-is would
+      // make every manually-typed address look like it's right next to the
+      // store: the delivery-area check would always pass, and a rider's
+      // live ETA would be measured against the wrong destination. So for a
+      // manual entry, try to turn the typed address into a real pin first
+      // (device-native, no API key) and only fall back to the default if
+      // that genuinely can't be resolved.
+      let finalLat = lat;
+      let finalLng = lng;
+      if (locationStatus !== 'detected') {
+        try {
+          const query = [line2, landmark, city, pincode].filter(Boolean).join(', ');
+          const [hit] = await Location.geocodeAsync(query);
+          if (hit) {
+            finalLat = hit.latitude;
+            finalLng = hit.longitude;
+          }
+        } catch {
+          // Keep the default — still better than failing the save outright.
+        }
+      }
+
       const created = await api.post<Address>('/addresses', {
         label: label.trim() || undefined,
         line1: line1.trim(),
@@ -90,8 +114,8 @@ export default function NewAddressScreen() {
         landmark: landmark.trim() || undefined,
         city: city.trim(),
         pincode: pincode.trim(),
-        lat,
-        lng,
+        lat: finalLat,
+        lng: finalLng,
         isDefault,
       });
       await selectAddress(created);
