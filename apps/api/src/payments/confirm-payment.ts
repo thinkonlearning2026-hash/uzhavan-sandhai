@@ -32,22 +32,24 @@ export async function confirmRazorpayPayment(
     });
 
     for (const item of payment.order.items) {
-      const qty = item.qty.toNumber();
+      // baseQty, not qty — stock is shared per product (in its base unit)
+      // across pack sizes, not counted per variant. See OrderItem.baseQty.
+      const baseQty = item.baseQty.toNumber();
       await tx.$executeRaw`
         UPDATE "StoreInventory"
-        SET stock = stock - ${qty}, reserved = reserved - ${qty}
-        WHERE "storeId" = ${payment.order.storeId} AND "variantId" = ${item.variantId}
+        SET stock = stock - ${baseQty}, reserved = reserved - ${baseQty}
+        WHERE "storeId" = ${payment.order.storeId} AND "productId" = ${item.productId}
       `;
       const inventory = await tx.storeInventory.findUnique({
         where: {
-          storeId_variantId: { storeId: payment.order.storeId, variantId: item.variantId },
+          storeId_productId: { storeId: payment.order.storeId, productId: item.productId },
         },
       });
       if (inventory) {
         await tx.stockMovement.create({
           data: {
             inventoryId: inventory.id,
-            delta: -qty,
+            delta: -baseQty,
             reason: 'ONLINE_SALE',
             refType: 'Order',
             refId: payment.orderId,

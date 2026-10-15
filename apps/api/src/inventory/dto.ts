@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 import { StockReason } from '@prisma/client';
 
 // Reasons a staff/admin member can manually trigger via this endpoint.
@@ -7,17 +7,29 @@ import { StockReason } from '@prisma/client';
 // itself, not through this DTO.
 export type AdjustReason = 'PURCHASE' | 'ADJUSTMENT' | 'WASTAGE' | 'RETURN';
 
+// Either set the stock to an exact figure (what the admin screens use —
+// "what's actually on the shelf right now") or nudge it by a +/- amount
+// (kept for any caller that genuinely thinks in deltas). Exactly one of
+// the two must be given; validated in the controller since class-validator
+// can't express "exactly one of these fields" declaratively.
 export class AdjustDto {
   @IsString()
-  variantId: string;
+  productId: string;
 
   @IsOptional()
   @IsString()
   storeId?: string;
 
+  @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  delta: number;
+  @Min(0)
+  stock?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  delta?: number;
 
   @IsEnum(['PURCHASE', 'ADJUSTMENT', 'WASTAGE', 'RETURN'])
   reason: AdjustReason;

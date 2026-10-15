@@ -376,20 +376,37 @@ export class OrdersService {
           const store = await tx.store.findUniqueOrThrow({ where: { id: input.storeId } });
 
           const variantIds = input.items.map((item) => item.variantId);
-          const inventories = await tx.storeInventory.findMany({
-            where: { storeId: input.storeId, variantId: { in: variantIds } },
-            include: { variant: { include: { product: true } } },
+          const variants = await tx.productVariant.findMany({
+            where: { id: { in: variantIds } },
+            include: { product: true },
           });
-          const byVariant = new Map(inventories.map((inv) => [inv.variantId, inv]));
+          const variantById = new Map(variants.map((v) => [v.id, v]));
+
+          const productIds = [...new Set(variants.map((v) => v.productId))];
+          const inventories = await tx.storeInventory.findMany({
+            where: { storeId: input.storeId, productId: { in: productIds } },
+          });
+          // Stock is shared per product now, so two lines for different
+          // pack sizes of the same product (e.g. "500g" and "1kg" Tomato in
+          // one cart) must resolve to the same inventory row — each line's
+          // raw UPDATE below still re-checks the current total within this
+          // same transaction, so that's safe even sequentially.
+          const invByProduct = new Map(inventories.map((inv) => [inv.productId, inv]));
 
           let subtotal = 0;
           const itemsToCreate: Prisma.OrderItemCreateWithoutOrderInput[] = [];
 
           for (const line of input.items) {
-            const inv = byVariant.get(line.variantId);
-            if (!inv || !inv.variant.isActive || !inv.isListed) {
+            const variant = variantById.get(line.variantId);
+            const inv = variant && invByProduct.get(variant.productId);
+            if (!variant || !variant.isActive || !inv || !inv.isListed) {
               throw new BadRequestException(`Item not available: ${line.variantId}`);
             }
+
+            // How much of the product's shared (base-unit) stock this line
+            // actually consumes — selling two "500g" packs takes 1kg out of
+            // Tomato's shared kg stock, not "2" out of some 500g-only pool.
+            const baseQty = line.qty * variant.unitQty.toNumber();
 
             // Guard the stock change atomically in the database itself —
             // comparing `stock`/`reserved` against the requested qty has to
@@ -397,35 +414,37 @@ export class OrdersService {
             // concurrent orders could both pass a check done in JS first.
             if (immediateSale) {
               const affected = await tx.$executeRaw`
-                UPDATE "StoreInventory" SET stock = stock - ${line.qty}
-                WHERE id = ${inv.id} AND stock >= ${line.qty}
+                UPDATE "StoreInventory" SET stock = stock - ${baseQty}
+                WHERE id = ${inv.id} AND stock >= ${baseQty}
               `;
               if (affected === 0) {
                 throw new BadRequestException(
-                  `Not enough stock for ${inv.variant.product.name} (${inv.variant.label})`,
+                  `Not enough stock for ${variant.product.name} (${variant.label})`,
                 );
               }
             } else {
               const affected = await tx.$executeRaw`
-                UPDATE "StoreInventory" SET reserved = reserved + ${line.qty}
-                WHERE id = ${inv.id} AND (stock - reserved) >= ${line.qty}
+                UPDATE "StoreInventory" SET reserved = reserved + ${baseQty}
+                WHERE id = ${inv.id} AND (stock - reserved) >= ${baseQty}
               `;
               if (affected === 0) {
                 throw new BadRequestException(
-                  `Not enough stock for ${inv.variant.product.name} (${inv.variant.label})`,
+                  `Not enough stock for ${variant.product.name} (${variant.label})`,
                 );
               }
             }
 
-            const lineTotal = Math.round(inv.variant.price * line.qty);
+            const lineTotal = Math.round(variant.price * line.qty);
             subtotal += lineTotal;
 
             itemsToCreate.push({
-              variant: { connect: { id: inv.variantId } },
-              nameSnapshot: `${inv.variant.product.name} (${inv.variant.label})`,
+              variant: { connect: { id: variant.id } },
+              product: { connect: { id: variant.productId } },
+              nameSnapshot: `${variant.product.name} (${variant.label})`,
               qty: line.qty,
-              unitPrice: inv.variant.price,
-              gstPercent: inv.variant.gstPercent,
+              baseQty,
+              unitPrice: variant.price,
+              gstPercent: variant.gstPercent,
               lineTotal,
             });
 
@@ -433,7 +452,7 @@ export class OrdersService {
               await tx.stockMovement.create({
                 data: {
                   inventoryId: inv.id,
-                  delta: -line.qty,
+                  delta: -baseQty,
                   reason: isPos ? 'POS_SALE' : 'ONLINE_SALE',
                   refType: 'Order',
                   createdBy: input.cashierId ?? input.customerId ?? undefined,
@@ -565,27 +584,31 @@ export class OrdersService {
     );
 
     for (const item of order.items) {
-      const qty = item.qty.toNumber();
+      // baseQty (snapshotted at order time) is how much of the product's
+      // shared stock this line actually took — not item.qty, which is just
+      // "how many packs", and a pack's size could in principle have
+      // changed since.
+      const baseQty = item.baseQty.toNumber();
       if (stockAlreadyDeducted) {
         await tx.$executeRaw`
-          UPDATE "StoreInventory" SET stock = stock + ${qty}
-          WHERE "storeId" = ${order.storeId} AND "variantId" = ${item.variantId}
+          UPDATE "StoreInventory" SET stock = stock + ${baseQty}
+          WHERE "storeId" = ${order.storeId} AND "productId" = ${item.productId}
         `;
       } else {
         await tx.$executeRaw`
-          UPDATE "StoreInventory" SET reserved = reserved - ${qty}
-          WHERE "storeId" = ${order.storeId} AND "variantId" = ${item.variantId}
+          UPDATE "StoreInventory" SET reserved = reserved - ${baseQty}
+          WHERE "storeId" = ${order.storeId} AND "productId" = ${item.productId}
         `;
       }
 
       const inv = await tx.storeInventory.findUnique({
-        where: { storeId_variantId: { storeId: order.storeId, variantId: item.variantId } },
+        where: { storeId_productId: { storeId: order.storeId, productId: item.productId } },
       });
       if (inv) {
         await tx.stockMovement.create({
           data: {
             inventoryId: inv.id,
-            delta: stockAlreadyDeducted ? qty : 0,
+            delta: stockAlreadyDeducted ? baseQty : 0,
             reason: stockAlreadyDeducted ? 'RETURN' : 'RESERVE_RELEASE',
             refType: 'Order',
             refId: order.id,

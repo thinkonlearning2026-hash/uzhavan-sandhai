@@ -58,12 +58,10 @@ export class CatalogController {
         ...(q ? { name: { contains: q, mode: 'insensitive' } } : {}),
       },
       include: {
-        variants: {
-          where: { isActive: true },
-          include: storeId
-            ? { inventory: { where: { storeId } } }
-            : undefined,
-        },
+        variants: { where: { isActive: true } },
+        // Stock lives on the product (shared across its pack sizes), not
+        // the variant — see StoreInventory.
+        ...(storeId ? { inventory: { where: { storeId } } } : {}),
       },
       orderBy: { name: 'asc' },
     });
@@ -161,6 +159,20 @@ export class CatalogController {
     const product = await this.prisma.product.findUnique({ where: { id: productId } });
     if (!product) {
       throw new BadRequestException('Product not found');
+    }
+
+    // Stock is shared across a product's variants in one base unit (see
+    // StoreInventory), so every variant has to use the same Unit — mixing
+    // e.g. a KG variant and a PIECE variant on the same product would make
+    // that shared pool meaningless (0.5 of what, exactly?).
+    const existing = await this.prisma.productVariant.findFirst({
+      where: { productId, isActive: true },
+    });
+    if (existing && existing.unit !== dto.unit) {
+      throw new BadRequestException(
+        `This product's other sizes are all in ${existing.unit}. Stock is shared across a ` +
+          `product's sizes, so every size has to use the same unit — add this as ${existing.unit} instead.`,
+      );
     }
 
     return this.prisma.productVariant.create({

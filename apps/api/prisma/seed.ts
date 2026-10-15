@@ -237,7 +237,6 @@ function variantSpecsFor(item: CatalogItem): { label: string; unit: Unit; unitQt
 // One item seeded deliberately low on stock, so the admin's "low stock
 // only" filter has a real row to show instead of always being empty.
 const LOW_STOCK_KEY = 'leafy-greens';
-const LOW_STOCK_LABEL = '1 bunch';
 const LOW_STOCK_QTY = 3;
 
 // Packaged, non-weighed goods with real GST rates (5%, the actual GST slab
@@ -397,43 +396,47 @@ async function main() {
         where: { productId: product.id, label: spec.label },
       });
 
-      const variant = existing
-        ? await prisma.productVariant.update({
-            where: { id: existing.id },
-            data: {
-              unit: spec.unit,
-              unitQty: spec.unitQty,
-              mrp: Math.round(spec.price * 1.1),
-              price: spec.price,
-              isWeighed: spec.unit === Unit.KG || spec.unit === Unit.LITRE,
-              barcode: existing.barcode ?? nextBarcode(),
-            },
-          })
-        : await prisma.productVariant.create({
-            data: {
-              productId: product.id,
-              label: spec.label,
-              unit: spec.unit,
-              unitQty: spec.unitQty,
-              mrp: Math.round(spec.price * 1.1),
-              price: spec.price,
-              isWeighed: spec.unit === Unit.KG || spec.unit === Unit.LITRE,
-              barcode: nextBarcode(),
-            },
-          });
-
-      const isLowStockRow = item.key === LOW_STOCK_KEY && spec.label === LOW_STOCK_LABEL;
-
-      await prisma.storeInventory.upsert({
-        where: { storeId_variantId: { storeId: store.id, variantId: variant.id } },
-        update: {},
-        create: {
-          storeId: store.id,
-          variantId: variant.id,
-          stock: isLowStockRow ? LOW_STOCK_QTY : 50,
-        },
-      });
+      if (existing) {
+        await prisma.productVariant.update({
+          where: { id: existing.id },
+          data: {
+            unit: spec.unit,
+            unitQty: spec.unitQty,
+            mrp: Math.round(spec.price * 1.1),
+            price: spec.price,
+            isWeighed: spec.unit === Unit.KG || spec.unit === Unit.LITRE,
+            barcode: existing.barcode ?? nextBarcode(),
+          },
+        });
+      } else {
+        await prisma.productVariant.create({
+          data: {
+            productId: product.id,
+            label: spec.label,
+            unit: spec.unit,
+            unitQty: spec.unitQty,
+            mrp: Math.round(spec.price * 1.1),
+            price: spec.price,
+            isWeighed: spec.unit === Unit.KG || spec.unit === Unit.LITRE,
+            barcode: nextBarcode(),
+          },
+        });
+      }
     }
+
+    // Stock is shared across all of a product's pack sizes (one pile of
+    // tomatoes, not a separately-counted pile per pack size) — one
+    // StoreInventory row per product, not per variant.
+    const isLowStockRow = item.key === LOW_STOCK_KEY;
+    await prisma.storeInventory.upsert({
+      where: { storeId_productId: { storeId: store.id, productId: product.id } },
+      update: {},
+      create: {
+        storeId: store.id,
+        productId: product.id,
+        stock: isLowStockRow ? LOW_STOCK_QTY : 50,
+      },
+    });
 
     // A product that's switched selling unit since the last seed (e.g. the
     // old demo "Banana" sold by weight, the real one by piece count) leaves
@@ -479,41 +482,43 @@ async function main() {
       where: { productId: product.id, label: item.label },
     });
 
-    const variant = existing
-      ? await prisma.productVariant.update({
-          where: { id: existing.id },
-          data: {
-            unit: item.unit,
-            unitQty: item.unitQty,
-            mrp: Math.round(item.price * 1.05),
-            price: item.price,
-            gstPercent: item.gstPercent,
-            isWeighed: false,
-            barcode: existing.barcode ?? nextBarcode(),
-            sku: existing.sku ?? `SKU-${slugify(item.name)}`.toUpperCase(),
-          },
-        })
-      : await prisma.productVariant.create({
-          data: {
-            productId: product.id,
-            label: item.label,
-            unit: item.unit,
-            unitQty: item.unitQty,
-            mrp: Math.round(item.price * 1.05),
-            price: item.price,
-            gstPercent: item.gstPercent,
-            isWeighed: false,
-            barcode: nextBarcode(),
-            sku: `SKU-${slugify(item.name)}`.toUpperCase(),
-          },
-        });
+    if (existing) {
+      await prisma.productVariant.update({
+        where: { id: existing.id },
+        data: {
+          unit: item.unit,
+          unitQty: item.unitQty,
+          mrp: Math.round(item.price * 1.05),
+          price: item.price,
+          gstPercent: item.gstPercent,
+          isWeighed: false,
+          barcode: existing.barcode ?? nextBarcode(),
+          sku: existing.sku ?? `SKU-${slugify(item.name)}`.toUpperCase(),
+        },
+      });
+    } else {
+      await prisma.productVariant.create({
+        data: {
+          productId: product.id,
+          label: item.label,
+          unit: item.unit,
+          unitQty: item.unitQty,
+          mrp: Math.round(item.price * 1.05),
+          price: item.price,
+          gstPercent: item.gstPercent,
+          isWeighed: false,
+          barcode: nextBarcode(),
+          sku: `SKU-${slugify(item.name)}`.toUpperCase(),
+        },
+      });
+    }
 
     await prisma.storeInventory.upsert({
-      where: { storeId_variantId: { storeId: store.id, variantId: variant.id } },
+      where: { storeId_productId: { storeId: store.id, productId: product.id } },
       update: {},
       create: {
         storeId: store.id,
-        variantId: variant.id,
+        productId: product.id,
         stock: 50,
       },
     });

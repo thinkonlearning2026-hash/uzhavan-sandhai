@@ -60,19 +60,26 @@ export class ReturnsService {
               lineAmount,
             });
 
+            // How much of the product's shared stock this returned qty is
+            // worth, in the same base unit baseQty was snapshotted in —
+            // e.g. returning 1 of 2 sold "500g" packs restocks 0.5kg, not
+            // "1" of some 500g-only pool that no longer exists as such.
+            const baseQtyPerUnit = orderItem.baseQty.toNumber() / orderItem.qty.toNumber();
+            const restockBaseQty = line.qty * baseQtyPerUnit;
+
             // Restock atomically, then log the movement.
             await tx.$executeRaw`
-              UPDATE "StoreInventory" SET stock = stock + ${line.qty}
-              WHERE "storeId" = ${order.storeId} AND "variantId" = ${orderItem.variantId}
+              UPDATE "StoreInventory" SET stock = stock + ${restockBaseQty}
+              WHERE "storeId" = ${order.storeId} AND "productId" = ${orderItem.productId}
             `;
             const inv = await tx.storeInventory.findUnique({
-              where: { storeId_variantId: { storeId: order.storeId, variantId: orderItem.variantId } },
+              where: { storeId_productId: { storeId: order.storeId, productId: orderItem.productId } },
             });
             if (inv) {
               await tx.stockMovement.create({
                 data: {
                   inventoryId: inv.id,
-                  delta: line.qty,
+                  delta: restockBaseQty,
                   reason: 'RETURN',
                   refType: 'Order',
                   refId: order.id,
