@@ -24,6 +24,7 @@ import { colors, spacing, typography } from '../theme/theme';
 import { formatMoney } from '../utils/format';
 
 const POLL_INTERVAL_MS = 20000;
+const LOCATION_PING_INTERVAL_MS = 25000;
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'HomeList'>;
 
@@ -73,21 +74,22 @@ export default function HomeScreen({ navigation }: Props) {
     }, [loadDeliveries]),
   );
 
+  const getFix = async (): Promise<{ lat?: number; lng?: number }> => {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') return {};
+      const pos = await Location.getCurrentPositionAsync({});
+      return { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    } catch {
+      // Location is a nice-to-have ping, not required to go online.
+      return {};
+    }
+  };
+
   const handleToggleOnline = async (next: boolean) => {
     setTogglingOnline(true);
     try {
-      let lat: number | undefined;
-      let lng: number | undefined;
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status === 'granted') {
-          const pos = await Location.getCurrentPositionAsync({});
-          lat = pos.coords.latitude;
-          lng = pos.coords.longitude;
-        }
-      } catch {
-        // Location is a nice-to-have ping, not required to go online.
-      }
+      const { lat, lng } = next ? await getFix() : {};
       await setOnline({ online: next, lat, lng });
       setIsOnline(next);
       if (next) loadDeliveries();
@@ -97,6 +99,21 @@ export default function HomeScreen({ navigation }: Props) {
       setTogglingOnline(false);
     }
   };
+
+  // Keep the rider's position fresh while they're online, so a customer
+  // watching their delivery sees roughly where the rider actually is right
+  // now instead of wherever they were when they first tapped "online" this
+  // morning. Silent — a failed ping just means the next one tries again.
+  useEffect(() => {
+    if (!online) return;
+    const ping = async () => {
+      const { lat, lng } = await getFix();
+      if (lat == null || lng == null) return;
+      setOnline({ online: true, lat, lng }).catch(() => {});
+    };
+    const interval = setInterval(ping, LOCATION_PING_INTERVAL_MS);
+    return () => clearInterval(interval);
+  }, [online]);
 
   const onRefresh = () => {
     setRefreshing(true);
