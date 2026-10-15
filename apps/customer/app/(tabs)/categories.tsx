@@ -7,6 +7,7 @@ import {
   StyleSheet,
   FlatList,
   ActivityIndicator,
+  useWindowDimensions,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -17,10 +18,24 @@ import { ProductCard } from '../../components/ProductCard';
 import { CartBar } from '../../components/CartBar';
 import { useLocationContext } from '../../lib/location-context';
 
+// Matches styles.sidebar.width below — the category rail is a fixed,
+// always-visible column (same as every Blinkit/Zepto-style app), not a
+// drawer that opens/closes. Product cards need to size themselves around
+// it, not assume the full screen width, or the second column runs off the
+// edge on narrower phones.
+const SIDEBAR_WIDTH = 92;
+const GRID_PADDING = 10;
+const COLUMN_GAP = 10;
+
 export default function CategoriesScreen() {
   const params = useLocalSearchParams<{ categoryId?: string; q?: string }>();
   const router = useRouter();
   const { storeId } = useLocationContext();
+  const { width: screenWidth } = useWindowDimensions();
+  const cardWidth = Math.max(
+    130,
+    (screenWidth - SIDEBAR_WIDTH - GRID_PADDING * 2 - COLUMN_GAP) / 2,
+  );
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(params.categoryId ?? null);
   const [query, setQuery] = useState(params.q ?? '');
@@ -134,7 +149,7 @@ export default function CategoriesScreen() {
               }
               renderItem={({ item }) => (
                 <View style={{ marginBottom: 12 }}>
-                  <ProductCard product={item} width={168} />
+                  <ProductCard product={item} width={cardWidth} style={{ marginRight: 0 }} />
                 </View>
               )}
             />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Product } from '../lib/types';
@@ -9,7 +9,20 @@ import { colors, radius, shadow } from '../constants/theme';
 import { ImagePlaceholder } from './ImagePlaceholder';
 import { QtyStepper } from './QtyStepper';
 
-export function ProductCard({ product, width = 150 }: { product: Product; width?: number }) {
+export function ProductCard({
+  product,
+  width = 150,
+  style,
+}: {
+  product: Product;
+  width?: number;
+  // The default marginRight is meant for horizontal scroll rows (trailing
+  // space is harmless there). A 2-column wrapped grid using
+  // justifyContent: 'space-between' needs that zeroed out, or the margin
+  // adds on top of the computed gap and can push the second column past
+  // the screen edge — pass style={{ marginRight: 0 }} for that case.
+  style?: StyleProp<ViewStyle>;
+}) {
   const router = useRouter();
   const { addItem, setQty, getQty } = useCart();
   const variant = product.variants[0];
@@ -31,7 +44,7 @@ export function ProductCard({ product, width = 150 }: { product: Product; width?
   return (
     <Pressable
       onPress={() => router.push(`/product/${product.slug}`)}
-      style={[styles.card, { width }]}
+      style={[styles.card, { width }, style]}
     >
       <View style={styles.imageWrap}>
         <ImagePlaceholder seed={product.slug} imageUrl={product.imageUrl} size={width - 24} />
