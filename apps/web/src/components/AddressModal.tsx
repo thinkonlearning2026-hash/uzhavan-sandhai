@@ -4,11 +4,11 @@ import { useAddresses, AddressInput } from '../context/AddressContext';
 import { api } from '../lib/api';
 import { ServiceableResult } from '../lib/types';
 
-// Bengaluru coordinates of the single seeded store (MG Road area) — used as
-// a sensible default since there's no Google Maps key configured in this
-// dev environment. The user can still edit lat/lng manually.
-const DEFAULT_LAT = 12.9716;
-const DEFAULT_LNG = 77.5946;
+// Dindigul coordinates near the shop's own address — used as a sensible
+// default since there's no map picker wired up in this web checkout yet.
+// The user can still edit lat/lng manually.
+const DEFAULT_LAT = 10.3558;
+const DEFAULT_LNG = 77.9835;
 
 export function AddressModal({
   open,
@@ -25,7 +25,7 @@ export function AddressModal({
     line1: '',
     line2: '',
     landmark: '',
-    city: 'Bengaluru',
+    city: 'Dindigul',
     pincode: '',
     lat: DEFAULT_LAT,
     lng: DEFAULT_LNG,
@@ -138,8 +138,8 @@ export function AddressModal({
 
           <div className="bg-offwhite rounded-xl p-3 mt-1">
             <p className="text-xs text-gray-500 mb-2">
-              No Google Maps key is configured in this dev environment, so set the location pin
-              manually (defaults to our Bengaluru store area — edit to test out-of-range addresses).
+              No map picker is wired up in this web checkout yet, so set the location pin manually
+              (defaults to our Dindigul store area — edit to test out-of-range addresses).
             </p>
             <div className="flex gap-2">
               <input

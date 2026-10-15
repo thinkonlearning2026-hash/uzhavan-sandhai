@@ -71,7 +71,7 @@ export function HomePage() {
             Fresh vegetables & fruits, delivered in 10 minutes
           </h2>
           <p className="text-white/80 text-sm mt-2">
-            Sourced daily from local farms around Bengaluru — quality guaranteed.
+            Sourced daily from local farms around Dindigul — quality guaranteed.
           </p>
         </div>
       </section>
