@@ -44,7 +44,7 @@ export default function CreditNotePreview({ ret, originalOrderNumber, onClose }:
             className="mx-auto w-[80mm] bg-white p-3 font-mono text-[11px] leading-snug text-black shadow"
           >
             <div className="text-center">
-              <div className="text-sm font-bold">FRESH BASKET</div>
+              <div className="text-sm font-bold">{store?.name || 'Ulavan Santhai'}</div>
               <div>{store?.address || 'Shop address placeholder'}</div>
               {store?.gstin && <div>GSTIN: {store.gstin}</div>}
               {store?.phone && <div>Ph: {store.phone}</div>}

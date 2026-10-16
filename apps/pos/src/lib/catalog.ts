@@ -1,11 +1,23 @@
 import { api } from './api';
-import type { Product, SearchableItem } from './types';
+import type { Product, ProductVariant, SearchableItem } from './types';
 
-// Flattens products -> (product, variant) pairs, one per active variant,
-// for the billing search box. Matches by variant barcode/sku or product
-// name (the API's GET /catalog/products?q= already filters by name; we
-// additionally prefer an exact barcode/sku hit client-side since there's no
-// dedicated barcode-lookup endpoint).
+// Picks the variant to anchor a weighed product's per-kg rate on — prefer
+// an exact "1kg" variant since that's what Daily Prices treats as the
+// reference size (typing its price there is what fills in every other
+// pack size); fall back to whichever active weighed variant sorts first if
+// a product somehow has none (shouldn't normally happen).
+function pickAnchorVariant(variants: ProductVariant[]): ProductVariant {
+  const kgOne = variants.find((v) => v.unit === 'KG' && Number(v.unitQty) === 1);
+  return kgOne ?? variants[0];
+}
+
+// Flattens products into search results for the billing box. Weighed
+// products (vegetables/fruits — sold by however much the customer wants,
+// not a fixed pack) collapse to ONE result per product, priced per kg,
+// since picking "the 500g one" vs "the 1kg one" from a list doesn't make
+// sense when the cashier is about to type the actual weight anyway.
+// Non-weighed products (packaged goods — milk, atta: fixed sizes that
+// can't be changed) still list one result per pack size, same as before.
 export async function searchCatalog(query: string, storeId: string): Promise<SearchableItem[]> {
   const trimmed = query.trim();
   if (!trimmed) return [];
@@ -16,8 +28,14 @@ export async function searchCatalog(query: string, storeId: string): Promise<Sea
 
   const items: SearchableItem[] = [];
   for (const product of products) {
-    for (const variant of product.variants) {
-      if (!variant.isActive) continue;
+    const activeVariants = product.variants.filter((v) => v.isActive);
+    const weighed = activeVariants.filter((v) => v.isWeighed);
+    const packaged = activeVariants.filter((v) => !v.isWeighed);
+
+    if (weighed.length > 0) {
+      items.push({ product, variant: pickAnchorVariant(weighed) });
+    }
+    for (const variant of packaged) {
       items.push({ product, variant });
     }
   }

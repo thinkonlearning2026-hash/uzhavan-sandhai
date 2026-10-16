@@ -10,6 +10,11 @@ interface BillLine {
   key: string; // variantId
   product: SearchableItem['product'];
   variant: SearchableItem['variant'];
+  // Weighed lines (vegetables/fruits) are entered as a weight in grams, not
+  // a pack count — qty below is derived from it. Packaged lines (fixed
+  // sizes like milk's 1L/500ml, which can't be changed) use qty directly,
+  // same as before.
+  weightGrams?: number;
   qty: number;
 }
 
@@ -19,8 +24,22 @@ const PAYMENT_OPTIONS: { label: string; value: PaymentMethod; key: string }[] = 
   { label: 'Card', value: 'CARD_COUNTER', key: 'F9' },
 ];
 
+// How many pack-units of the line's variant the entered weight/qty works
+// out to — this is what actually gets billed and sent to the backend. For
+// a weighed line, e.g. 750g against a "1kg" anchor variant, this is 0.75.
+function effectiveQty(line: BillLine): number {
+  if (line.weightGrams !== undefined) {
+    return line.weightGrams / 1000 / Number(line.variant.unitQty);
+  }
+  return line.qty;
+}
+
 function lineAmount(line: BillLine): number {
-  return Math.round(line.variant.price * line.qty);
+  return Math.round(line.variant.price * effectiveQty(line));
+}
+
+function perKgRate(variant: SearchableItem['variant']): number {
+  return variant.price / Number(variant.unitQty);
 }
 
 export default function Billing() {
@@ -74,11 +93,19 @@ export default function Billing() {
     setLines((prev) => {
       const existing = prev.find((l) => l.key === item.variant.id);
       if (existing) {
+        // A weighed line already on the bill — nothing to increment, the
+        // cashier edits the weight box directly. Just leave it as is.
+        if (item.variant.isWeighed) return prev;
         return prev.map((l) =>
           l.key === item.variant.id ? { ...l, qty: l.qty + 1 } : l,
         );
       }
-      return [...prev, { key: item.variant.id, product: item.product, variant: item.variant, qty: 1 }];
+      const line: BillLine = { key: item.variant.id, product: item.product, variant: item.variant, qty: 1 };
+      // Starts at 0g deliberately, not a default weight — an un-entered
+      // weight should be obvious and block checkout, not silently bill a
+      // guessed amount.
+      if (item.variant.isWeighed) line.weightGrams = 0;
+      return [...prev, line];
     });
     setQuery('');
     setResults([]);
@@ -100,6 +127,12 @@ export default function Billing() {
   function updateQty(key: string, qty: number) {
     setLines((prev) =>
       prev.map((l) => (l.key === key ? { ...l, qty: Math.max(0.001, qty) } : l)),
+    );
+  }
+
+  function updateWeight(key: string, grams: number) {
+    setLines((prev) =>
+      prev.map((l) => (l.key === key ? { ...l, weightGrams: Math.max(0, grams) } : l)),
     );
   }
 
@@ -138,15 +171,21 @@ export default function Billing() {
 
   const totalGst = gstGroups.reduce((s, g) => s + g.tax, 0);
 
+  const unweighedLine = lines.find((l) => l.weightGrams !== undefined && l.weightGrams <= 0);
+
   async function handleSaveAndPrint() {
     if (!store || lines.length === 0 || saving) return;
+    if (unweighedLine) {
+      setError(`Enter a weight for ${unweighedLine.product.name} before saving.`);
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
       const res = await api.post<CreatePosOrderResponse>('/pos/orders', {
         storeId: store.id,
         paymentMethod: payment,
-        items: lines.map((l) => ({ variantId: l.variant.id, qty: l.qty })),
+        items: lines.map((l) => ({ variantId: l.variant.id, qty: effectiveQty(l) })),
       });
       setCompletedOrder(res.order);
       setLines([]);
@@ -214,14 +253,20 @@ export default function Billing() {
                   >
                     <span>
                       <span className="font-semibold">{item.product.name}</span>{' '}
-                      <span className="text-sm text-slate-500">({item.variant.label})</span>
+                      <span className="text-sm text-slate-500">
+                        {item.variant.isWeighed ? '(weigh to order)' : `(${item.variant.label})`}
+                      </span>
                       {idx === 0 && (
                         <span className="ml-2 rounded bg-brand px-1.5 py-0.5 text-xs font-bold text-white">
                           Enter
                         </span>
                       )}
                     </span>
-                    <span className="font-mono font-semibold">Rs. {formatMoney(item.variant.price)}</span>
+                    <span className="font-mono font-semibold">
+                      {item.variant.isWeighed
+                        ? `Rs. ${formatMoney(perKgRate(item.variant))}/kg`
+                        : `Rs. ${formatMoney(item.variant.price)}`}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -248,23 +293,50 @@ export default function Billing() {
                     </td>
                   </tr>
                 )}
-                {lines.map((line) => (
+                {lines.map((line) => {
+                  const isUnweighed = line.weightGrams !== undefined && line.weightGrams <= 0;
+                  return (
                   <tr key={line.key} className="border-t border-slate-100">
                     <td className="px-3 py-2">
                       <div className="font-semibold">{line.product.name}</div>
-                      <div className="text-xs text-slate-500">{line.variant.label}</div>
+                      <div className="text-xs text-slate-500">
+                        {line.weightGrams !== undefined
+                          ? `${effectiveQty(line).toFixed(3)} ${line.variant.unit.toLowerCase()} total`
+                          : line.variant.label}
+                      </div>
                     </td>
                     <td className="px-3 py-2">
-                      <input
-                        type="number"
-                        step={line.variant.isWeighed ? 0.001 : 1}
-                        min={0.001}
-                        value={line.qty}
-                        onChange={(e) => updateQty(line.key, parseFloat(e.target.value) || 0)}
-                        className="w-24 rounded border-2 border-slate-300 px-2 py-1 text-right focus:border-brand focus:outline-none"
-                      />
+                      {line.weightGrams !== undefined ? (
+                        <div className="flex items-center justify-end gap-1">
+                          <input
+                            type="number"
+                            step={1}
+                            min={0}
+                            autoFocus={isUnweighed}
+                            value={line.weightGrams}
+                            onChange={(e) => updateWeight(line.key, parseFloat(e.target.value) || 0)}
+                            className={`w-24 rounded border-2 px-2 py-1 text-right focus:border-brand focus:outline-none ${
+                              isUnweighed ? 'border-red-400 bg-red-50' : 'border-slate-300'
+                            }`}
+                          />
+                          <span className="text-xs text-slate-500">g</span>
+                        </div>
+                      ) : (
+                        <input
+                          type="number"
+                          step={1}
+                          min={0.001}
+                          value={line.qty}
+                          onChange={(e) => updateQty(line.key, parseFloat(e.target.value) || 0)}
+                          className="w-24 rounded border-2 border-slate-300 px-2 py-1 text-right focus:border-brand focus:outline-none"
+                        />
+                      )}
                     </td>
-                    <td className="px-3 py-2 font-mono">{formatMoney(line.variant.price)}</td>
+                    <td className="px-3 py-2 font-mono">
+                      {line.weightGrams !== undefined
+                        ? `${formatMoney(perKgRate(line.variant))}/kg`
+                        : formatMoney(line.variant.price)}
+                    </td>
                     <td className="px-3 py-2 font-mono">
                       {typeof line.variant.gstPercent === 'string'
                         ? line.variant.gstPercent
@@ -284,7 +356,8 @@ export default function Billing() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -306,13 +379,13 @@ export default function Billing() {
               .map((g) => (
                 <div key={g.rate} className="flex justify-between text-sm text-slate-500">
                   <span>GST {g.rate}% (incl.)</span>
-                  <span className="font-mono">Rs. {g.tax.toFixed(2)}</span>
+                  <span className="font-mono">Rs. {formatMoney(g.tax)}</span>
                 </div>
               ))}
             {totalGst > 0 && (
               <div className="flex justify-between text-sm text-slate-500">
                 <span>Total GST (incl.)</span>
-                <span className="font-mono">Rs. {totalGst.toFixed(2)}</span>
+                <span className="font-mono">Rs. {formatMoney(totalGst)}</span>
               </div>
             )}
           </div>
@@ -353,7 +426,7 @@ export default function Billing() {
 
           <button
             onClick={handleSaveAndPrint}
-            disabled={lines.length === 0 || saving}
+            disabled={lines.length === 0 || saving || !!unweighedLine}
             className="mt-auto w-full rounded bg-brand py-4 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-50"
           >
             {saving ? 'Saving...' : `Save & Print — Rs. ${formatMoney(subtotal)}`}
