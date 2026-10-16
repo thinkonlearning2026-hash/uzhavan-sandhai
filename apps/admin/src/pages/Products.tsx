@@ -376,9 +376,12 @@ export default function Products() {
     return (id: string) => map.get(id) ?? '—';
   }, [categories]);
 
+  // Active variants only — a deactivated pack size's old price shouldn't
+  // show up in the range for something that isn't actually for sale.
   function priceRange(product: Product): string {
-    if (product.variants.length === 0) return '—';
-    const prices = product.variants.map((v) => Number(v.price));
+    const active = product.variants.filter((v) => v.isActive);
+    if (active.length === 0) return '—';
+    const prices = active.map((v) => Number(v.price));
     const min = Math.min(...prices);
     const max = Math.max(...prices);
     return min === max ? formatPaise(min) : `${formatPaise(min)} – ${formatPaise(max)}`;
@@ -440,7 +443,14 @@ export default function Products() {
                   <tr key={p.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/60">
                     <td className="px-4 py-3 font-medium text-gray-800">{p.name}</td>
                     <td className="px-4 py-3 text-gray-600">{categoryName(p.categoryId)}</td>
-                    <td className="px-4 py-3 text-gray-500">{p.variants.length}</td>
+                    <td className="px-4 py-3 text-gray-500">
+                      {p.variants.filter((v) => v.isActive).length}
+                      {p.variants.some((v) => !v.isActive) && (
+                        <span className="ml-1 text-xs text-gray-400">
+                          (+{p.variants.filter((v) => !v.isActive).length} inactive)
+                        </span>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-gray-700">{priceRange(p)}</td>
                     <td className="px-4 py-3">
                       <Badge tone={p.isActive ? 'ACTIVE' : 'INACTIVE'}>
