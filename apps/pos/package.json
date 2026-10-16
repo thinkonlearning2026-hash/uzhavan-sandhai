@@ -1,13 +1,18 @@
 {
   "name": "@veg/pos",
   "version": "0.1.0",
+  "description": "Ulavan Santhai POS billing app",
+  "author": "Ulavan Santhai",
   "private": true,
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "electron:dev": "concurrently -k -s first \"vite\" \"wait-on tcp:5176 && electron .\"",
+    "electron:build": "tsc -b && vite build && electron-builder"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -19,10 +24,36 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
+    "concurrently": "^10.0.6",
+    "electron": "44.8.0",
+    "electron-builder": "^26.15.3",
     "playwright": "^1.63.0",
+    "png-to-ico": "^3.0.2",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11"
+    "vite": "^5.4.11",
+    "wait-on": "^9.5.1"
+  },
+  "build": {
+    "appId": "com.ulavansanthai.pos",
+    "productName": "Ulavan Santhai POS",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }
