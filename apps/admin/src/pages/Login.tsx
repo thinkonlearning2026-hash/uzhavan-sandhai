@@ -12,6 +12,9 @@ export default function Login() {
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Only ever set outside production, when there's no real SMS provider —
+  // see AuthService.requestOtp.
+  const [devCode, setDevCode] = useState<string | null>(null);
 
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
@@ -22,8 +25,14 @@ export default function Login() {
     }
     setLoading(true);
     try {
-      await requestOtp(phone);
+      const { devCode: dc } = await requestOtp(phone);
       setStep('otp');
+      if (dc) {
+        setDevCode(dc);
+        setCode(dc);
+      } else {
+        setDevCode(null);
+      }
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not send OTP'));
     } finally {
@@ -79,8 +88,12 @@ export default function Login() {
           <form onSubmit={handleVerifyOtp} className="space-y-4">
             <p className="text-sm text-gray-500">
               Enter the 6-digit code sent to <span className="font-medium text-gray-800">+91 {phone}</span>.
-              In dev, check the API console output for &quot;OTP for {phone}&quot;.
             </p>
+            {devCode && (
+              <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700">
+                No SMS service connected yet — your code ({devCode}) has been filled in below.
+              </p>
+            )}
             <Input
               label="OTP code"
               inputMode="numeric"
@@ -99,6 +112,7 @@ export default function Login() {
                 setStep('phone');
                 setCode('');
                 setError(null);
+                setDevCode(null);
               }}
               className="w-full text-center text-sm text-gray-500 hover:text-gray-700"
             >
