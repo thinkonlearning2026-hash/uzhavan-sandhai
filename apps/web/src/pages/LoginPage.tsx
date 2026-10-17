@@ -15,6 +15,9 @@ export function LoginPage() {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  // Only ever set outside production, when there's no real SMS provider —
+  // see AuthService.requestOtp.
+  const [devCode, setDevCode] = useState<string | null>(null);
 
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
@@ -25,8 +28,14 @@ export function LoginPage() {
     }
     setLoading(true);
     try {
-      await requestOtp(phone);
+      const { devCode: dc } = await requestOtp(phone);
       setStep('otp');
+      if (dc) {
+        setDevCode(dc);
+        setCode(dc);
+      } else {
+        setDevCode(null);
+      }
     } catch (err: any) {
       setError(err.message || 'Could not send OTP');
     } finally {
@@ -82,7 +91,7 @@ export function LoginPage() {
               {loading ? 'Sending…' : 'Send OTP'}
             </button>
             <p className="text-xs text-gray-400 text-center mt-1">
-              No SMS is sent in this dev build — the OTP is printed to the API server console.
+              No SMS service is connected in this dev build — the code will be shown on the next screen.
             </p>
           </form>
         ) : (
@@ -90,6 +99,11 @@ export function LoginPage() {
             <p className="text-sm text-gray-600">
               Enter the 6-digit code sent to <span className="font-semibold">+91 {phone}</span>
             </p>
+            {devCode && (
+              <p className="rounded-xl bg-primary/10 px-3 py-2 text-sm text-primary">
+                No SMS service connected yet — your code ({devCode}) has been filled in below.
+              </p>
+            )}
             <input
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -107,7 +121,10 @@ export function LoginPage() {
             </button>
             <button
               type="button"
-              onClick={() => setStep('phone')}
+              onClick={() => {
+                setStep('phone');
+                setDevCode(null);
+              }}
               className="text-sm text-gray-500 hover:text-primary mt-1"
             >
               ← Change number
