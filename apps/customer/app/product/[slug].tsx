@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../../lib/api';
 import { Product, ProductVariant } from '../../lib/types';
@@ -13,6 +14,7 @@ import { useCart } from '../../lib/cart-context';
 export default function ProductDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { addItem, setQty, getQty } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [selected, setSelected] = useState<ProductVariant | null>(null);
@@ -140,7 +142,7 @@ export default function ProductDetailScreen() {
         </View>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: 14 + insets.bottom }]}>
         <View>
           <Text style={styles.footerLabel}>TOTAL PRICE</Text>
           <Text style={styles.footerPrice}>

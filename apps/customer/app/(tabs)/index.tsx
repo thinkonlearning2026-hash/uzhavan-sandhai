@@ -11,6 +11,7 @@ import {
   Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../../lib/api';
 import { Category, Product } from '../../lib/types';
@@ -30,6 +31,7 @@ const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { storeId, addressLabel, addressSubLabel } = useLocationContext();
   const { user } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -85,7 +87,7 @@ export default function HomeScreen() {
         contentContainerStyle={{ paddingBottom: 120 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
           <View style={styles.brandRow}>
             <View style={styles.brandLeft}>
               <Image source={require('../../assets/brand/icon.png')} style={styles.brandIcon} />

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../lib/auth-context';
 import { ApiError } from '../../lib/api';
 import { colors, radius, shadow } from '../../constants/theme';
@@ -17,6 +18,7 @@ import { confirmAction } from '../../lib/confirm';
 export default function AccountScreen() {
   const { user, logout, updateMe } = useAuth();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [editing, setEditing] = useState(false);
@@ -54,7 +56,7 @@ export default function AccountScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 20 }]}>
         <View style={styles.avatar}>
           <Ionicons name="person" size={30} color={colors.primary} />
         </View>

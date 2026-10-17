@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCart } from '../../lib/cart-context';
 import { useAuth } from '../../lib/auth-context';
@@ -14,6 +15,7 @@ export default function CartScreen() {
   const { lines, subtotal, mrpTotal, setQty, removeItem, itemCount } = useCart();
   const { user } = useAuth();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { couponCode, setCouponCode } = useCartCoupon();
   const [codeDraft, setCodeDraft] = useState(couponCode);
 
@@ -43,7 +45,7 @@ export default function CartScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.headerTitle}>My Cart</Text>
         <Text style={styles.headerCount}>{itemCount} items</Text>
       </View>

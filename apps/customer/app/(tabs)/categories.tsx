@@ -10,6 +10,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../../lib/api';
 import { Category, Product } from '../../lib/types';
@@ -32,6 +33,7 @@ export default function CategoriesScreen() {
   const router = useRouter();
   const { storeId } = useLocationContext();
   const { width: screenWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const cardWidth = Math.max(
     130,
     (screenWidth - SIDEBAR_WIDTH - GRID_PADDING * 2 - COLUMN_GAP) / 2,
@@ -78,7 +80,7 @@ export default function CategoriesScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.title} allowFontScaling={false} numberOfLines={1}>
           Ulavan Santhai
         </Text>

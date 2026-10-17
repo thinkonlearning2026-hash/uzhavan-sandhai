@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api, ApiError } from '../lib/api';
 import { Address, Order, PaymentMethod } from '../lib/types';
@@ -19,6 +20,7 @@ import { colors, radius, shadow } from '../constants/theme';
 
 export default function CheckoutScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { lines, subtotal, clear } = useCart();
   const { couponCode, setCouponCode } = useCartCoupon();
@@ -165,7 +167,7 @@ export default function CheckoutScreen() {
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: 14 + insets.bottom }]}>
         <View>
           <Text style={styles.footerLabel}>ITEM TOTAL</Text>
           <Text style={styles.footerPrice}>{formatPaise(subtotal)}</Text>

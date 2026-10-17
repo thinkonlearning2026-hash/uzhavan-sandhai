@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors } from '../../constants/theme';
 import { useCart } from '../../lib/cart-context';
@@ -41,6 +42,12 @@ function CartIcon({
 }
 
 export default function TabsLayout() {
+  // A hardcoded paddingBottom here used to sit the tab bar's icons/labels
+  // right under the home indicator (iPhone) or gesture bar (Android) —
+  // fine on some devices, clipped on others, since that safe area's size
+  // isn't fixed. Growing the bar by the device's own inset keeps it clear
+  // on every device instead of guessing one number for all of them.
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -50,8 +57,8 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
-          height: 60,
-          paddingBottom: 8,
+          height: 60 + insets.bottom,
+          paddingBottom: 8 + insets.bottom,
           paddingTop: 6,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },

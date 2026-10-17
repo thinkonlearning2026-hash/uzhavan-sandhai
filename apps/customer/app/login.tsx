@@ -11,6 +11,7 @@ import {
   Image,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAuth } from '../lib/auth-context';
 import { ApiError } from '../lib/api';
@@ -20,6 +21,7 @@ const PHONE_REGEX = /^[6-9]\d{9}$/;
 
 export default function LoginScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const { requestOtp, verifyOtp } = useAuth();
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
@@ -82,7 +84,7 @@ export default function LoginScreen() {
       style={{ flex: 1, backgroundColor: colors.bg }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <View style={styles.wrap}>
+      <View style={[styles.wrap, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}>
         <Pressable
           style={styles.closeBtn}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
