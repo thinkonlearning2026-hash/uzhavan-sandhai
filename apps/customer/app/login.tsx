@@ -27,6 +27,9 @@ export default function LoginScreen() {
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Only ever set outside production, when there's no real SMS provider —
+  // see AuthService.requestOtp.
+  const [devCode, setDevCode] = useState<string | null>(null);
 
   const sendOtp = async () => {
     setError('');
@@ -36,8 +39,14 @@ export default function LoginScreen() {
     }
     setLoading(true);
     try {
-      await requestOtp(phone);
+      const { devCode: dc } = await requestOtp(phone);
       setStep('otp');
+      if (dc) {
+        setDevCode(dc);
+        setCode(dc);
+      } else {
+        setDevCode(null);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not send OTP. Try again.');
     } finally {
@@ -116,10 +125,11 @@ export default function LoginScreen() {
           ) : (
             <>
               <Text style={styles.label}>Enter the OTP sent to +91 {phone}</Text>
-              <Text style={styles.hint}>
-                Dev mode: no SMS is sent — check the API server console/log for a line like
-                "OTP for {phone}: XXXXXX".
-              </Text>
+              {devCode && (
+                <Text style={styles.hint}>
+                  No SMS service connected yet — your code ({devCode}) has been filled in below.
+                </Text>
+              )}
               <TextInput
                 style={styles.otpInput}
                 keyboardType="number-pad"
@@ -137,7 +147,13 @@ export default function LoginScreen() {
                   <Text style={styles.ctaText}>Verify &amp; Continue</Text>
                 )}
               </Pressable>
-              <Pressable onPress={() => setStep('phone')} style={{ marginTop: 14 }}>
+              <Pressable
+                onPress={() => {
+                  setStep('phone');
+                  setDevCode(null);
+                }}
+                style={{ marginTop: 14 }}
+              >
                 <Text style={styles.changeNumber}>Change number</Text>
               </Pressable>
             </>
