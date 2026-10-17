@@ -5,7 +5,9 @@ import type { AuthUserInfo } from './types';
 interface AuthContextValue {
   user: AuthUserInfo | null;
   token: string | null;
-  requestOtp: (phone: string) => Promise<void>;
+  // Returns the dev-mode OTP code when there's no real SMS provider wired
+  // in (never set in production) — see AuthService.requestOtp.
+  requestOtp: (phone: string) => Promise<{ devCode?: string }>;
   verifyOtp: (phone: string, code: string) => Promise<void>;
   logout: () => void;
 }
@@ -21,7 +23,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       token,
       requestOtp: async (phone: string) => {
-        await api.post('/auth/otp/request', { phone });
+        const res = await api.post<{ sent: true; devCode?: string }>('/auth/otp/request', { phone });
+        return { devCode: res.devCode };
       },
       verifyOtp: async (phone: string, code: string) => {
         const res = await api.post<{ token: string; user: AuthUserInfo }>('/auth/otp/verify', {

@@ -14,6 +14,9 @@ export default function Login() {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Only ever set outside production, when there's no real SMS provider —
+  // see AuthService.requestOtp.
+  const [devCode, setDevCode] = useState<string | null>(null);
 
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
@@ -24,8 +27,14 @@ export default function Login() {
     }
     setBusy(true);
     try {
-      await requestOtp(phone);
+      const { devCode: dc } = await requestOtp(phone);
       setStep('otp');
+      if (dc) {
+        setDevCode(dc);
+        setCode(dc);
+      } else {
+        setDevCode(null);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not send OTP. Is the API running?');
     } finally {
@@ -80,7 +89,7 @@ export default function Login() {
               {busy ? 'Sending OTP...' : 'Send OTP'}
             </button>
             <p className="text-center text-xs text-slate-400">
-              Dev: use 9999999999. The OTP prints to the API server console.
+              Dev: use 9999999999. No SMS is connected — the code will be shown on the next screen.
             </p>
           </form>
         )}
@@ -91,6 +100,11 @@ export default function Login() {
               <label className="mb-1 block text-sm font-semibold text-slate-700">
                 Enter the 6-digit OTP sent to {phone}
               </label>
+              {devCode && (
+                <p className="mb-2 rounded bg-brand/10 px-3 py-2 text-xs font-semibold text-brand-dark">
+                  No SMS service connected yet — your code ({devCode}) has been filled in below.
+                </p>
+              )}
               <input
                 type="text"
                 inputMode="numeric"
@@ -115,6 +129,7 @@ export default function Login() {
                 setStep('phone');
                 setCode('');
                 setError(null);
+                setDevCode(null);
               }}
               className="w-full text-sm font-semibold text-slate-500 hover:underline"
             >
