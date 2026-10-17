@@ -1,4 +1,5 @@
 import { formatMoney, formatQty } from '../lib/money';
+import { displayNameSnapshot } from '../lib/names';
 import type { ReturnRecord } from '../lib/types';
 import { useStore } from '../lib/store';
 
@@ -90,7 +91,7 @@ export default function CreditNotePreview({ ret, originalOrderNumber, onClose }:
             <div className="my-1 border-t border-dashed border-black" />
             {ret.items.map((item) => (
               <div key={item.id} className="grid grid-cols-[1fr_auto_auto_auto] gap-x-1">
-                <span className="truncate">{item.orderItem.nameSnapshot}</span>
+                <span className="truncate">{displayNameSnapshot(item.orderItem.nameSnapshot)}</span>
                 <span className="text-right">{formatQty(item.qty)}</span>
                 <span className="text-right">{formatMoney(item.orderItem.unitPrice)}</span>
                 <span className="text-right">{formatMoney(item.lineAmount)}</span>

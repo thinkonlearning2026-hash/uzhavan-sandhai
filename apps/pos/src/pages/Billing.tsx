@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '../lib/api';
 import { searchCatalog } from '../lib/catalog';
 import { formatMoney } from '../lib/money';
+import { displayName } from '../lib/names';
 import { useStore } from '../lib/store';
 import type { CreatePosOrderResponse, Order, PaymentMethod, SearchableItem } from '../lib/types';
 import ReceiptPreview from '../components/ReceiptPreview';
@@ -10,11 +11,11 @@ interface BillLine {
   key: string; // variantId
   product: SearchableItem['product'];
   variant: SearchableItem['variant'];
-  // Weighed lines (vegetables/fruits) are entered as a weight in grams, not
-  // a pack count — qty below is derived from it. Packaged lines (fixed
-  // sizes like milk's 1L/500ml, which can't be changed) use qty directly,
-  // same as before.
-  weightGrams?: number;
+  // Weighed lines (vegetables/fruits) are entered as a weight in kg, not a
+  // pack count — qty below is derived from it. Packaged lines (fixed sizes
+  // like milk's 1L/500ml, which can't be changed) use qty directly, same
+  // as before.
+  weightKg?: number;
   qty: number;
 }
 
@@ -26,10 +27,10 @@ const PAYMENT_OPTIONS: { label: string; value: PaymentMethod; key: string }[] = 
 
 // How many pack-units of the line's variant the entered weight/qty works
 // out to — this is what actually gets billed and sent to the backend. For
-// a weighed line, e.g. 750g against a "1kg" anchor variant, this is 0.75.
+// a weighed line, e.g. 0.75kg against a "1kg" anchor variant, this is 0.75.
 function effectiveQty(line: BillLine): number {
-  if (line.weightGrams !== undefined) {
-    return line.weightGrams / 1000 / Number(line.variant.unitQty);
+  if (line.weightKg !== undefined) {
+    return line.weightKg / Number(line.variant.unitQty);
   }
   return line.qty;
 }
@@ -101,10 +102,10 @@ export default function Billing() {
         );
       }
       const line: BillLine = { key: item.variant.id, product: item.product, variant: item.variant, qty: 1 };
-      // Starts at 0g deliberately, not a default weight — an un-entered
+      // Starts at 0kg deliberately, not a default weight — an un-entered
       // weight should be obvious and block checkout, not silently bill a
       // guessed amount.
-      if (item.variant.isWeighed) line.weightGrams = 0;
+      if (item.variant.isWeighed) line.weightKg = 0;
       return [...prev, line];
     });
     setQuery('');
@@ -130,9 +131,9 @@ export default function Billing() {
     );
   }
 
-  function updateWeight(key: string, grams: number) {
+  function updateWeight(key: string, kg: number) {
     setLines((prev) =>
-      prev.map((l) => (l.key === key ? { ...l, weightGrams: Math.max(0, grams) } : l)),
+      prev.map((l) => (l.key === key ? { ...l, weightKg: Math.max(0, kg) } : l)),
     );
   }
 
@@ -171,12 +172,12 @@ export default function Billing() {
 
   const totalGst = gstGroups.reduce((s, g) => s + g.tax, 0);
 
-  const unweighedLine = lines.find((l) => l.weightGrams !== undefined && l.weightGrams <= 0);
+  const unweighedLine = lines.find((l) => l.weightKg !== undefined && l.weightKg <= 0);
 
   async function handleSaveAndPrint() {
     if (!store || lines.length === 0 || saving) return;
     if (unweighedLine) {
-      setError(`Enter a weight for ${unweighedLine.product.name} before saving.`);
+      setError(`Enter a weight for ${displayName(unweighedLine.product.name)} before saving.`);
       return;
     }
     setSaving(true);
@@ -252,7 +253,7 @@ export default function Billing() {
                     }`}
                   >
                     <span>
-                      <span className="font-semibold">{item.product.name}</span>{' '}
+                      <span className="font-semibold">{displayName(item.product.name)}</span>{' '}
                       <span className="text-sm text-slate-500">
                         {item.variant.isWeighed ? '(weigh to order)' : `(${item.variant.label})`}
                       </span>
@@ -294,32 +295,32 @@ export default function Billing() {
                   </tr>
                 )}
                 {lines.map((line) => {
-                  const isUnweighed = line.weightGrams !== undefined && line.weightGrams <= 0;
+                  const isUnweighed = line.weightKg !== undefined && line.weightKg <= 0;
                   return (
                   <tr key={line.key} className="border-t border-slate-100">
                     <td className="px-3 py-2">
-                      <div className="font-semibold">{line.product.name}</div>
+                      <div className="font-semibold">{displayName(line.product.name)}</div>
                       <div className="text-xs text-slate-500">
-                        {line.weightGrams !== undefined
+                        {line.weightKg !== undefined
                           ? `${effectiveQty(line).toFixed(3)} ${line.variant.unit.toLowerCase()} total`
                           : line.variant.label}
                       </div>
                     </td>
                     <td className="px-3 py-2">
-                      {line.weightGrams !== undefined ? (
+                      {line.weightKg !== undefined ? (
                         <div className="flex items-center justify-end gap-1">
                           <input
                             type="number"
-                            step={1}
+                            step={0.001}
                             min={0}
                             autoFocus={isUnweighed}
-                            value={line.weightGrams}
+                            value={line.weightKg}
                             onChange={(e) => updateWeight(line.key, parseFloat(e.target.value) || 0)}
                             className={`w-24 rounded border-2 px-2 py-1 text-right focus:border-brand focus:outline-none ${
                               isUnweighed ? 'border-red-400 bg-red-50' : 'border-slate-300'
                             }`}
                           />
-                          <span className="text-xs text-slate-500">g</span>
+                          <span className="text-xs text-slate-500">kg</span>
                         </div>
                       ) : (
                         <input
@@ -333,7 +334,7 @@ export default function Billing() {
                       )}
                     </td>
                     <td className="px-3 py-2 font-mono">
-                      {line.weightGrams !== undefined
+                      {line.weightKg !== undefined
                         ? `${formatMoney(perKgRate(line.variant))}/kg`
                         : formatMoney(line.variant.price)}
                     </td>

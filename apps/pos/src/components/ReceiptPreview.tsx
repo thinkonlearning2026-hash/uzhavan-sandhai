@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { formatMoney, formatQty } from '../lib/money';
+import { displayNameSnapshot } from '../lib/names';
 import type { Order } from '../lib/types';
 import { useStore } from '../lib/store';
 
@@ -99,7 +100,7 @@ export default function ReceiptPreview({ order, onClose }: Props) {
             <div className="my-1 border-t border-dashed border-black" />
             {order.items.map((item) => (
               <div key={item.id} className="grid grid-cols-[1fr_auto_auto_auto] gap-x-1">
-                <span className="truncate">{item.nameSnapshot}</span>
+                <span className="truncate">{displayNameSnapshot(item.nameSnapshot)}</span>
                 <span className="text-right">{formatQty(item.qty)}</span>
                 <span className="text-right">{formatMoney(item.unitPrice)}</span>
                 <span className="text-right">{formatMoney(item.lineTotal)}</span>

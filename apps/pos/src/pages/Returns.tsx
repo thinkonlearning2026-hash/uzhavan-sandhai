@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '../lib/api';
 import { formatMoney, formatQty } from '../lib/money';
+import { displayNameSnapshot } from '../lib/names';
 import { useStore } from '../lib/store';
 import type { PaymentMethod, ReturnLookupOrder, ReturnRecord, ReturnableOrderItem } from '../lib/types';
 import CreditNotePreview from '../components/CreditNotePreview';
@@ -264,7 +265,7 @@ export default function Returns() {
                               />
                             </td>
                             <td className="px-3 py-2">
-                              <div className="font-semibold">{r.item.nameSnapshot}</div>
+                              <div className="font-semibold">{displayNameSnapshot(r.item.nameSnapshot)}</div>
                               <div className="text-xs text-slate-500">
                                 Rs. {formatMoney(r.item.unitPrice)} each
                               </div>
