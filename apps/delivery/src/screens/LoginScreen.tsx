@@ -25,6 +25,10 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(false);
+  // Only ever set outside production, when there's no real SMS provider —
+  // see AuthService.requestOtp. Lets dev/staging logins work without
+  // anyone having to go find the API server's own console window.
+  const [devCode, setDevCode] = useState<string | null>(null);
 
   const handleRequestOtp = async () => {
     setError(null);
@@ -34,10 +38,16 @@ export default function LoginScreen() {
     }
     setLoading(true);
     try {
-      await requestOtp(phone);
+      const res = await requestOtp(phone);
       setStep('otp');
       setCooldown(true);
       setTimeout(() => setCooldown(false), 30000);
+      if (res.devCode) {
+        setDevCode(res.devCode);
+        setCode(res.devCode);
+      } else {
+        setDevCode(null);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong');
     } finally {
@@ -105,10 +115,12 @@ export default function LoginScreen() {
         ) : (
           <View style={styles.form}>
             <Text style={typography.h3}>Enter the code</Text>
-            <Text style={styles.helper}>
-              Sent to +91 {phone}. In dev mode, check the API server console log for the
-              code.
-            </Text>
+            <Text style={styles.helper}>Sent to +91 {phone}.</Text>
+            {devCode && (
+              <Text style={styles.devCodeNote}>
+                No SMS service connected yet — your code ({devCode}) has been filled in below.
+              </Text>
+            )}
             <TextInput
               style={styles.otpInput}
               placeholder="6-digit code"
@@ -133,6 +145,7 @@ export default function LoginScreen() {
                 setStep('phone');
                 setCode('');
                 setError(null);
+                setDevCode(null);
               }}
               style={{ marginTop: spacing.sm }}
             />
@@ -151,6 +164,14 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.body, color: colors.textMuted, marginTop: 4 },
   form: { gap: spacing.md },
   helper: { ...typography.small, marginBottom: spacing.sm },
+  devCodeNote: {
+    ...typography.small,
+    color: colors.primaryDark,
+    backgroundColor: colors.primaryLight,
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+    marginBottom: spacing.sm,
+  },
   phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -2,7 +2,9 @@ import { api } from './client';
 import type { Delivery, User } from '../types/api';
 
 export function requestOtp(phone: string) {
-  return api.post<{ sent: true }>('/auth/otp/request', { phone });
+  // devCode is only ever present outside production (no real SMS provider
+  // is wired in yet) — see AuthService.requestOtp.
+  return api.post<{ sent: true; devCode?: string }>('/auth/otp/request', { phone });
 }
 
 export function verifyOtp(phone: string, code: string) {
