@@ -139,18 +139,32 @@ export class CatalogController {
     });
   }
 
-  // "Delete" deactivates rather than removes the row — past orders still
-  // reference this product's variants (OrderItem has no cascade), so a real
-  // delete would either fail or silently corrupt order history. Deactivating
-  // hides it from customers and the default admin list immediately, and
-  // "admin/products" above still shows it for an undo.
+  // A product that was never actually ordered is genuinely gone when
+  // deleted — nothing references it, so there's nothing a real delete
+  // could corrupt. One that HAS order history gets deactivated instead
+  // (same as before): a real delete would either fail outright (OrderItem
+  // restricts deleting its product) or, if forced, silently erase real
+  // sales history. Either way the response says which happened so the
+  // admin UI can tell the two apart instead of guessing.
   @Auth('ADMIN', 'STAFF')
   @Delete('products/:id')
-  deleteProduct(@Param('id') id: string) {
-    return this.prisma.product.update({
-      where: { id },
-      data: { isActive: false },
-    });
+  async deleteProduct(@Param('id') id: string) {
+    const orderCount = await this.prisma.orderItem.count({ where: { productId: id } });
+
+    if (orderCount > 0) {
+      const product = await this.prisma.product.update({
+        where: { id },
+        data: { isActive: false },
+      });
+      return { ...product, hardDeleted: false };
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.stockMovement.deleteMany({ where: { inventory: { productId: id } } }),
+      this.prisma.storeInventory.deleteMany({ where: { productId: id } }),
+      this.prisma.product.delete({ where: { id } }), // cascades to its ProductVariant(s)
+    ]);
+    return { id, hardDeleted: true };
   }
 
   @Auth('ADMIN', 'STAFF')
