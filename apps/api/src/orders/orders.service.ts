@@ -101,7 +101,11 @@ export class OrdersService {
       throw new BadRequestException('Invalid payment method for a counter sale');
     }
     const storeId = this.resolveStore(user, dto.storeId);
-    const customer = await this.findOrCreateCustomer(dto.customerPhone, dto.customerName);
+    const customer = await this.findOrCreateCustomer(
+      dto.customerPhone,
+      dto.customerName,
+      dto.customerAddress,
+    );
     return this.createOrder({
       storeId,
       source: OrderSource.POS,
@@ -116,23 +120,29 @@ export class OrdersService {
 
   // Counter sales key customers by phone number, not login — most
   // walk-in customers have never logged into the customer app. A repeat
-  // number just reattaches to their existing account and history.
-  private async findOrCreateCustomer(phone: string, name?: string) {
+  // number just reattaches to their existing account and history; the
+  // name/address typed in at the counter only fills in whatever that
+  // account doesn't already have on file, so an old record never gets
+  // silently overwritten by a one-off typo.
+  private async findOrCreateCustomer(phone: string, name: string, address: string) {
     const existing = await this.prisma.user.findUnique({ where: { phone } });
     if (!existing) {
-      return this.prisma.user.create({ data: { phone, name: name || undefined, role: Role.CUSTOMER } });
+      return this.prisma.user.create({
+        data: { phone, name, address, role: Role.CUSTOMER },
+      });
     }
-    if (name && !existing.name) {
-      return this.prisma.user.update({ where: { id: existing.id }, data: { name } });
-    }
-    return existing;
+    const patch: { name?: string; address?: string } = {};
+    if (!existing.name) patch.name = name;
+    if (!existing.address) patch.address = address;
+    if (Object.keys(patch).length === 0) return existing;
+    return this.prisma.user.update({ where: { id: existing.id }, data: patch });
   }
 
-  // Lets the POS auto-fill a repeat customer's name as soon as the cashier
-  // finishes typing their phone number.
+  // Lets the POS auto-fill a repeat customer's name/address as soon as the
+  // cashier finishes typing their phone number.
   async lookupCustomer(phone: string) {
     const user = await this.prisma.user.findUnique({ where: { phone } });
-    return user ? { name: user.name, phone: user.phone } : null;
+    return user ? { name: user.name, phone: user.phone, address: user.address } : null;
   }
 
   async list(user: AuthUser, filters: { status?: string; storeId?: string }) {

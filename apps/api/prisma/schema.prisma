@@ -87,6 +87,11 @@ model User {
   phone     String   @unique
   name      String?
   email     String?
+  // A free-text address note taken at the POS counter — not the same as
+  // the structured, geocoded `addresses` below (those are for online
+  // delivery); this is just "where does this customer live", for the
+  // shop's own records.
+  address   String?
   role      Role     @default(CUSTOMER)
   storeId   String?
   store     Store?   @relation(fields: [storeId], references: [id])

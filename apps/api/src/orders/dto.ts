@@ -66,9 +66,13 @@ export class CreatePosOrderDto {
   @Matches(/^[6-9]\d{9}$/, { message: 'Enter a valid 10-digit Indian mobile number' })
   customerPhone: string;
 
-  @IsOptional()
   @IsString()
-  customerName?: string;
+  @Matches(/\S/, { message: 'Enter the customer’s name' })
+  customerName: string;
+
+  @IsString()
+  @Matches(/\S/, { message: 'Enter the customer’s address' })
+  customerAddress: string;
 }
 
 export class UpdateOrderStatusDto {
