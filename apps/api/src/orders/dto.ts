@@ -7,6 +7,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Matches,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -59,6 +60,15 @@ export class CreatePosOrderDto {
   @IsOptional()
   @IsString()
   couponCode?: string;
+
+  // Every counter sale is tied to a customer now, so repeat buyers build up
+  // real order history instead of every bill being an anonymous walk-in.
+  @Matches(/^[6-9]\d{9}$/, { message: 'Enter a valid 10-digit Indian mobile number' })
+  customerPhone: string;
+
+  @IsOptional()
+  @IsString()
+  customerName?: string;
 }
 
 export class UpdateOrderStatusDto {

@@ -5,7 +5,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { OrderSource, OrderStatus, PaymentMethod, Prisma } from '@prisma/client';
+import { OrderSource, OrderStatus, PaymentMethod, Prisma, Role } from '@prisma/client';
 import { randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/roles';
@@ -101,16 +101,38 @@ export class OrdersService {
       throw new BadRequestException('Invalid payment method for a counter sale');
     }
     const storeId = this.resolveStore(user, dto.storeId);
+    const customer = await this.findOrCreateCustomer(dto.customerPhone, dto.customerName);
     return this.createOrder({
       storeId,
       source: OrderSource.POS,
-      customerId: null,
+      customerId: customer.id,
       addressId: null,
       items: dto.items,
       paymentMethod: dto.paymentMethod,
       couponCode: dto.couponCode,
       cashierId: user.id,
     });
+  }
+
+  // Counter sales key customers by phone number, not login — most
+  // walk-in customers have never logged into the customer app. A repeat
+  // number just reattaches to their existing account and history.
+  private async findOrCreateCustomer(phone: string, name?: string) {
+    const existing = await this.prisma.user.findUnique({ where: { phone } });
+    if (!existing) {
+      return this.prisma.user.create({ data: { phone, name: name || undefined, role: Role.CUSTOMER } });
+    }
+    if (name && !existing.name) {
+      return this.prisma.user.update({ where: { id: existing.id }, data: { name } });
+    }
+    return existing;
+  }
+
+  // Lets the POS auto-fill a repeat customer's name as soon as the cashier
+  // finishes typing their phone number.
+  async lookupCustomer(phone: string) {
+    const user = await this.prisma.user.findUnique({ where: { phone } });
+    return user ? { name: user.name, phone: user.phone } : null;
   }
 
   async list(user: AuthUser, filters: { status?: string; storeId?: string }) {
@@ -515,7 +537,7 @@ export class OrdersService {
                 },
               },
             },
-            include: { items: true, payments: true },
+            include: { items: true, payments: true, customer: true },
           });
 
           // In-store sales are handed over at the counter; there's nothing

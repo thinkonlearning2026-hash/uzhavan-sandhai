@@ -27,6 +27,14 @@ export class OrdersController {
     return this.orders.createPos(user, dto);
   }
 
+  // Auto-fills a repeat customer's name in the POS as soon as their phone
+  // number is entered, so the cashier doesn't have to ask every visit.
+  @Auth('ADMIN', 'STAFF', 'BILLING')
+  @Get('pos/customers/lookup')
+  lookupCustomer(@Query('phone') phone: string) {
+    return this.orders.lookupCustomer(phone);
+  }
+
   @Auth()
   @Get('orders')
   list(
