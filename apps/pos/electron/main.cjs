@@ -38,11 +38,21 @@ function createWindow() {
     return { action: 'deny' };
   });
 
+  // The hidden menu bar normally carries the Ctrl+Shift+I/F12 devtools
+  // accelerator — wire it up directly so it still works without that menu.
+  win.webContents.on('before-input-event', (_event, input) => {
+    const toggle =
+      input.key === 'F12' || (input.control && input.shift && input.key.toUpperCase() === 'I');
+    if (toggle) win.webContents.toggleDevTools();
+  });
+
   if (app.isPackaged) {
     win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
   } else {
     win.loadURL(DEV_SERVER_URL);
-    win.webContents.openDevTools({ mode: 'detach' });
+    // Press Ctrl+Shift+I to open this manually if something needs
+    // debugging — auto-opening it on every launch just looks like the
+    // app is broken to anyone not expecting a code panel.
   }
 }
 
