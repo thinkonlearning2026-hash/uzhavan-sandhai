@@ -182,6 +182,9 @@ export interface Coupon {
   usageLimit: number | null;
   usedCount: number;
   isActive: boolean;
+  bannerImageUrl: string | null;
+  bannerTitle: string | null;
+  bannerSubtitle: string | null;
 }
 
 export type StaffRole = 'STAFF' | 'BILLING';

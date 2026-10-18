@@ -2,6 +2,11 @@ import axios, { AxiosError } from 'axios';
 
 export const API_BASE = 'http://localhost:3000/api';
 
+// Uploaded files (banner images etc.) come back as root-relative urls
+// like "/uploads/xyz.jpg" — this is what they get prefixed with to load
+// in an <img> tag.
+export const SERVER_ORIGIN = API_BASE.replace(/\/api$/, '');
+
 export const api = axios.create({
   baseURL: API_BASE,
 });
