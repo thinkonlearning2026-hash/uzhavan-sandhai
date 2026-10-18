@@ -4,6 +4,11 @@ dist
 .turbo
 *.log
 
+# User-uploaded files (banner images etc.) — stored on local disk in dev;
+# never committed, same as any other runtime data.
+apps/api/uploads/*
+!apps/api/uploads/.gitkeep
+
 # Git worktrees for parallel per-app sessions — see WORKTREES.md.
 # Each one is its own full checkout on its own branch; keep them out of
 # the main repo's status/diffs.

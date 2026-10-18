@@ -1,7 +1,9 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
+import { join } from 'node:path';
 import { AppModule } from './app.module';
 
 // Refuse to boot in production with the placeholder secret from
@@ -22,10 +24,26 @@ async function bootstrap() {
 
   // rawBody is needed to verify the Razorpay webhook's HMAC signature,
   // which has to be computed over the exact raw request bytes.
-  const app = await NestFactory.create(AppModule, { rawBody: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
 
   app.setGlobalPrefix('api');
   app.use(helmet());
+
+  // Uploaded images (banner photos etc.) — served outside the /api JSON
+  // namespace since these are plain files, not API responses. Each app
+  // (admin web, customer phone) prefixes the root-relative url it gets
+  // back from POST /api/uploads/image with its own already-configured API
+  // host, so this never bakes in a hostname like "localhost" that a
+  // physical phone on the network couldn't reach.
+  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
+    prefix: '/uploads',
+    setHeaders: (res) => {
+      // helmet() above defaults this to same-origin, which would block the
+      // admin web app (a different origin from the API) from embedding
+      // these images directly in an <img> tag.
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    },
+  });
 
   // Only the known front ends may call this API — not enableCors()'s
   // default of "anyone". CORS_ORIGINS is a comma-separated allowlist;

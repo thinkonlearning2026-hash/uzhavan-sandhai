@@ -295,6 +295,13 @@ model Coupon {
   usedCount    Int      @default(0)
   isActive     Boolean  @default(true)
 
+  // Customizes the customer app's launch banner when this is the active
+  // coupon it's advertising — all optional, falling back to an
+  // auto-generated description of the discount when unset.
+  bannerImageUrl String?
+  bannerTitle    String?
+  bannerSubtitle String?
+
   orders Order[]
 }
 

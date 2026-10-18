@@ -47,6 +47,18 @@ export class CreateCouponDto {
   @IsInt()
   @Min(1)
   usageLimit?: number;
+
+  @IsOptional()
+  @IsString()
+  bannerImageUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  bannerTitle?: string;
+
+  @IsOptional()
+  @IsString()
+  bannerSubtitle?: string;
 }
 
 export class UpdateCouponDto {
@@ -69,4 +81,16 @@ export class UpdateCouponDto {
   @IsInt()
   @Min(1)
   usageLimit?: number;
+
+  @IsOptional()
+  @IsString()
+  bannerImageUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  bannerTitle?: string;
+
+  @IsOptional()
+  @IsString()
+  bannerSubtitle?: string;
 }
