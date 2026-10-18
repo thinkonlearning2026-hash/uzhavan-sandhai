@@ -8,6 +8,7 @@ import {
   Card,
   EmptyState,
   ErrorBanner,
+  Input,
   Modal,
   PageHeader,
   Select,
@@ -53,6 +54,19 @@ export default function Orders() {
   const [selected, setSelected] = useState<Order | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState('');
+
+  const filteredOrders = useMemo(() => {
+    if (!orders) return orders;
+    const q = query.trim().toLowerCase();
+    if (!q) return orders;
+    return orders.filter(
+      (o) =>
+        o.number.toLowerCase().includes(q) ||
+        (o.customer?.name ?? '').toLowerCase().includes(q) ||
+        (o.customer?.phone ?? '').includes(q),
+    );
+  }, [orders, query]);
 
   async function load() {
     if (!store) return;
@@ -142,6 +156,14 @@ export default function Orders() {
         ))}
       </div>
 
+      <div className="mb-4 max-w-sm">
+        <Input
+          placeholder="Search by order number, customer name or phone…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+
       {error && (
         <div className="mb-4">
           <ErrorBanner message={error} />
@@ -155,6 +177,8 @@ export default function Orders() {
           </div>
         ) : !orders || orders.length === 0 ? (
           <EmptyState message="No orders found for this filter." />
+        ) : !filteredOrders || filteredOrders.length === 0 ? (
+          <EmptyState message="No orders match your search." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -171,7 +195,7 @@ export default function Orders() {
                 </tr>
               </thead>
               <tbody>
-                {orders.map((o) => (
+                {filteredOrders.map((o) => (
                   <tr key={o.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/60">
                     <td className="px-4 py-3 font-medium text-gray-800">{o.number}</td>
                     <td className="px-4 py-3 text-gray-600">

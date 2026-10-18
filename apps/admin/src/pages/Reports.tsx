@@ -11,7 +11,7 @@ import {
 import { api, apiErrorMessage } from '../lib/api';
 import { useMainStore } from '../lib/useStore';
 import { ReportSummary } from '../lib/types';
-import { Card, EmptyState, ErrorBanner, PageHeader, Spinner, Button } from '../components/ui';
+import { Card, EmptyState, ErrorBanner, Input, PageHeader, Spinner, Button } from '../components/ui';
 import { formatDateOnly, formatNumber, formatPaise } from '../lib/format';
 
 function toInputDate(d: Date): string {
@@ -59,6 +59,7 @@ export default function Reports() {
   const [summary, setSummary] = useState<ReportSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [productQuery, setProductQuery] = useState('');
 
   function applyPreset(p: Preset) {
     setPreset(p);
@@ -108,6 +109,12 @@ export default function Reports() {
       })),
     [summary],
   );
+
+  const filteredTopProducts = useMemo(() => {
+    const q = productQuery.trim().toLowerCase();
+    const products = summary?.topProducts ?? [];
+    return q ? products.filter((p) => p.name.toLowerCase().includes(q)) : products;
+  }, [summary, productQuery]);
 
   return (
     <div>
@@ -249,9 +256,20 @@ export default function Reports() {
           </div>
 
           <Card className="mt-6 p-5">
-            <h2 className="mb-4 text-base font-semibold text-gray-800">Top products</h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-gray-800">Top products</h2>
+              <div className="max-w-xs">
+                <Input
+                  placeholder="Search products…"
+                  value={productQuery}
+                  onChange={(e) => setProductQuery(e.target.value)}
+                />
+              </div>
+            </div>
             {summary.topProducts.length === 0 ? (
               <EmptyState message="No products sold in this range." />
+            ) : filteredTopProducts.length === 0 ? (
+              <EmptyState message="No products match your search." />
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
@@ -262,7 +280,7 @@ export default function Reports() {
                   </tr>
                 </thead>
                 <tbody>
-                  {summary.topProducts.map((p) => (
+                  {filteredTopProducts.map((p) => (
                     <tr key={p.name} className="border-b border-gray-50 last:border-0">
                       <td className="py-2.5 pr-4 font-medium text-gray-800">{p.name}</td>
                       <td className="py-2.5 pr-4 text-right text-gray-500">{formatNumber(p.qty)}</td>

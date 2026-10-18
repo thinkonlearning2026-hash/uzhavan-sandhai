@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { api, apiErrorMessage } from '../lib/api';
 import { useMainStore } from '../lib/useStore';
 import { StaffMember, StaffRole } from '../lib/types';
@@ -41,6 +41,17 @@ export default function Staff() {
   const [activityRange, setActivityRange] = useState<ActivityRange>('today');
   const [activity, setActivity] = useState<StaffActivityRow[] | null>(null);
   const [activityLoading, setActivityLoading] = useState(true);
+  const [query, setQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'ALL' | StaffRole>('ALL');
+
+  const filteredStaff = useMemo(() => {
+    if (!staff) return staff;
+    const q = query.trim().toLowerCase();
+    return staff.filter((m) => {
+      if (roleFilter !== 'ALL' && m.role !== roleFilter) return false;
+      return (m.name ?? '').toLowerCase().includes(q) || m.phone.includes(q);
+    });
+  }, [staff, query, roleFilter]);
 
   async function load() {
     if (!store) return;
@@ -175,6 +186,31 @@ export default function Staff() {
         )}
       </Card>
 
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="max-w-sm flex-1">
+          <Input
+            placeholder="Search by name or phone…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <div className="flex gap-2">
+          {(['ALL', 'STAFF', 'BILLING'] as const).map((r) => (
+            <button
+              key={r}
+              onClick={() => setRoleFilter(r)}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                roleFilter === r
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              {r === 'ALL' ? 'All' : r === 'STAFF' ? 'Staff' : 'Billing'}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <Card className="overflow-hidden">
         {loading ? (
           <div className="flex h-48 items-center justify-center">
@@ -182,6 +218,8 @@ export default function Staff() {
           </div>
         ) : !staff || staff.length === 0 ? (
           <EmptyState message="No staff accounts yet." />
+        ) : !filteredStaff || filteredStaff.length === 0 ? (
+          <EmptyState message="No staff match your search/filter." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -196,7 +234,7 @@ export default function Staff() {
                 </tr>
               </thead>
               <tbody>
-                {staff.map((m) => (
+                {filteredStaff.map((m) => (
                   <tr key={m.id} className="border-b border-gray-50 last:border-0">
                     <td className="px-4 py-3 font-medium text-gray-800">{m.name || '—'}</td>
                     <td className="px-4 py-3 text-gray-600">{m.phone}</td>

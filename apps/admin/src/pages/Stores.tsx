@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { api, apiErrorMessage } from '../lib/api';
 import { selectStore, Store, useStores } from '../lib/useStore';
 import {
   Badge,
   Button,
   Card,
+  EmptyState,
   ErrorBanner,
   Input,
   Modal,
@@ -149,6 +150,21 @@ function CreateStoreForm({
 export default function Stores() {
   const { stores, loading, reload } = useStores();
   const [formOpen, setFormOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN' | 'CLOSED'>('ALL');
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return stores.filter((s) => {
+      if (statusFilter === 'OPEN' && !s.isOpen) return false;
+      if (statusFilter === 'CLOSED' && s.isOpen) return false;
+      return (
+        s.name.toLowerCase().includes(q) ||
+        s.code.toLowerCase().includes(q) ||
+        s.address.toLowerCase().includes(q)
+      );
+    });
+  }, [stores, query, statusFilter]);
 
   return (
     <div>
@@ -158,11 +174,38 @@ export default function Stores() {
         actions={<Button onClick={() => setFormOpen(true)}>+ Add Store</Button>}
       />
 
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="max-w-sm flex-1">
+          <Input
+            placeholder="Search by name, code or address…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <div className="flex gap-2">
+          {(['ALL', 'OPEN', 'CLOSED'] as const).map((s) => (
+            <button
+              key={s}
+              onClick={() => setStatusFilter(s)}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                statusFilter === s
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              {s === 'ALL' ? 'All' : s === 'OPEN' ? 'Open' : 'Closed'}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <Card className="overflow-hidden">
         {loading ? (
           <div className="flex h-48 items-center justify-center">
             <Spinner />
           </div>
+        ) : filtered.length === 0 ? (
+          <EmptyState message="No stores match your search/filter." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -177,7 +220,7 @@ export default function Stores() {
                 </tr>
               </thead>
               <tbody>
-                {stores.map((s) => (
+                {filtered.map((s) => (
                   <tr key={s.id} className="border-b border-gray-50 last:border-0">
                     <td className="px-4 py-3 font-medium text-gray-800">{s.name}</td>
                     <td className="px-4 py-3 text-gray-500">{s.code}</td>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { api, apiErrorMessage } from '../lib/api';
 import { Category } from '../lib/types';
 import {
@@ -23,6 +23,14 @@ export default function Categories() {
   const [form, setForm] = useState({ name: '', parentId: '', sortOrder: '0' });
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    if (!categories) return categories;
+    const q = query.trim().toLowerCase();
+    if (!q) return categories;
+    return categories.filter((c) => c.name.toLowerCase().includes(q));
+  }, [categories, query]);
 
   async function load() {
     setLoading(true);
@@ -90,6 +98,14 @@ export default function Categories() {
         actions={<Button onClick={openCreate}>+ Add Category</Button>}
       />
 
+      <div className="mb-4 max-w-sm">
+        <Input
+          placeholder="Search categories…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+
       {error && (
         <div className="mb-4">
           <ErrorBanner message={error} />
@@ -103,6 +119,8 @@ export default function Categories() {
           </div>
         ) : !categories || categories.length === 0 ? (
           <EmptyState message="No categories yet." />
+        ) : !filtered || filtered.length === 0 ? (
+          <EmptyState message="No categories match your search." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -116,7 +134,7 @@ export default function Categories() {
                 </tr>
               </thead>
               <tbody>
-                {categories.map((c) => (
+                {filtered.map((c) => (
                   <tr key={c.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/60">
                     <td className="px-4 py-3 font-medium text-gray-800">{c.name}</td>
                     <td className="px-4 py-3 text-gray-500">

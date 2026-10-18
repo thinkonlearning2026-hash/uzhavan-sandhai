@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { api, apiErrorMessage } from '../lib/api';
 import { Coupon } from '../lib/types';
 import {
@@ -158,6 +158,17 @@ export default function Coupons() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
+
+  const filtered = useMemo(() => {
+    if (!coupons) return coupons;
+    return coupons.filter((c) => {
+      if (statusFilter === 'ACTIVE' && !c.isActive) return false;
+      if (statusFilter === 'INACTIVE' && c.isActive) return false;
+      return c.code.toLowerCase().includes(query.trim().toLowerCase());
+    });
+  }, [coupons, query, statusFilter]);
 
   async function load() {
     setLoading(true);
@@ -193,6 +204,31 @@ export default function Coupons() {
         actions={<Button onClick={() => setFormOpen(true)}>+ Create Coupon</Button>}
       />
 
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="max-w-sm flex-1">
+          <Input
+            placeholder="Search by code…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <div className="flex gap-2">
+          {(['ALL', 'ACTIVE', 'INACTIVE'] as const).map((s) => (
+            <button
+              key={s}
+              onClick={() => setStatusFilter(s)}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                statusFilter === s
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              {s === 'ALL' ? 'All' : s === 'ACTIVE' ? 'Active' : 'Inactive'}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {error && (
         <div className="mb-4">
           <ErrorBanner message={error} />
@@ -206,6 +242,8 @@ export default function Coupons() {
           </div>
         ) : !coupons || coupons.length === 0 ? (
           <EmptyState message="No coupons yet." />
+        ) : !filtered || filtered.length === 0 ? (
+          <EmptyState message="No coupons match your search/filter." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -221,7 +259,7 @@ export default function Coupons() {
                 </tr>
               </thead>
               <tbody>
-                {coupons.map((c) => (
+                {filtered.map((c) => (
                   <tr key={c.id} className="border-b border-gray-50 last:border-0">
                     <td className="px-4 py-3 font-medium text-gray-800">{c.code}</td>
                     <td className="px-4 py-3 text-gray-600">

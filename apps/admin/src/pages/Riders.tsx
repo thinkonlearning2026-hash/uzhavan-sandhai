@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { api, apiErrorMessage } from '../lib/api';
 import { useMainStore } from '../lib/useStore';
 import { Rider, RiderDetail } from '../lib/types';
@@ -26,6 +26,20 @@ export default function Riders() {
   const [vehicle, setVehicle] = useState('');
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const [query, setQuery] = useState('');
+
+  const filteredRiders = useMemo(() => {
+    if (!riders) return riders;
+    const q = query.trim().toLowerCase();
+    if (!q) return riders;
+    return riders.filter(
+      (r) =>
+        (r.user.name ?? '').toLowerCase().includes(q) ||
+        r.user.phone.includes(q) ||
+        (r.vehicle ?? '').toLowerCase().includes(q),
+    );
+  }, [riders, query]);
 
   const [selectedRiderId, setSelectedRiderId] = useState<string | null>(null);
   const [detail, setDetail] = useState<RiderDetail | null>(null);
@@ -102,6 +116,14 @@ export default function Riders() {
         actions={<Button onClick={() => setFormOpen(true)}>+ Add Rider</Button>}
       />
 
+      <div className="mb-4 max-w-sm">
+        <Input
+          placeholder="Search by name, phone or vehicle…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+
       {error && (
         <div className="mb-4">
           <ErrorBanner message={error} />
@@ -115,6 +137,8 @@ export default function Riders() {
           </div>
         ) : !riders || riders.length === 0 ? (
           <EmptyState message="No riders yet." />
+        ) : !filteredRiders || filteredRiders.length === 0 ? (
+          <EmptyState message="No riders match your search." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -127,7 +151,7 @@ export default function Riders() {
                 </tr>
               </thead>
               <tbody>
-                {riders.map((r) => (
+                {filteredRiders.map((r) => (
                   <tr
                     key={r.id}
                     onClick={() => openRider(r.id)}
