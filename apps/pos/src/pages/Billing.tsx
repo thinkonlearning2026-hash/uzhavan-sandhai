@@ -59,12 +59,14 @@ export default function Billing() {
 
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerName, setCustomerName] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
   // Tracks whether the typed number matched someone already in the
   // system, purely to show the cashier a "Welcome back" hint — it
   // doesn't gate anything, a new number just becomes a new customer.
   const [existingCustomer, setExistingCustomer] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const customerPhoneRef = useRef<HTMLInputElement>(null);
   const debounceRef = useRef<number | undefined>(undefined);
   const customerLookupRef = useRef<number | undefined>(undefined);
 
@@ -101,27 +103,70 @@ export default function Billing() {
   }, [query, store]);
 
   // Looks up the number as soon as it's a complete 10-digit phone, so a
-  // repeat customer's name fills in on its own instead of the cashier
-  // having to ask every single visit.
+  // repeat customer's name/address fill in on their own instead of the
+  // cashier having to ask every single visit.
   useEffect(() => {
     window.clearTimeout(customerLookupRef.current);
     setExistingCustomer(false);
     if (!PHONE_REGEX.test(customerPhone)) return;
     customerLookupRef.current = window.setTimeout(async () => {
       try {
-        const found = await api.get<{ name: string | null; phone: string } | null>(
+        const found = await api.get<{ name: string | null; phone: string; address: string | null } | null>(
           `/pos/customers/lookup?phone=${customerPhone}`,
         );
         if (found) {
           setExistingCustomer(true);
-          if (found.name) setCustomerName(found.name);
+          // Only fills in what the cashier hasn't already typed — avoids
+          // clobbering a fresh edit with the old saved value.
+          if (found.name) setCustomerName((prev) => (prev.trim() ? prev : found.name!));
+          if (found.address) setCustomerAddress((prev) => (prev.trim() ? prev : found.address!));
         }
       } catch {
-        // Non-fatal — the cashier can still bill using a freshly typed name.
+        // Non-fatal — the cashier can still bill using freshly typed details.
       }
     }, 300);
     return () => window.clearTimeout(customerLookupRef.current);
   }, [customerPhone]);
+
+  // Function-key shortcuts for a busy counter — the cashier shouldn't have
+  // to reach for the mouse between every item and payment.
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (completedOrder) return; // the receipt preview handles its own keys
+      switch (e.key) {
+        case 'F2':
+          e.preventDefault();
+          customerPhoneRef.current?.focus();
+          break;
+        case 'F6':
+          e.preventDefault();
+          inputRef.current?.focus();
+          break;
+        case 'F4':
+          e.preventDefault();
+          clearBill();
+          break;
+        case 'F7':
+          e.preventDefault();
+          setPayment('CASH');
+          break;
+        case 'F8':
+          e.preventDefault();
+          setPayment('UPI_COUNTER');
+          break;
+        case 'F9':
+          e.preventDefault();
+          setPayment('CARD_COUNTER');
+          break;
+        case 'F10':
+          e.preventDefault();
+          handleSaveAndPrint();
+          break;
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   function addItem(item: SearchableItem) {
     setLines((prev) => {
@@ -179,6 +224,7 @@ export default function Billing() {
     setError(null);
     setCustomerPhone('');
     setCustomerName('');
+    setCustomerAddress('');
     setExistingCustomer(false);
   }
 
@@ -211,6 +257,9 @@ export default function Billing() {
   const unweighedLine = lines.find((l) => l.weightKg !== undefined && l.weightKg <= 0);
 
   const phoneValid = PHONE_REGEX.test(customerPhone);
+  const nameValid = customerName.trim().length > 0;
+  const addressValid = customerAddress.trim().length > 0;
+  const customerValid = phoneValid && nameValid && addressValid;
 
   async function handleSaveAndPrint() {
     if (!store || lines.length === 0 || saving) return;
@@ -220,6 +269,15 @@ export default function Billing() {
     }
     if (!phoneValid) {
       setError('Enter the customer’s 10-digit mobile number before saving the bill.');
+      customerPhoneRef.current?.focus();
+      return;
+    }
+    if (!nameValid) {
+      setError('Enter the customer’s name before saving the bill.');
+      return;
+    }
+    if (!addressValid) {
+      setError('Enter the customer’s address before saving the bill.');
       return;
     }
     setSaving(true);
@@ -230,12 +288,14 @@ export default function Billing() {
         paymentMethod: payment,
         items: lines.map((l) => ({ variantId: l.variant.id, qty: effectiveQty(l) })),
         customerPhone,
-        customerName: customerName.trim() || undefined,
+        customerName: customerName.trim(),
+        customerAddress: customerAddress.trim(),
       });
       setCompletedOrder(res.order);
       setLines([]);
       setCustomerPhone('');
       setCustomerName('');
+      setCustomerAddress('');
       setExistingCustomer(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not save the bill. Please try again.');
@@ -268,6 +328,7 @@ export default function Billing() {
           className="rounded border-2 border-red-300 px-4 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-40"
         >
           Clear Bill
+          <span className="ml-2 text-xs font-normal opacity-70">[F4]</span>
         </button>
       </header>
 
@@ -280,7 +341,7 @@ export default function Billing() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Scan or type item name / barcode / SKU, then press Enter..."
+              placeholder="[F6] Scan or type item name / barcode / SKU, then press Enter..."
               className="w-full rounded border-2 border-brand px-4 py-4 text-lg focus:outline-none focus:ring-2 focus:ring-brand"
             />
             {query && (
@@ -415,7 +476,9 @@ export default function Billing() {
         <div className="flex w-96 shrink-0 flex-col rounded border-2 border-slate-200 bg-slate-50 p-4">
           <div className="mb-4 rounded border-2 border-slate-200 bg-white p-3">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-700">Customer details</span>
+              <span className="text-sm font-semibold text-slate-700">
+                Customer details <span className="font-normal text-slate-400">[F2]</span>
+              </span>
               {existingCustomer && (
                 <span className="rounded bg-brand-light px-2 py-0.5 text-xs font-bold text-brand-dark">
                   Welcome back
@@ -423,12 +486,13 @@ export default function Billing() {
               )}
             </div>
             <input
+              ref={customerPhoneRef}
               type="tel"
               inputMode="numeric"
               maxLength={10}
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-              placeholder="Customer mobile number"
+              placeholder="Mobile number"
               className={`mb-2 w-full rounded border-2 px-3 py-2 focus:outline-none ${
                 customerPhone && !phoneValid ? 'border-red-400' : 'border-slate-300 focus:border-brand'
               }`}
@@ -437,8 +501,15 @@ export default function Billing() {
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="Customer name (optional)"
-              className="w-full rounded border-2 border-slate-300 px-3 py-2 focus:border-brand focus:outline-none"
+              placeholder="Customer name"
+              className="mb-2 w-full rounded border-2 border-slate-300 px-3 py-2 focus:border-brand focus:outline-none"
+            />
+            <textarea
+              value={customerAddress}
+              onChange={(e) => setCustomerAddress(e.target.value)}
+              placeholder="Customer address"
+              rows={2}
+              className="w-full resize-none rounded border-2 border-slate-300 px-3 py-2 focus:border-brand focus:outline-none"
             />
           </div>
 
@@ -503,10 +574,10 @@ export default function Billing() {
 
           <button
             onClick={handleSaveAndPrint}
-            disabled={lines.length === 0 || saving || !!unweighedLine || !phoneValid}
+            disabled={lines.length === 0 || saving || !!unweighedLine || !customerValid}
             className="mt-auto w-full rounded bg-brand py-4 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-50"
           >
-            {saving ? 'Saving...' : `Save & Print — Rs. ${formatMoney(subtotal)}`}
+            {saving ? 'Saving...' : `Save & Print — Rs. ${formatMoney(subtotal)} [F10]`}
           </button>
         </div>
       </div>

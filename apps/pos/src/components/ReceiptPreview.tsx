@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { formatMoney, formatQty } from '../lib/money';
 import { displayNameSnapshot } from '../lib/names';
 import type { Order } from '../lib/types';
@@ -19,6 +19,22 @@ interface Props {
 
 export default function ReceiptPreview({ order, onClose }: Props) {
   const { store } = useStore();
+
+  // Esc to close, Enter to print — the two things a cashier does with
+  // this screen, without reaching for the mouse between bills.
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        window.print();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const gstBreakup = useMemo(() => {
     const byRate = new Map<string, { rate: number; taxable: number; tax: number }>();
@@ -97,6 +113,12 @@ export default function ReceiptPreview({ order, onClose }: Props) {
                 </span>
               </div>
             )}
+            {order.customer?.address && (
+              <div className="flex justify-between">
+                <span>Address:</span>
+                <span className="text-right">{order.customer.address}</span>
+              </div>
+            )}
 
             <div className="my-2 border-t border-dashed border-black" />
 
@@ -167,13 +189,13 @@ export default function ReceiptPreview({ order, onClose }: Props) {
             onClick={onClose}
             className="flex-1 rounded border-2 border-slate-300 py-3 text-base font-semibold text-slate-700 hover:bg-slate-100"
           >
-            Close
+            Close <span className="text-xs font-normal opacity-70">[Esc]</span>
           </button>
           <button
             onClick={() => window.print()}
             className="flex-1 rounded bg-brand py-3 text-base font-bold text-white hover:bg-brand-dark"
           >
-            Print
+            Print <span className="text-xs font-normal opacity-70">[Enter]</span>
           </button>
         </div>
       </div>

@@ -106,7 +106,7 @@ export interface Order {
   placedAt: string;
   updatedAt: string;
   items: OrderItem[];
-  customer?: { name: string | null; phone: string } | null;
+  customer?: { name: string | null; phone: string; address: string | null } | null;
 }
 
 export interface CreatePosOrderResponse {
