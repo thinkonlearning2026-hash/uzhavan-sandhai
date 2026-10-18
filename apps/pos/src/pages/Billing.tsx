@@ -19,6 +19,8 @@ interface BillLine {
   qty: number;
 }
 
+const PHONE_REGEX = /^[6-9]\d{9}$/;
+
 const PAYMENT_OPTIONS: { label: string; value: PaymentMethod; key: string }[] = [
   { label: 'Cash', value: 'CASH', key: 'F7' },
   { label: 'UPI', value: 'UPI_COUNTER', key: 'F8' },
@@ -55,8 +57,16 @@ export default function Billing() {
   const [saving, setSaving] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
 
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerName, setCustomerName] = useState('');
+  // Tracks whether the typed number matched someone already in the
+  // system, purely to show the cashier a "Welcome back" hint — it
+  // doesn't gate anything, a new number just becomes a new customer.
+  const [existingCustomer, setExistingCustomer] = useState(false);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const debounceRef = useRef<number | undefined>(undefined);
+  const customerLookupRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -89,6 +99,29 @@ export default function Billing() {
     }, 250);
     return () => window.clearTimeout(debounceRef.current);
   }, [query, store]);
+
+  // Looks up the number as soon as it's a complete 10-digit phone, so a
+  // repeat customer's name fills in on its own instead of the cashier
+  // having to ask every single visit.
+  useEffect(() => {
+    window.clearTimeout(customerLookupRef.current);
+    setExistingCustomer(false);
+    if (!PHONE_REGEX.test(customerPhone)) return;
+    customerLookupRef.current = window.setTimeout(async () => {
+      try {
+        const found = await api.get<{ name: string | null; phone: string } | null>(
+          `/pos/customers/lookup?phone=${customerPhone}`,
+        );
+        if (found) {
+          setExistingCustomer(true);
+          if (found.name) setCustomerName(found.name);
+        }
+      } catch {
+        // Non-fatal — the cashier can still bill using a freshly typed name.
+      }
+    }, 300);
+    return () => window.clearTimeout(customerLookupRef.current);
+  }, [customerPhone]);
 
   function addItem(item: SearchableItem) {
     setLines((prev) => {
@@ -144,6 +177,9 @@ export default function Billing() {
   function clearBill() {
     setLines([]);
     setError(null);
+    setCustomerPhone('');
+    setCustomerName('');
+    setExistingCustomer(false);
   }
 
   const subtotal = useMemo(() => lines.reduce((sum, l) => sum + lineAmount(l), 0), [lines]);
@@ -174,10 +210,16 @@ export default function Billing() {
 
   const unweighedLine = lines.find((l) => l.weightKg !== undefined && l.weightKg <= 0);
 
+  const phoneValid = PHONE_REGEX.test(customerPhone);
+
   async function handleSaveAndPrint() {
     if (!store || lines.length === 0 || saving) return;
     if (unweighedLine) {
       setError(`Enter a weight for ${displayName(unweighedLine.product.name)} before saving.`);
+      return;
+    }
+    if (!phoneValid) {
+      setError('Enter the customer’s 10-digit mobile number before saving the bill.');
       return;
     }
     setSaving(true);
@@ -187,9 +229,14 @@ export default function Billing() {
         storeId: store.id,
         paymentMethod: payment,
         items: lines.map((l) => ({ variantId: l.variant.id, qty: effectiveQty(l) })),
+        customerPhone,
+        customerName: customerName.trim() || undefined,
       });
       setCompletedOrder(res.order);
       setLines([]);
+      setCustomerPhone('');
+      setCustomerName('');
+      setExistingCustomer(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not save the bill. Please try again.');
     } finally {
@@ -366,6 +413,35 @@ export default function Billing() {
 
         {/* Right: totals + payment */}
         <div className="flex w-96 shrink-0 flex-col rounded border-2 border-slate-200 bg-slate-50 p-4">
+          <div className="mb-4 rounded border-2 border-slate-200 bg-white p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-700">Customer details</span>
+              {existingCustomer && (
+                <span className="rounded bg-brand-light px-2 py-0.5 text-xs font-bold text-brand-dark">
+                  Welcome back
+                </span>
+              )}
+            </div>
+            <input
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              placeholder="Customer mobile number"
+              className={`mb-2 w-full rounded border-2 px-3 py-2 focus:outline-none ${
+                customerPhone && !phoneValid ? 'border-red-400' : 'border-slate-300 focus:border-brand'
+              }`}
+            />
+            <input
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Customer name (optional)"
+              className="w-full rounded border-2 border-slate-300 px-3 py-2 focus:border-brand focus:outline-none"
+            />
+          </div>
+
           <div className="space-y-1 text-base">
             <div className="flex justify-between">
               <span className="text-slate-600">Items</span>
@@ -427,7 +503,7 @@ export default function Billing() {
 
           <button
             onClick={handleSaveAndPrint}
-            disabled={lines.length === 0 || saving || !!unweighedLine}
+            disabled={lines.length === 0 || saving || !!unweighedLine || !phoneValid}
             className="mt-auto w-full rounded bg-brand py-4 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-50"
           >
             {saving ? 'Saving...' : `Save & Print — Rs. ${formatMoney(subtotal)}`}

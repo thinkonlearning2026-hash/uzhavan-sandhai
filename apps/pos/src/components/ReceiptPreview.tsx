@@ -88,6 +88,15 @@ export default function ReceiptPreview({ order, onClose }: Props) {
               <span>Payment:</span>
               <span>{PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</span>
             </div>
+            {order.customer && (
+              <div className="flex justify-between">
+                <span>Customer:</span>
+                <span>
+                  {order.customer.name ? `${order.customer.name} · ` : ''}
+                  {order.customer.phone}
+                </span>
+              </div>
+            )}
 
             <div className="my-2 border-t border-dashed border-black" />
 
