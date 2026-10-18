@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Card } from '../components/Card';
@@ -17,12 +17,14 @@ export default function DeliveryDetailScreen({ route, navigation }: Props) {
   const { delivery: initialDelivery } = route.params;
   const [delivery, setDelivery] = useState(initialDelivery);
   const [otp, setOtp] = useState('');
+  const [collectedVia, setCollectedVia] = useState<'CASH' | 'UPI' | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
   const { order } = delivery;
   const pickedUp = order.status === 'OUT_FOR_DELIVERY' || !!delivery.pickedUpAt;
+  const isCod = order.paymentMethod === 'COD';
 
   const handleNavigate = () => {
     const { address } = order;
@@ -63,9 +65,13 @@ export default function DeliveryDetailScreen({ route, navigation }: Props) {
       setError('Enter the 4-digit OTP the customer reads out to you');
       return;
     }
+    if (isCod && !collectedVia) {
+      setError('Select how you collected payment: Cash or UPI/GPay');
+      return;
+    }
     setActionLoading(true);
     try {
-      await deliverOrder(order.id, otp);
+      await deliverOrder(order.id, otp, collectedVia ?? undefined);
       setDone(true);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not complete delivery');
@@ -167,11 +173,45 @@ export default function DeliveryDetailScreen({ route, navigation }: Props) {
             value={otp}
             onChangeText={(t) => setOtp(t.replace(/[^0-9]/g, ''))}
           />
+          {isCod && (
+            <>
+              <Text style={styles.subtitle}>How did the customer pay?</Text>
+              <View style={styles.collectionRow}>
+                <Pressable
+                  style={[styles.collectionOption, collectedVia === 'CASH' && styles.collectionOptionActive]}
+                  onPress={() => setCollectedVia('CASH')}
+                >
+                  <Text
+                    style={[
+                      styles.collectionOptionText,
+                      collectedVia === 'CASH' && styles.collectionOptionTextActive,
+                    ]}
+                  >
+                    Cash
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.collectionOption, collectedVia === 'UPI' && styles.collectionOptionActive]}
+                  onPress={() => setCollectedVia('UPI')}
+                >
+                  <Text
+                    style={[
+                      styles.collectionOptionText,
+                      collectedVia === 'UPI' && styles.collectionOptionTextActive,
+                    ]}
+                  >
+                    UPI / GPay
+                  </Text>
+                </Pressable>
+              </View>
+            </>
+          )}
           <Button
             title="Confirm Delivery"
             variant="accent"
             onPress={handleDeliver}
             loading={actionLoading}
+            style={{ marginTop: spacing.sm }}
           />
         </Card>
       )}
@@ -188,6 +228,19 @@ const styles = StyleSheet.create({
   addressLabel: { ...typography.bodyBold, color: colors.primaryDark },
   landmark: { ...typography.small },
   subtitle: { ...typography.small, marginBottom: spacing.sm },
+  collectionRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
+  collectionOption: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderColor: colors.border,
+    alignItems: 'center',
+    backgroundColor: colors.white,
+  },
+  collectionOptionActive: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
+  collectionOptionText: { ...typography.bodyBold, color: colors.textMuted },
+  collectionOptionTextActive: { color: colors.primaryDark },
   itemRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

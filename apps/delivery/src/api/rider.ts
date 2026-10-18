@@ -37,6 +37,9 @@ export function pickupDelivery(orderId: string) {
   return api.post(`/deliveries/${orderId}/pickup`);
 }
 
-export function deliverOrder(orderId: string, otp: string) {
-  return api.post(`/deliveries/${orderId}/deliver`, { otp });
+// collectedVia only matters for a COD order — the API requires it in that
+// case (cash or UPI/GPay actually collected at the door) and ignores it
+// otherwise.
+export function deliverOrder(orderId: string, otp: string, collectedVia?: 'CASH' | 'UPI') {
+  return api.post(`/deliveries/${orderId}/deliver`, { otp, collectedVia });
 }
