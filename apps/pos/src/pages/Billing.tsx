@@ -50,6 +50,7 @@ export default function Billing() {
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchableItem[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [searching, setSearching] = useState(false);
   const [lines, setLines] = useState<BillLine[]>([]);
   const [payment, setPayment] = useState<PaymentMethod>('CASH');
@@ -86,6 +87,7 @@ export default function Billing() {
     const q = query.trim();
     if (!q) {
       setResults([]);
+      setSelectedIndex(0);
       return;
     }
     setSearching(true);
@@ -93,8 +95,10 @@ export default function Billing() {
       try {
         const items = await searchCatalog(q, store.id);
         setResults(items);
+        setSelectedIndex(0);
       } catch (err) {
         setResults([]);
+        setSelectedIndex(0);
       } finally {
         setSearching(false);
       }
@@ -195,7 +199,17 @@ export default function Billing() {
     if (e.key === 'Enter') {
       e.preventDefault();
       if (results.length > 0) {
-        addItem(results[0]);
+        addItem(results[Math.min(selectedIndex, results.length - 1)]);
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (results.length > 0) {
+        setSelectedIndex((i) => Math.min(i + 1, results.length - 1));
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (results.length > 0) {
+        setSelectedIndex((i) => Math.max(i - 1, 0));
       }
     } else if (e.key === 'Escape') {
       setQuery('');
@@ -341,7 +355,7 @@ export default function Billing() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              placeholder="[F6] Scan or type item name / barcode / SKU, then press Enter..."
+              placeholder="[F6] Scan or type item name / barcode / SKU — ↑↓ to pick, Enter to add..."
               className="w-full rounded border-2 border-brand px-4 py-4 text-lg focus:outline-none focus:ring-2 focus:ring-brand"
             />
             {query && (
@@ -356,8 +370,9 @@ export default function Billing() {
                   <button
                     key={item.variant.id}
                     onClick={() => addItem(item)}
+                    onMouseEnter={() => setSelectedIndex(idx)}
                     className={`flex w-full items-center justify-between border-b border-slate-100 px-4 py-3 text-left hover:bg-brand-light ${
-                      idx === 0 ? 'bg-brand-light/50' : ''
+                      idx === selectedIndex ? 'bg-brand-light/50' : ''
                     }`}
                   >
                     <span>
@@ -365,7 +380,7 @@ export default function Billing() {
                       <span className="text-sm text-slate-500">
                         {item.variant.isWeighed ? '(weigh to order)' : `(${item.variant.label})`}
                       </span>
-                      {idx === 0 && (
+                      {idx === selectedIndex && (
                         <span className="ml-2 rounded bg-brand px-1.5 py-0.5 text-xs font-bold text-white">
                           Enter
                         </span>
