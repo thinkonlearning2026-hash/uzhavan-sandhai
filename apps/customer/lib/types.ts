@@ -19,6 +19,17 @@ export interface Category {
   isActive: boolean;
 }
 
+export interface Coupon {
+  id: string;
+  code: string;
+  percentOff: number | null;
+  flatOff: number | null;
+  maxDiscount: number | null;
+  minOrder: number;
+  validFrom: string;
+  validTo: string;
+}
+
 export interface StoreInventory {
   id: string;
   storeId: string;

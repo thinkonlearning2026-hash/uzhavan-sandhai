@@ -8,6 +8,7 @@ import { CartProvider } from '../lib/cart-context';
 import { CouponProvider } from '../lib/coupon-context';
 import { LocationProvider } from '../lib/location-context';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { PromoBanner } from '../components/PromoBanner';
 import { colors } from '../constants/theme';
 
 export default function RootLayout() {
@@ -40,6 +41,7 @@ export default function RootLayout() {
                   <Stack.Screen name="address/new" options={{ title: 'Add Address' }} />
                   <Stack.Screen name="address/list" options={{ title: 'Your Addresses' }} />
                 </Stack>
+                <PromoBanner />
               </CouponProvider>
             </CartProvider>
           </LocationProvider>
