@@ -1,6 +1,10 @@
-// Runs in the renderer's isolated world before the page loads. Empty for
-// now — the POS app talks to the backend over plain HTTP, nothing native
-// is needed yet. If that changes (a receipt printer, a cash drawer kick,
-// reading a barcode scanner as a raw HID device), expose a narrow,
-// specific API here via contextBridge — never flip nodeIntegration on to
-// get there.
+// Runs in the renderer's isolated world before the page loads. Exposes a
+// narrow, specific API via contextBridge -- never flip nodeIntegration on
+// to get there.
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('pos', {
+  // Sends the receipt straight to the default printer with no dialog --
+  // see the matching handler in main.cjs for why this needs Electron.
+  printReceipt: () => ipcRenderer.invoke('print-silently'),
+});

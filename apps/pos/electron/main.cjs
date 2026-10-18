@@ -3,7 +3,7 @@
 // window — no native integrations yet. If a receipt printer or cash
 // drawer ever needs real OS-level access, that goes through preload.cjs
 // as an exposed, narrow API — never by turning nodeIntegration on.
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron');
 const path = require('node:path');
 
 const DEV_SERVER_URL = 'http://localhost:5176';
@@ -55,6 +55,20 @@ function createWindow() {
     // app is broken to anyone not expecting a code panel.
   }
 }
+
+// Prints the receipt straight to the system's default printer with no
+// dialog and no "properties" box — a cashier can't stop to pick settings
+// on every single sale. window.print() in the browser can't do this (it
+// always shows the picker); this is the one thing that genuinely needs
+// Electron rather than just being a wrapped web page.
+ipcMain.handle('print-silently', (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  return new Promise((resolve) => {
+    win.webContents.print({ silent: true, printBackground: true }, (success, reason) => {
+      resolve({ success, reason });
+    });
+  });
+});
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);

@@ -20,6 +20,21 @@ interface Props {
 export default function ReceiptPreview({ order, onClose }: Props) {
   const { store } = useStore();
 
+  // Inside the Electron app this skips the OS print dialog entirely and
+  // goes straight to the default printer — a cashier can't stop to pick
+  // printer settings on every sale. In a plain browser tab (window.pos is
+  // only ever set by Electron's preload) there's no way around that
+  // dialog, so it falls back to it — same for Electron if silent
+  // printing itself fails for any reason, e.g. no printer configured yet.
+  async function printReceipt() {
+    if (window.pos?.printReceipt) {
+      const result = await window.pos.printReceipt();
+      if (!result.success) window.print();
+    } else {
+      window.print();
+    }
+  }
+
   // Esc to close, Enter to print — the two things a cashier does with
   // this screen, without reaching for the mouse between bills.
   useEffect(() => {
@@ -29,7 +44,7 @@ export default function ReceiptPreview({ order, onClose }: Props) {
         onClose();
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        window.print();
+        printReceipt();
       }
     }
     window.addEventListener('keydown', onKeyDown);
@@ -192,7 +207,7 @@ export default function ReceiptPreview({ order, onClose }: Props) {
             Close <span className="text-xs font-normal opacity-70">[Esc]</span>
           </button>
           <button
-            onClick={() => window.print()}
+            onClick={printReceipt}
             className="flex-1 rounded bg-brand py-3 text-base font-bold text-white hover:bg-brand-dark"
           >
             Print <span className="text-xs font-normal opacity-70">[Enter]</span>
