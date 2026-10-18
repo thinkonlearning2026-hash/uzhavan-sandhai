@@ -49,6 +49,10 @@ enum PaymentMethod {
   CASH
   UPI_COUNTER
   CARD_COUNTER
+  // Recorded on the Payment row (never on Order.paymentMethod, which stays
+  // COD) when a rider collects a "cash on delivery" order via UPI/GPay at
+  // the door instead of actual cash.
+  UPI_COD
 }
 
 // State of a payment attempt.

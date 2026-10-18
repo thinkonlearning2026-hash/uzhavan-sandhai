@@ -1,4 +1,15 @@
-import { BadRequestException, Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  NotFoundException,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Auth, AuthUser } from '../common/roles';
 import { CurrentUser } from '../common/current-user.decorator';
@@ -94,5 +105,50 @@ export class RidersController {
         },
       },
     });
+  }
+
+  // A single rider's full history for the admin's "tap a rider" detail
+  // view — every order they've ever been assigned, plus the headline
+  // numbers (delivered/cancelled counts, total collected) so the admin
+  // doesn't have to add it up from the raw list themselves.
+  @Auth('ADMIN', 'STAFF')
+  @Get(':id')
+  async detail(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    const rider = await this.prisma.rider.findUnique({
+      where: { id },
+      include: { user: { select: { name: true, phone: true, createdAt: true } } },
+    });
+    if (!rider) throw new NotFoundException('Rider not found');
+    if (user.role !== 'ADMIN' && rider.storeId !== user.storeId) {
+      throw new ForbiddenException('Not your store');
+    }
+
+    const deliveries = await this.prisma.delivery.findMany({
+      where: { riderId: rider.id },
+      include: {
+        order: {
+          select: {
+            id: true,
+            number: true,
+            status: true,
+            total: true,
+            paymentMethod: true,
+            placedAt: true,
+            customer: { select: { name: true, phone: true } },
+          },
+        },
+      },
+      orderBy: { assignedAt: 'desc' },
+    });
+
+    const delivered = deliveries.filter((d) => d.order.status === 'DELIVERED');
+    const stats = {
+      totalAssigned: deliveries.length,
+      totalDelivered: delivered.length,
+      totalCancelled: deliveries.filter((d) => d.order.status === 'CANCELLED').length,
+      totalCollected: delivered.reduce((sum, d) => sum + d.order.total, 0),
+    };
+
+    return { rider, deliveries, stats };
   }
 }

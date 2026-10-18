@@ -56,6 +56,10 @@ export class DeliveryController {
     if (delivery.otp !== dto.otp) {
       throw new BadRequestException('Incorrect delivery OTP');
     }
+    const isCod = delivery.order.paymentMethod === 'COD';
+    if (isCod && !dto.collectedVia) {
+      throw new BadRequestException('Select how you collected payment: cash or UPI/GPay');
+    }
 
     return this.prisma.$transaction(async (tx) => {
       await tx.delivery.update({ where: { orderId }, data: { deliveredAt: new Date() } });
@@ -63,11 +67,17 @@ export class DeliveryController {
         where: { id: orderId },
         data: {
           status: 'DELIVERED',
-          ...(delivery.order.paymentMethod === 'COD' && { paymentStatus: 'PAID' as const }),
+          ...(isCod && { paymentStatus: 'PAID' as const }),
         },
       });
-      if (delivery.order.paymentMethod === 'COD') {
-        await tx.payment.updateMany({ where: { orderId }, data: { status: 'PAID' } });
+      if (isCod) {
+        await tx.payment.updateMany({
+          where: { orderId },
+          data: {
+            status: 'PAID',
+            method: dto.collectedVia === 'UPI' ? 'UPI_COD' : 'CASH',
+          },
+        });
       }
       return order;
     });
