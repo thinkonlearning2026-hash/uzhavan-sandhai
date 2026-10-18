@@ -28,6 +28,9 @@ export interface Coupon {
   minOrder: number;
   validFrom: string;
   validTo: string;
+  bannerImageUrl: string | null;
+  bannerTitle: string | null;
+  bannerSubtitle: string | null;
 }
 
 export interface StoreInventory {

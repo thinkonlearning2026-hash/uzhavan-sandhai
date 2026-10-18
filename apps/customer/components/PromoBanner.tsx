@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { api } from '../lib/api';
+import { api, SERVER_ORIGIN } from '../lib/api';
 import { formatPaise } from '../lib/format';
 import { Coupon } from '../lib/types';
 import { colors, radius, shadow } from '../constants/theme';
@@ -31,30 +31,49 @@ export function PromoBanner() {
 
   if (!coupon || dismissed) return null;
 
+  const hasImage = !!coupon.bannerImageUrl;
+
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent>
       <View style={styles.overlay}>
-        <View style={styles.card}>
-          <Pressable style={styles.closeBtn} onPress={() => setDismissed(true)} hitSlop={10}>
-            <Ionicons name="close" size={22} color={colors.text} />
+        <View style={[styles.card, hasImage && styles.cardWithImage]}>
+          <Pressable
+            style={[styles.closeBtn, hasImage && styles.closeBtnOnImage]}
+            onPress={() => setDismissed(true)}
+            hitSlop={10}
+          >
+            <Ionicons name="close" size={22} color={hasImage ? '#fff' : colors.text} />
           </Pressable>
 
-          <View style={styles.badge}>
-            <Ionicons name="pricetag" size={14} color={colors.badgeText} />
-            <Text style={styles.badgeText}>SPECIAL OFFER</Text>
+          {hasImage && (
+            <Image
+              source={{ uri: `${SERVER_ORIGIN}${coupon.bannerImageUrl}` }}
+              style={styles.bannerImage}
+              resizeMode="cover"
+            />
+          )}
+
+          <View style={hasImage ? styles.cardBody : undefined}>
+            {!hasImage && (
+              <View style={styles.badge}>
+                <Ionicons name="pricetag" size={14} color={colors.badgeText} />
+                <Text style={styles.badgeText}>SPECIAL OFFER</Text>
+              </View>
+            )}
+
+            <Text style={styles.offer}>{coupon.bannerTitle || describeOffer(coupon)}</Text>
+            {coupon.bannerSubtitle && <Text style={styles.subtitle}>{coupon.bannerSubtitle}</Text>}
+
+            <View style={styles.codeBox}>
+              <Text style={styles.codeText}>{coupon.code}</Text>
+            </View>
+
+            <Text style={styles.footnote}>Enter this code at checkout to get the discount.</Text>
+
+            <Pressable style={styles.continueBtn} onPress={() => setDismissed(true)}>
+              <Text style={styles.continueText}>Continue Shopping</Text>
+            </Pressable>
           </View>
-
-          <Text style={styles.offer}>{describeOffer(coupon)}</Text>
-
-          <View style={styles.codeBox}>
-            <Text style={styles.codeText}>{coupon.code}</Text>
-          </View>
-
-          <Text style={styles.footnote}>Enter this code at checkout to get the discount.</Text>
-
-          <Pressable style={styles.continueBtn} onPress={() => setDismissed(true)}>
-            <Text style={styles.continueText}>Continue Shopping</Text>
-          </Pressable>
         </View>
       </View>
     </Modal>
@@ -78,7 +97,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     ...shadow,
   },
-  closeBtn: { position: 'absolute', top: 12, right: 12 },
+  cardWithImage: { padding: 0, overflow: 'hidden' },
+  cardBody: { width: '100%', padding: 24, alignItems: 'center' },
+  bannerImage: { width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.primaryLight },
+  closeBtn: { position: 'absolute', top: 12, right: 12, zIndex: 1 },
+  closeBtnOnImage: {
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: 14,
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -96,6 +126,12 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
     textAlign: 'center',
     marginTop: 14,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: 6,
   },
   codeBox: {
     marginTop: 18,

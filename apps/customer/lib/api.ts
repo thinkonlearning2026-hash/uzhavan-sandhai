@@ -14,6 +14,10 @@ export const API_BASE_URL = Platform.select({
   default: `http://${LAN_IP}:3000/api`,
 }) as string;
 
+// Uploaded files (banner images etc.) come back as root-relative urls
+// like "/uploads/xyz.jpg" — this is what they get prefixed with to load.
+export const SERVER_ORIGIN = API_BASE_URL.replace(/\/api$/, '');
+
 const TOKEN_KEY = 'fresh_basket_token';
 
 let authToken: string | null = null;
