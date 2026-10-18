@@ -141,6 +141,35 @@ export interface Rider {
   user: { name: string | null; phone: string };
 }
 
+export interface RiderDeliveryHistoryItem {
+  id: string;
+  orderId: string;
+  assignedAt: string | null;
+  pickedUpAt: string | null;
+  deliveredAt: string | null;
+  fee: number;
+  order: {
+    id: string;
+    number: string;
+    status: OrderStatus;
+    total: number;
+    paymentMethod: PaymentMethod;
+    placedAt: string;
+    customer: { name: string | null; phone: string } | null;
+  };
+}
+
+export interface RiderDetail {
+  rider: Rider & { user: { name: string | null; phone: string; createdAt: string } };
+  deliveries: RiderDeliveryHistoryItem[];
+  stats: {
+    totalAssigned: number;
+    totalDelivered: number;
+    totalCancelled: number;
+    totalCollected: number;
+  };
+}
+
 export interface Coupon {
   id: string;
   code: string;

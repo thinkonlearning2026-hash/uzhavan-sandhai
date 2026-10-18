@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { api, apiErrorMessage } from '../lib/api';
 import { useMainStore } from '../lib/useStore';
-import { Rider } from '../lib/types';
+import { Rider, RiderDetail } from '../lib/types';
+import { formatDate, formatPaise } from '../lib/format';
 import {
   Badge,
   Button,
@@ -25,6 +26,26 @@ export default function Riders() {
   const [vehicle, setVehicle] = useState('');
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const [selectedRiderId, setSelectedRiderId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<RiderDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+
+  async function openRider(riderId: string) {
+    setSelectedRiderId(riderId);
+    setDetail(null);
+    setDetailError(null);
+    setDetailLoading(true);
+    try {
+      const res = await api.get<RiderDetail>(`/riders/${riderId}`);
+      setDetail(res.data);
+    } catch (err) {
+      setDetailError(apiErrorMessage(err, 'Failed to load rider details'));
+    } finally {
+      setDetailLoading(false);
+    }
+  }
 
   async function load() {
     if (!store) return;
@@ -107,7 +128,11 @@ export default function Riders() {
               </thead>
               <tbody>
                 {riders.map((r) => (
-                  <tr key={r.id} className="border-b border-gray-50 last:border-0">
+                  <tr
+                    key={r.id}
+                    onClick={() => openRider(r.id)}
+                    className="cursor-pointer border-b border-gray-50 last:border-0 hover:bg-gray-50"
+                  >
                     <td className="px-4 py-3 font-medium text-gray-800">{r.user.name || '—'}</td>
                     <td className="px-4 py-3 text-gray-600">{r.user.phone}</td>
                     <td className="px-4 py-3 text-gray-500">{r.vehicle || '—'}</td>
@@ -154,6 +179,85 @@ export default function Riders() {
           </div>
         </div>
       </Modal>
+
+      <Modal
+        open={!!selectedRiderId}
+        onClose={() => setSelectedRiderId(null)}
+        title={detail ? detail.rider.user.name || detail.rider.user.phone : 'Rider details'}
+        wide
+      >
+        {detailLoading ? (
+          <div className="flex h-32 items-center justify-center">
+            <Spinner />
+          </div>
+        ) : detailError ? (
+          <ErrorBanner message={detailError} />
+        ) : detail ? (
+          <div className="space-y-5">
+            <div>
+              <div className="text-sm text-gray-600">{detail.rider.user.phone}</div>
+              <div className="text-xs text-gray-400">
+                Riding since {formatDate(detail.rider.user.createdAt)}
+                {detail.rider.vehicle ? ` · ${detail.rider.vehicle}` : ''}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 gap-3">
+              <StatTile label="Assigned" value={detail.stats.totalAssigned} />
+              <StatTile label="Delivered" value={detail.stats.totalDelivered} />
+              <StatTile label="Cancelled" value={detail.stats.totalCancelled} />
+              <StatTile label="Collected" value={formatPaise(detail.stats.totalCollected)} />
+            </div>
+
+            <div>
+              <div className="mb-2 text-sm font-semibold text-gray-700">Order history</div>
+              {detail.deliveries.length === 0 ? (
+                <EmptyState message="No deliveries assigned yet." />
+              ) : (
+                <div className="max-h-80 overflow-y-auto rounded-lg border border-gray-100">
+                  <table className="w-full text-left text-sm">
+                    <thead className="sticky top-0 bg-gray-50 text-xs uppercase text-gray-400">
+                      <tr>
+                        <th className="px-3 py-2">Order</th>
+                        <th className="px-3 py-2">Customer</th>
+                        <th className="px-3 py-2">Status</th>
+                        <th className="px-3 py-2 text-right">Amount</th>
+                        <th className="px-3 py-2">Placed</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {detail.deliveries.map((d) => (
+                        <tr key={d.id} className="border-t border-gray-50">
+                          <td className="px-3 py-2 font-medium text-gray-800">{d.order.number}</td>
+                          <td className="px-3 py-2 text-gray-600">
+                            {d.order.customer?.name || d.order.customer?.phone || '—'}
+                          </td>
+                          <td className="px-3 py-2">
+                            <Badge tone={d.order.status}>{d.order.status}</Badge>
+                          </td>
+                          <td className="px-3 py-2 text-right text-gray-700">
+                            {formatPaise(d.order.total)}
+                          </td>
+                          <td className="px-3 py-2 text-gray-500">{formatDate(d.order.placedAt)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+    </div>
+  );
+}
+
+function StatTile({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2">
+      <div className="text-lg font-semibold text-gray-800">{value}</div>
+      <div className="text-xs text-gray-500">{label}</div>
     </div>
   );
 }
