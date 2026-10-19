@@ -76,6 +76,61 @@ export class ReportsService {
     };
   }
 
+  // Everything the downloadable daily-invoice PDF needs: the same sales
+  // totals as summary() above, plus a GST breakup by rate (for filing)
+  // and the store's own letterhead details — kept separate from
+  // summary() since nothing else needs the GST-by-rate breakdown or the
+  // store row.
+  async invoiceData(user: AuthUser, storeId: string | undefined, fromStr?: string, toStr?: string) {
+    const id = this.resolveStore(user, storeId);
+    const to = toStr ? new Date(toStr) : new Date();
+    const from = fromStr ? new Date(fromStr) : new Date(to.getTime() - 24 * 60 * 60 * 1000);
+
+    const [store, orders] = await Promise.all([
+      this.prisma.store.findUniqueOrThrow({ where: { id } }),
+      this.prisma.order.findMany({
+        where: { storeId: id, placedAt: { gte: from, lte: to }, status: { not: 'CANCELLED' } },
+        include: { items: true },
+        orderBy: { placedAt: 'asc' },
+      }),
+    ]);
+
+    const totalSales = orders.reduce((sum, o) => sum + o.total, 0);
+    const totalDiscount = orders.reduce((sum, o) => sum + o.discount, 0);
+    const totalDeliveryFee = orders.reduce((sum, o) => sum + o.deliveryFee, 0);
+    const byPaymentMethod = this.groupSum(orders, (o) => o.paymentMethod);
+
+    const byGstRate = new Map<string, { taxable: number; tax: number }>();
+    for (const order of orders) {
+      for (const item of order.items) {
+        const rate = item.gstPercent.toNumber();
+        const taxable = item.lineTotal / (1 + rate / 100);
+        const tax = item.lineTotal - taxable;
+        const key = rate.toString();
+        const existing = byGstRate.get(key) ?? { taxable: 0, tax: 0 };
+        existing.taxable += taxable;
+        existing.tax += tax;
+        byGstRate.set(key, existing);
+      }
+    }
+    const gstBreakup = [...byGstRate.entries()]
+      .map(([rate, v]) => ({ rate: Number(rate), taxable: Math.round(v.taxable), tax: Math.round(v.tax) }))
+      .sort((a, b) => a.rate - b.rate);
+    const totalGst = gstBreakup.reduce((sum, g) => sum + g.tax, 0);
+
+    return {
+      store,
+      range: { from, to },
+      totalOrders: orders.length,
+      totalSales,
+      totalDiscount,
+      totalDeliveryFee,
+      totalGst,
+      byPaymentMethod,
+      gstBreakup,
+    };
+  }
+
   // Per-staff sales activity over a date range — "counter activity": how
   // many orders each staff member rang up and for how much. Only POS orders
   // carry a cashierId (online orders have no cashier), so this is scoped to
