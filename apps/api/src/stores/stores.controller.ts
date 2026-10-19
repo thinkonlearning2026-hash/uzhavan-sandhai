@@ -48,6 +48,8 @@ export class StoresController {
         id: nearest.store.id,
         name: nearest.store.name,
         address: nearest.store.address,
+        freeDeliveryAboveAmount: nearest.store.freeDeliveryAboveAmount,
+        flatDeliveryFee: nearest.store.flatDeliveryFee,
       },
     };
   }
