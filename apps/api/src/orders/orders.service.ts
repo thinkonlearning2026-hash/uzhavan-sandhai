@@ -29,6 +29,13 @@ import {
 // batch more deliveries on one trip.
 const MAX_CONCURRENT_DELIVERIES_PER_RIDER = 3;
 
+// How close a new order's address has to be to one of a rider's existing
+// active deliveries to count as "on the way" and get batched onto that
+// same trip, rather than treated as needing a rider of its own. Dindigul
+// is a small town — 1.5km covers "same neighbourhood" without reaching
+// into a genuinely different part of town.
+const BATCH_RADIUS_KM = 1.5;
+
 const ONLINE_METHODS: PaymentMethod[] = [PaymentMethod.RAZORPAY, PaymentMethod.COD];
 const POS_METHODS: PaymentMethod[] = [
   PaymentMethod.CASH,
@@ -236,12 +243,17 @@ export class OrdersService {
   }
 
   async updateStatus(user: AuthUser, orderId: string, dto: UpdateOrderStatusDto) {
-    return this.prisma.$transaction(async (tx) => {
+    let customerId: string | null = null;
+    let orderNumber = '';
+
+    const updated = await this.prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
         include: { items: true, delivery: true },
       });
       if (!order) throw new NotFoundException('Order not found');
+      customerId = order.customerId;
+      orderNumber = order.number;
       if (user.role !== 'ADMIN' && order.storeId !== user.storeId) {
         throw new ForbiddenException('Not your store');
       }
@@ -289,38 +301,93 @@ export class OrdersService {
 
       return updated;
     });
+
+    if (customerId) {
+      this.notifyCustomerOfStatus(customerId, updated.status, orderNumber, orderId);
+    }
+
+    return updated;
   }
 
+  private readonly STATUS_PUSH_MESSAGES: Partial<Record<OrderStatus, string>> = {
+    CONFIRMED: 'Your order has been confirmed and is being prepared.',
+    PACKED: 'Your order has been packed and will be out for delivery soon.',
+    OUT_FOR_DELIVERY: 'Your order is out for delivery!',
+    DELIVERED: 'Your order has been delivered. Enjoy!',
+    CANCELLED: 'Your order has been cancelled.',
+  };
+
+  private async notifyCustomerOfStatus(
+    customerId: string,
+    status: OrderStatus,
+    orderNumber: string,
+    orderId: string,
+  ) {
+    const message = this.STATUS_PUSH_MESSAGES[status];
+    if (!message) return;
+    const customer = await this.prisma.user.findUnique({ where: { id: customerId } });
+    if (!customer?.pushToken) return;
+    sendExpoPushNotification(customer.pushToken, `Order #${orderNumber}`, message, { orderId });
+  }
+
+  // Picks who delivers a newly packed order — the same idea Swiggy/
+  // Zomato/Blinkit use: prefer a rider who already has an active delivery
+  // near this one (so both go out on the one trip instead of sending a
+  // second rider across town for an order that was basically on the way),
+  // and only fall back to plain least-busy load-balancing when nobody's
+  // route is actually nearby.
   private async tryAutoAssignRider(
     tx: Prisma.TransactionClient,
     orderId: string,
     storeId: string,
   ) {
-    const onlineRiders = await tx.rider.findMany({
-      where: { storeId, isOnline: true },
+    const newOrder = await tx.order.findUnique({
+      where: { id: orderId },
+      include: { address: true },
     });
+    const newAddress = newOrder?.address;
+
+    const onlineRiders = await tx.rider.findMany({ where: { storeId, isOnline: true } });
     if (onlineRiders.length === 0) return;
 
     const loads = await Promise.all(
-      onlineRiders.map(async (rider) => ({
-        rider,
-        activeCount: await tx.delivery.count({
+      onlineRiders.map(async (rider) => {
+        const activeDeliveries = await tx.delivery.findMany({
           where: {
             riderId: rider.id,
             order: { status: { in: ['CONFIRMED', 'PACKED', 'OUT_FOR_DELIVERY'] } },
           },
-        }),
-      })),
+          include: { order: { include: { address: true } } },
+        });
+
+        // How close this rider's nearest active delivery is to the new
+        // order — null if they have none in progress, or there's no
+        // coordinate on one side to compare.
+        let nearestKm: number | null = null;
+        if (newAddress?.lat != null && newAddress?.lng != null) {
+          for (const d of activeDeliveries) {
+            const addr = d.order.address;
+            if (addr?.lat == null || addr?.lng == null) continue;
+            const dist = distanceKm(newAddress.lat, newAddress.lng, addr.lat, addr.lng);
+            if (nearestKm === null || dist < nearestKm) nearestKm = dist;
+          }
+        }
+
+        return { rider, activeCount: activeDeliveries.length, nearestKm };
+      }),
     );
 
-    const best = loads
-      .filter((l) => l.activeCount < MAX_CONCURRENT_DELIVERIES_PER_RIDER)
-      .sort((a, b) => a.activeCount - b.activeCount)[0];
-
-    if (!best) {
+    const eligible = loads.filter((l) => l.activeCount < MAX_CONCURRENT_DELIVERIES_PER_RIDER);
+    if (eligible.length === 0) {
       this.logger.warn(`No rider available to auto-assign for order ${orderId} (store ${storeId})`);
       return;
     }
+
+    const batchCandidates = eligible
+      .filter((l) => l.nearestKm !== null && l.nearestKm <= BATCH_RADIUS_KM)
+      .sort((a, b) => a.nearestKm! - b.nearestKm!);
+
+    const best = batchCandidates[0] ?? eligible.sort((a, b) => a.activeCount - b.activeCount)[0];
 
     await tx.delivery.update({
       where: { orderId },

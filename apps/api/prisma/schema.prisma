@@ -105,6 +105,11 @@ model User {
   // until its natural 30-day expiry. Checked against the JWT's own
   // `tv` claim on every authenticated request.
   tokenVersion Int   @default(0)
+  // Expo push token for this account's device — order-status updates
+  // (confirmed/packed/out for delivery/delivered) push here when set.
+  // Separate from Rider.pushToken, which is specifically for new-delivery
+  // assignment pushes to the rider app.
+  pushToken String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

@@ -3,7 +3,7 @@ import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { Auth, AuthUser } from '../common/roles';
-import { RequestOtpDto, VerifyOtpDto, UpdateProfileDto } from './dto';
+import { RequestOtpDto, VerifyOtpDto, UpdateProfileDto, RegisterPushTokenDto } from './dto';
 
 @Controller('auth')
 export class AuthController {
@@ -42,5 +42,18 @@ export class AuthController {
       where: { id: req.user.id },
       data: dto,
     });
+  }
+
+  // Saves this device's Expo push token so order-status updates can reach
+  // it (confirmed/packed/out for delivery/delivered) — see where it's used
+  // in orders.service.ts's updateStatus.
+  @Auth()
+  @Patch('me/push-token')
+  async registerPushToken(@Req() req: { user: AuthUser }, @Body() dto: RegisterPushTokenDto) {
+    await this.prisma.user.update({
+      where: { id: req.user.id },
+      data: { pushToken: dto.pushToken },
+    });
+    return { ok: true };
   }
 }
