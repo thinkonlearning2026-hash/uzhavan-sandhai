@@ -180,6 +180,7 @@ model Store {
   returns     Return[]
   shifts      Shift[]
   heroBanners HeroBanner[]
+  broadcasts  Broadcast[]
 }
 
 // A slide in the customer app's home-screen hero carousel. Plain
@@ -197,6 +198,44 @@ model HeroBanner {
   @@index([storeId, sortOrder])
 }
 
+enum BroadcastAudience {
+  ALL
+  REPEAT
+  WINBACK
+  CATEGORY
+}
+
+enum BroadcastStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// A marketing/offer push notification an admin composes and either sends
+// immediately or schedules for later, targeted at a chosen customer
+// segment. PENDING + scheduledAt in the future is picked up by a cron
+// job in broadcasts.service.ts; PENDING with no scheduledAt sends as
+// soon as it's created.
+model Broadcast {
+  id             String            @id @default(cuid())
+  storeId        String
+  store          Store             @relation(fields: [storeId], references: [id])
+  title          String
+  body           String
+  imageUrl       String?
+  audience       BroadcastAudience
+  categoryId     String?
+  category       Category?         @relation(fields: [categoryId], references: [id])
+  scheduledAt    DateTime?
+  status         BroadcastStatus   @default(PENDING)
+  sentAt         DateTime?
+  recipientCount Int?
+  createdAt      DateTime          @default(now())
+  createdBy      String
+
+  @@index([status, scheduledAt])
+}
+
 // A product category, optionally nested under a parent (e.g. "Leafy
 // Greens" under "Vegetables").
 model Category {
@@ -210,7 +249,8 @@ model Category {
   sortOrder Int        @default(0)
   isActive  Boolean    @default(true)
 
-  products Product[]
+  products   Product[]
+  broadcasts Broadcast[]
 }
 
 // A sellable item. Price lives on its ProductVariant(s) — one product (e.g.
