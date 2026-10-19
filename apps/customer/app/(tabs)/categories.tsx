@@ -172,6 +172,7 @@ export default function CategoriesScreen() {
               numColumns={2}
               contentContainerStyle={{ padding: 10, paddingBottom: 120 }}
               columnWrapperStyle={{ justifyContent: 'space-between' }}
+              onScrollBeginDrag={() => setSidebarCollapsed(true)}
               ListEmptyComponent={
                 <Text style={styles.empty}>No products found{query ? ` for "${query}"` : ''}.</Text>
               }
