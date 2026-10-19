@@ -11,12 +11,5 @@
     "db:down": "docker compose down",
     "db:migrate": "npm run prisma:migrate --workspace=@veg/api",
     "db:seed": "npm run prisma:seed --workspace=@veg/api"
-  },
-  "dependencies": {
-    "leaflet": "^1.9.4",
-    "react-leaflet": "^5.0.0"
-  },
-  "devDependencies": {
-    "@types/leaflet": "^1.9.22"
   }
 }
