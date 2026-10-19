@@ -114,7 +114,7 @@ export default function AccountScreen() {
       </Pressable>
       <Pressable style={styles.menuRow} onPress={() => router.push('/(tabs)/orders')}>
         <Ionicons name="receipt-outline" size={20} color={colors.text} />
-        <Text style={styles.menuLabel}>My Orders</Text>
+        <Text style={styles.menuLabel}>Order History</Text>
         <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
       </Pressable>
 

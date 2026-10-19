@@ -85,14 +85,12 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="orders"
         options={{
-          title: 'Orders',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? 'receipt' : 'receipt-outline'}
-              color={color}
-              size={size}
-            />
-          ),
+          // Not a bottom-tab destination any more — reached from Account's
+          // "Order History" row instead, since this tab bar only had 5 slots
+          // and Orders was the least-used one day-to-day. href: null keeps
+          // the route (and router.push('/(tabs)/orders')) working without
+          // showing a tab button for it.
+          href: null,
         }}
       />
       <Tabs.Screen
