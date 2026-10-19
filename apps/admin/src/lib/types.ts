@@ -209,3 +209,12 @@ export interface ReportSummary {
   topProducts: { name: string; qty: number; amount: number }[];
   salesByDay: { date: string; amount: number; orders: number }[];
 }
+
+export interface HeroBanner {
+  id: string;
+  storeId: string;
+  imageUrl: string;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt: string;
+}
