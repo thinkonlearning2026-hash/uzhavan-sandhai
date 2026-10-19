@@ -107,6 +107,29 @@ export class RidersController {
     });
   }
 
+  // A rider's own past (delivered/cancelled) deliveries, for the app's
+  // History tab — same shape as myDeliveries above, just the completed
+  // ones instead of the still-active ones.
+  @Auth('RIDER')
+  @Get('me/history')
+  async myHistory(@CurrentUser() user: AuthUser) {
+    const rider = await this.prisma.rider.findUniqueOrThrow({ where: { userId: user.id } });
+    return this.prisma.delivery.findMany({
+      where: { riderId: rider.id, order: { status: { in: ['DELIVERED', 'CANCELLED'] } } },
+      include: {
+        order: {
+          include: {
+            items: true,
+            address: true,
+            customer: { select: { name: true, phone: true } },
+          },
+        },
+      },
+      orderBy: { deliveredAt: 'desc' },
+      take: 50,
+    });
+  }
+
   // A single rider's full history for the admin's "tap a rider" detail
   // view — every order they've ever been assigned, plus the headline
   // numbers (delivered/cancelled counts, total collected) so the admin
