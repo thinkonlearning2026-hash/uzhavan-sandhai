@@ -167,4 +167,8 @@ export interface Shift {
   expectedCash: number | null; // paise
   notes: string | null;
   createdAt: string;
+  // Only present on the `current` and `close` responses — sales by
+  // payment method for the shift window so far (or, once closed, for
+  // its full duration).
+  paymentBreakdown?: { method: string; amount: number; count: number }[];
 }

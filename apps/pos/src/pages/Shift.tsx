@@ -11,6 +11,36 @@ function rupeesToPaise(rupees: string): number {
   return Math.round(n * 100);
 }
 
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  CASH: 'Cash',
+  UPI_COUNTER: 'UPI',
+  CARD_COUNTER: 'Card',
+  RAZORPAY: 'Online (Razorpay)',
+  COD: 'Cash on delivery',
+  UPI_COD: 'UPI (delivery)',
+};
+
+function PaymentBreakdown({ rows }: { rows: { method: string; amount: number; count: number }[] }) {
+  const total = rows.reduce((sum, r) => sum + r.amount, 0);
+  if (rows.length === 0) return <p className="text-sm text-slate-400">No sales yet.</p>;
+  return (
+    <div className="space-y-1 text-sm">
+      {rows.map((r) => (
+        <div key={r.method} className="flex justify-between">
+          <span className="text-slate-600">
+            {PAYMENT_METHOD_LABELS[r.method] ?? r.method} ({r.count})
+          </span>
+          <span className="font-mono font-semibold">Rs. {formatMoney(r.amount)}</span>
+        </div>
+      ))}
+      <div className="flex justify-between border-t border-slate-200 pt-1 font-bold">
+        <span>Total</span>
+        <span className="font-mono">Rs. {formatMoney(total)}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function Shift() {
   const { store } = useStore();
   const { user } = useAuth();
@@ -206,6 +236,11 @@ export default function Shift() {
               </div>
             </div>
 
+            <div className="rounded-lg border-2 border-slate-200 p-5 lg:col-span-2">
+              <h2 className="mb-3 font-bold">Sales so far this shift</h2>
+              <PaymentBreakdown rows={current.paymentBreakdown ?? []} />
+            </div>
+
             <div className="rounded-lg border-2 border-slate-200 p-5">
               <h2 className="mb-3 font-bold">Close Shift</h2>
               <form onSubmit={handleClose}>
@@ -354,6 +389,21 @@ function ShiftSummaryModal({ shift, onClose }: { shift: ShiftRecord; onClose: ()
               <span>Opening cash</span>
               <span>Rs. {formatMoney(shift.openingCash)}</span>
             </div>
+            {shift.paymentBreakdown && shift.paymentBreakdown.length > 0 && (
+              <>
+                <div className="my-2 border-t border-dashed border-black" />
+                <div className="font-bold">Sales breakdown</div>
+                {shift.paymentBreakdown.map((r) => (
+                  <div key={r.method} className="flex justify-between">
+                    <span>
+                      {PAYMENT_METHOD_LABELS[r.method] ?? r.method} ({r.count})
+                    </span>
+                    <span>Rs. {formatMoney(r.amount)}</span>
+                  </div>
+                ))}
+              </>
+            )}
+            <div className="my-2 border-t border-dashed border-black" />
             <div className="flex justify-between">
               <span>Expected cash</span>
               <span>Rs. {formatMoney(expected)}</span>
