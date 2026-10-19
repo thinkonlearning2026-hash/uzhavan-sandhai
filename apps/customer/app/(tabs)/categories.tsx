@@ -19,14 +19,21 @@ import { ProductCard } from '../../components/ProductCard';
 import { CartBar } from '../../components/CartBar';
 import { useLocationContext } from '../../lib/location-context';
 
-// Matches styles.sidebar.width below — the category rail is a fixed,
-// always-visible column (same as every Blinkit/Zepto-style app), not a
-// drawer that opens/closes. Product cards need to size themselves around
-// it, not assume the full screen width, or the second column runs off the
-// edge on narrower phones.
-const SIDEBAR_WIDTH = 92;
+// The category rail is a fixed, always-visible column (same as every
+// Blinkit/Zepto-style app), not a drawer that opens/closes — but it can
+// shrink to icons-only to free up width for the grid. Product cards need
+// to size themselves around whichever width is currently in effect, or
+// the second column runs off the edge on narrower phones.
+const SIDEBAR_WIDTH_EXPANDED = 92;
+const SIDEBAR_WIDTH_COLLAPSED = 56;
 const GRID_PADDING = 10;
 const COLUMN_GAP = 10;
+
+const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  vegetables: 'leaf',
+  fruits: 'nutrition',
+  'leafy-greens': 'flower',
+};
 
 export default function CategoriesScreen() {
   const params = useLocalSearchParams<{ categoryId?: string; q?: string }>();
@@ -34,9 +41,11 @@ export default function CategoriesScreen() {
   const { storeId } = useLocationContext();
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const sidebarWidth = sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED;
   const cardWidth = Math.max(
     130,
-    (screenWidth - SIDEBAR_WIDTH - GRID_PADDING * 2 - COLUMN_GAP) / 2,
+    (screenWidth - sidebarWidth - GRID_PADDING * 2 - COLUMN_GAP) / 2,
   );
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(params.categoryId ?? null);
@@ -106,7 +115,7 @@ export default function CategoriesScreen() {
       </View>
 
       <View style={{ flex: 1, flexDirection: 'row' }}>
-        <View style={styles.sidebar}>
+        <View style={[styles.sidebar, { width: sidebarWidth }]}>
           <FlatList
             data={categories}
             keyExtractor={(c) => c.id}
@@ -118,18 +127,35 @@ export default function CategoriesScreen() {
                   onPress={() => {
                     setQuery('');
                     setSelectedId(item.id);
+                    setSidebarCollapsed(false);
                   }}
                 >
-                  <Text style={[styles.sideItemText, active && styles.sideItemTextActive]} numberOfLines={2}>
-                    {item.name}
-                  </Text>
+                  <Ionicons
+                    name={CATEGORY_ICONS[item.slug] ?? 'pricetag'}
+                    size={20}
+                    color={active ? colors.primary : colors.textMuted}
+                  />
+                  {!sidebarCollapsed && (
+                    <Text
+                      style={[styles.sideItemText, active && styles.sideItemTextActive]}
+                      numberOfLines={2}
+                    >
+                      {item.name}
+                    </Text>
+                  )}
                 </Pressable>
               );
             }}
           />
         </View>
 
-        <View style={{ flex: 1 }}>
+        <Pressable
+          style={{ flex: 1 }}
+          onPress={() => setSidebarCollapsed(true)}
+          // A tap that lands on a product card still adds it — this just
+          // also collapses the rail, same as tapping any other blank part
+          // of the grid.
+        >
           {!query && selectedCategory && (
             <View style={styles.bannerBox}>
               <Text style={styles.bannerBadge}>100% FARM FRESH</Text>
@@ -156,7 +182,7 @@ export default function CategoriesScreen() {
               )}
             />
           )}
-        </View>
+        </Pressable>
       </View>
       <CartBar />
     </View>
@@ -179,13 +205,13 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, color: colors.text },
   sidebar: {
-    width: 92,
     backgroundColor: '#EFEFF8',
   },
   sideItem: {
     paddingVertical: 14,
     paddingHorizontal: 8,
     alignItems: 'center',
+    gap: 4,
   },
   sideItemActive: {
     backgroundColor: colors.bg,
