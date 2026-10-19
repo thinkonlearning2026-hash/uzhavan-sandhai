@@ -33,10 +33,32 @@ export class ShiftsService {
 
   async current(user: AuthUser, storeId?: string) {
     const id = this.resolveStore(user, storeId);
-    return this.prisma.shift.findFirst({
+    const shift = await this.prisma.shift.findFirst({
       where: { storeId: id, closedAt: null },
       include: { openedByUser: { select: { name: true, phone: true } } },
     });
+    if (!shift) return null;
+    const paymentBreakdown = await this.paymentBreakdown(id, shift.createdAt, new Date());
+    return { ...shift, paymentBreakdown };
+  }
+
+  // Sales by payment method for a window, for the "how much have we taken
+  // so far" view (open shift) and the final reconciliation summary
+  // (closed shift) — separate from expectedCash below, which stays CASH-
+  // only and factors in refunds, since that's the number the counted
+  // drawer cash actually has to match.
+  private async paymentBreakdown(storeId: string, from: Date, to: Date) {
+    const rows = await this.prisma.payment.groupBy({
+      by: ['method'],
+      where: { status: 'PAID', order: { storeId, placedAt: { gte: from, lte: to } } },
+      _sum: { amount: true },
+      _count: true,
+    });
+    return rows.map((r) => ({
+      method: r.method,
+      amount: r._sum.amount ?? 0,
+      count: r._count,
+    }));
   }
 
   async close(user: AuthUser, shiftId: string, dto: CloseShiftDto) {
@@ -71,7 +93,9 @@ export class ShiftsService {
     const expectedCash =
       shift.openingCash + (cashSales._sum.amount ?? 0) - (cashRefunds._sum.refundAmount ?? 0);
 
-    return this.prisma.shift.update({
+    const paymentBreakdown = await this.paymentBreakdown(shift.storeId, shift.createdAt, closedAt);
+
+    const updated = await this.prisma.shift.update({
       where: { id: shiftId },
       data: {
         closedAt,
@@ -81,6 +105,7 @@ export class ShiftsService {
       },
       include: { openedByUser: { select: { name: true, phone: true } } },
     });
+    return { ...updated, paymentBreakdown };
   }
 
   async list(user: AuthUser, storeId?: string) {
