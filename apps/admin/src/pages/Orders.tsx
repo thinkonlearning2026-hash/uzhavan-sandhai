@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { api, apiErrorMessage } from '../lib/api';
 import { useMainStore } from '../lib/useStore';
 import { Order, OrderStatus, Rider } from '../lib/types';
@@ -43,6 +43,34 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
   DELIVERED: 'Delivered',
   CANCELLED: 'Cancelled',
 };
+
+const NEW_ORDER_POLL_MS = 15000;
+
+// A two-tone "ding-dong" so a new online order doesn't get missed while
+// staff are packing something else — synthesized with Web Audio instead
+// of a bundled audio file, since it's a tiny app and this needs no asset.
+function playNewOrderSound() {
+  try {
+    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    const ctx = new Ctx();
+    [880, 660].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + i * 0.18;
+      gain.gain.setValueAtTime(0.25, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.35);
+    });
+  } catch {
+    // Browser blocked audio (no user interaction yet) or no Web Audio
+    // support — not worth surfacing an error for a notification sound.
+  }
+}
 
 export default function Orders() {
   const { store } = useMainStore();
@@ -92,6 +120,44 @@ export default function Orders() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store?.id, tab]);
+
+  // Watches for new online orders in the background (independent of
+  // whichever status tab is currently open) and plays a sound the moment
+  // one shows up, so staff get an audible cue to go check and pack it
+  // instead of needing to keep refreshing the page themselves.
+  // Tracked by placedAt rather than status — a COD order starts life
+  // already CONFIRMED (skipping PLACED entirely, see orders.service.ts),
+  // so watching for status === 'PLACED' would miss most real orders.
+  // "Newer than the last one we saw" catches every online order exactly
+  // once, regardless of which status it's created into.
+  const lastSeenPlacedAtRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!store) return;
+    let active = true;
+    async function poll() {
+      try {
+        const res = await api.get<Order[]>('/orders', { params: { storeId: store!.id } });
+        if (!active) return;
+        const online = res.data.filter((o) => o.source === 'ONLINE');
+        if (online.length === 0) return;
+        const latest = online.reduce((max, o) => (o.placedAt > max ? o.placedAt : max), online[0].placedAt);
+        if (lastSeenPlacedAtRef.current && latest > lastSeenPlacedAtRef.current) {
+          playNewOrderSound();
+        }
+        if (!lastSeenPlacedAtRef.current || latest > lastSeenPlacedAtRef.current) {
+          lastSeenPlacedAtRef.current = latest;
+        }
+      } catch {
+        // A failed background poll isn't worth surfacing as a page error.
+      }
+    }
+    poll();
+    const interval = setInterval(poll, NEW_ORDER_POLL_MS);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [store?.id]);
 
   async function refreshSelected(id: string) {
     const res = await api.get<Order>(`/orders/${id}`);
