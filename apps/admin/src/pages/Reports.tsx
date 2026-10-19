@@ -60,6 +60,7 @@ export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [productQuery, setProductQuery] = useState('');
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   function applyPreset(p: Preset) {
     setPreset(p);
@@ -116,6 +117,33 @@ export default function Reports() {
     return q ? products.filter((p) => p.name.toLowerCase().includes(q)) : products;
   }, [summary, productQuery]);
 
+  // Downloads the same date range currently selected above as a PDF —
+  // needs a blob fetch (not a plain link) since the request has to carry
+  // the admin's auth header.
+  async function downloadInvoicePdf() {
+    if (!store) return;
+    setDownloadingPdf(true);
+    setError(null);
+    try {
+      const res = await api.get('/reports/invoice-pdf', {
+        params: { storeId: store.id, from: `${from}T00:00:00.000`, to: `${to}T23:59:59.999` },
+        responseType: 'blob',
+      });
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sales-summary-${from}_to_${to}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to download PDF'));
+    } finally {
+      setDownloadingPdf(false);
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -155,6 +183,14 @@ export default function Reports() {
               }}
               className="rounded-lg border border-gray-300 px-2 py-1.5 text-xs focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
+            <Button
+              variant="secondary"
+              className="px-3 py-1.5 text-xs"
+              disabled={downloadingPdf}
+              onClick={downloadInvoicePdf}
+            >
+              {downloadingPdf ? 'Preparing…' : '⬇ Download PDF'}
+            </Button>
           </div>
         }
       />
