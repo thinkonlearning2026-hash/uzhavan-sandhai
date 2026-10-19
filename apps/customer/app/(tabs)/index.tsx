@@ -20,6 +20,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { CartBar } from '../../components/CartBar';
 import { ImagePlaceholder } from '../../components/ImagePlaceholder';
 import { ErrorState } from '../../components/ErrorState';
+import { HeroCarousel } from '../../components/HeroCarousel';
 import { useLocationContext } from '../../lib/location-context';
 import { useAuth } from '../../lib/auth-context';
 
@@ -135,13 +136,7 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        <View style={styles.promo}>
-          <View style={styles.promoBadge}>
-            <Text style={styles.promoBadgeText}>FARM FRESH HARVEST</Text>
-          </View>
-          <Text style={styles.promoTitle}>FLAT ₹100 OFF</Text>
-          <Text style={styles.promoSub}>on Farm Fresh Veggies — use code FRESH100 at checkout</Text>
-        </View>
+        <HeroCarousel />
 
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionHeader}>Explore Categories</Text>
@@ -246,24 +241,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   searchInput: { flex: 1, color: colors.text },
-  promo: {
-    marginHorizontal: 16,
-    marginTop: 14,
-    backgroundColor: colors.primaryDark,
-    borderRadius: radius.lg,
-    padding: 16,
-  },
-  promoBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.accent,
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    marginBottom: 8,
-  },
-  promoBadgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
-  promoTitle: { color: '#fff', fontSize: 22, fontWeight: '800' },
-  promoSub: { color: '#D1FAE5', marginTop: 4, fontSize: 12 },
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

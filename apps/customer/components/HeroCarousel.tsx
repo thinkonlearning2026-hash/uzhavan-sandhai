@@ -1,0 +1,89 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Image, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { api, SERVER_ORIGIN } from '../lib/api';
+import { useLocationContext } from '../lib/location-context';
+import { colors, radius } from '../constants/theme';
+
+interface Banner {
+  id: string;
+  imageUrl: string;
+}
+
+const AUTO_ADVANCE_MS = 4000;
+
+// The admin-uploaded hero photos at the top of the home screen —
+// supports any number of slides (swipeable, auto-advancing, with dot
+// indicators). Renders nothing until the admin uploads at least one
+// slide, rather than showing a placeholder.
+export function HeroCarousel() {
+  const { storeId } = useLocationContext();
+  const { width: screenWidth } = useWindowDimensions();
+  const slideWidth = screenWidth - 32; // matches the 16px side margins used elsewhere
+  const [banners, setBanners] = useState<Banner[]>([]);
+  const [index, setIndex] = useState(0);
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (!storeId) return;
+    api
+      .get<Banner[]>(`/banners/active?storeId=${storeId}`, false)
+      .then(setBanners)
+      .catch(() => setBanners([]));
+  }, [storeId]);
+
+  useEffect(() => {
+    if (banners.length < 2) return;
+    const timer = setInterval(() => {
+      setIndex((prev) => {
+        const next = (prev + 1) % banners.length;
+        scrollRef.current?.scrollTo({ x: next * slideWidth, animated: true });
+        return next;
+      });
+    }, AUTO_ADVANCE_MS);
+    return () => clearInterval(timer);
+  }, [banners.length, slideWidth]);
+
+  if (banners.length === 0) return null;
+
+  function onScrollEnd(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    const newIndex = Math.round(e.nativeEvent.contentOffset.x / slideWidth);
+    setIndex(newIndex);
+  }
+
+  return (
+    <View style={styles.wrap}>
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={onScrollEnd}
+        style={{ width: slideWidth }}
+      >
+        {banners.map((b) => (
+          <Image
+            key={b.id}
+            source={{ uri: `${SERVER_ORIGIN}${b.imageUrl}` }}
+            style={[styles.slide, { width: slideWidth }]}
+            resizeMode="cover"
+          />
+        ))}
+      </ScrollView>
+      {banners.length > 1 && (
+        <View style={styles.dotsRow}>
+          {banners.map((b, i) => (
+            <View key={b.id} style={[styles.dot, i === index && styles.dotActive]} />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { marginHorizontal: 16, marginTop: 14, alignItems: 'center' },
+  slide: { aspectRatio: 16 / 9, borderRadius: radius.lg, backgroundColor: colors.primaryLight },
+  dotsRow: { flexDirection: 'row', gap: 5, marginTop: 8 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
+  dotActive: { backgroundColor: colors.primary, width: 16 },
+});
