@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setAuthToken } from '../api/client';
 import { getMe, updateMe, verifyOtp } from '../api/rider';
+import { registerForPushNotifications } from '../lib/push';
 import type { User } from '../types/api';
 
 const TOKEN_KEY = 'fb_rider_token';
@@ -42,6 +43,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     })();
   }, []);
+
+  // Covers both a fresh login and a restored session on app launch — either
+  // way, once we know who's logged in, register this device for push
+  // notifications so a new-delivery assignment can actually reach them.
+  useEffect(() => {
+    if (user) registerForPushNotifications();
+  }, [user?.id]);
 
   const loginWithOtp = async (phone: string, code: string) => {
     const { token: newToken, user: newUser } = await verifyOtp(phone, code);

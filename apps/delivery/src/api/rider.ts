@@ -37,6 +37,10 @@ export function getMyHistory() {
   return api.get<Delivery[]>('/riders/me/history');
 }
 
+export function registerPushToken(pushToken: string) {
+  return api.patch('/riders/me/push-token', { pushToken });
+}
+
 export function pickupDelivery(orderId: string) {
   return api.post(`/deliveries/${orderId}/pickup`);
 }
