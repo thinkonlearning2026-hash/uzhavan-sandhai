@@ -1,5 +1,13 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 
 export class LocationQuery {
   @Type(() => Number)
@@ -7,6 +15,14 @@ export class LocationQuery {
   lat: number;
 
   @Type(() => Number)
+  @IsNumber()
+  lng: number;
+}
+
+export class GeoPointDto {
+  @IsNumber()
+  lat: number;
+
   @IsNumber()
   lng: number;
 }
@@ -98,4 +114,14 @@ export class UpdateStoreDto {
   @Type(() => Number)
   @IsNumber()
   flatDeliveryFee?: number;
+
+  // The traced delivery-area boundary. Send null to clear it (falls back
+  // to the radius circle); when present it must have enough points to
+  // actually describe an area.
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(3)
+  @ValidateNested({ each: true })
+  @Type(() => GeoPointDto)
+  deliveryZone?: GeoPointDto[] | null;
 }

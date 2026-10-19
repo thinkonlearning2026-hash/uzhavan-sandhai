@@ -166,6 +166,11 @@ model Store {
   lat             Float
   lng             Float
   serviceRadiusKm Float    @default(5)
+  // Precise delivery-area boundary, as an ordered array of {lat,lng}
+  // points traced on a map in Admin. When set, this replaces the radius
+  // circle above for the /stores/serviceable check; null means "no
+  // custom zone yet, fall back to the radius."
+  deliveryZone    Json?
   isOpen          Boolean  @default(true)
   // Delivery fee rule, configurable per store from the admin Settings
   // screen instead of being hardcoded in the order service.
