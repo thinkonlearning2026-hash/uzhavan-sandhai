@@ -19,6 +19,31 @@ interface BillLine {
   qty: number;
 }
 
+// A bill set aside mid-sale (e.g. the customer forgot their wallet) so the
+// cashier can serve the next person and come back to it later. Kept in
+// localStorage, not just React state, so it survives an accidental reload
+// of this screen too.
+interface ParkedBill {
+  id: string;
+  parkedAt: string;
+  lines: BillLine[];
+  customerPhone: string;
+  customerName: string;
+  customerAddress: string;
+  payment: PaymentMethod;
+}
+
+const PARKED_BILLS_KEY = 'pos.parkedBills';
+
+function loadParkedBills(): ParkedBill[] {
+  try {
+    const raw = localStorage.getItem(PARKED_BILLS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
 const PHONE_REGEX = /^[6-9]\d{9}$/;
 
 const PAYMENT_OPTIONS: { label: string; value: PaymentMethod; key: string }[] = [
@@ -66,10 +91,31 @@ export default function Billing() {
   // doesn't gate anything, a new number just becomes a new customer.
   const [existingCustomer, setExistingCustomer] = useState(false);
 
+  const [parkedBills, setParkedBills] = useState<ParkedBill[]>(loadParkedBills);
+  const [parkedOpen, setParkedOpen] = useState(false);
+  const [favorites, setFavorites] = useState<SearchableItem[]>([]);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const customerPhoneRef = useRef<HTMLInputElement>(null);
   const debounceRef = useRef<number | undefined>(undefined);
   const customerLookupRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    localStorage.setItem(PARKED_BILLS_KEY, JSON.stringify(parkedBills));
+  }, [parkedBills]);
+
+  // Best-sellers for one-tap add — only worth fetching once the store is
+  // known, and only needs to refresh on mount (sales patterns don't shift
+  // minute to minute).
+  useEffect(() => {
+    if (!store) return;
+    api
+      .get<(SearchableItem['variant'] & { product: SearchableItem['product'] })[]>(
+        `/catalog/favorites?storeId=${store.id}`,
+      )
+      .then((rows) => setFavorites(rows.map((v) => ({ variant: v, product: v.product }))))
+      .catch(() => setFavorites([]));
+  }, [store]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -242,6 +288,48 @@ export default function Billing() {
     setExistingCustomer(false);
   }
 
+  function parkBill() {
+    if (lines.length === 0) return;
+    const parked: ParkedBill = {
+      id: `${Date.now()}`,
+      parkedAt: new Date().toISOString(),
+      lines,
+      customerPhone,
+      customerName,
+      customerAddress,
+      payment,
+    };
+    setParkedBills((prev) => [...prev, parked]);
+    setLines([]);
+    setCustomerPhone('');
+    setCustomerName('');
+    setCustomerAddress('');
+    setExistingCustomer(false);
+    setPayment('CASH');
+    setError(null);
+  }
+
+  function resumeParkedBill(id: string) {
+    const bill = parkedBills.find((b) => b.id === id);
+    if (!bill) return;
+    if (lines.length > 0 && !window.confirm('This replaces the bill you’re currently working on. Continue?')) {
+      return;
+    }
+    setLines(bill.lines);
+    setCustomerPhone(bill.customerPhone);
+    setCustomerName(bill.customerName);
+    setCustomerAddress(bill.customerAddress);
+    setPayment(bill.payment);
+    setParkedBills((prev) => prev.filter((b) => b.id !== id));
+    setParkedOpen(false);
+    setError(null);
+  }
+
+  function discardParkedBill(id: string) {
+    if (!window.confirm('Discard this parked bill? This can’t be undone.')) return;
+    setParkedBills((prev) => prev.filter((b) => b.id !== id));
+  }
+
   const subtotal = useMemo(() => lines.reduce((sum, l) => sum + lineAmount(l), 0), [lines]);
 
   const gstGroups = useMemo(() => {
@@ -336,14 +424,63 @@ export default function Billing() {
           <h1 className="text-xl font-bold">Billing</h1>
           <p className="text-sm text-slate-500">{store.name}</p>
         </div>
-        <button
-          onClick={clearBill}
-          disabled={lines.length === 0}
-          className="rounded border-2 border-red-300 px-4 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-40"
-        >
-          Clear Bill
-          <span className="ml-2 text-xs font-normal opacity-70">[F4]</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <button
+              onClick={() => setParkedOpen((o) => !o)}
+              disabled={parkedBills.length === 0}
+              className="rounded border-2 border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+            >
+              Parked Bills {parkedBills.length > 0 ? `(${parkedBills.length})` : ''}
+            </button>
+            {parkedOpen && parkedBills.length > 0 && (
+              <div className="absolute right-0 z-20 mt-1 max-h-96 w-80 overflow-auto rounded border-2 border-slate-200 bg-white shadow-lg">
+                {parkedBills.map((b) => (
+                  <div key={b.id} className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                    <div>
+                      <div className="font-semibold">
+                        {b.customerName || b.customerPhone || 'Walk-in'}
+                      </div>
+                      <div className="text-xs text-slate-500">
+                        {b.lines.length} item{b.lines.length === 1 ? '' : 's'} ·{' '}
+                        {new Date(b.parkedAt).toLocaleTimeString('en-IN')}
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => resumeParkedBill(b.id)}
+                        className="rounded bg-brand px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-dark"
+                      >
+                        Resume
+                      </button>
+                      <button
+                        onClick={() => discardParkedBill(b.id)}
+                        className="rounded px-2 py-1.5 text-xs font-bold text-red-500 hover:bg-red-50"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <button
+            onClick={parkBill}
+            disabled={lines.length === 0}
+            className="rounded border-2 border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+          >
+            Park Bill
+          </button>
+          <button
+            onClick={clearBill}
+            disabled={lines.length === 0}
+            className="rounded border-2 border-red-300 px-4 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-40"
+          >
+            Clear Bill
+            <span className="ml-2 text-xs font-normal opacity-70">[F4]</span>
+          </button>
+        </div>
       </header>
 
       <div className="flex flex-1 gap-4 overflow-hidden p-4">
@@ -396,6 +533,25 @@ export default function Billing() {
               </div>
             )}
           </div>
+
+          {favorites.length > 0 && (
+            <div className="mb-3 grid grid-cols-4 gap-2">
+              {favorites.map((item) => (
+                <button
+                  key={item.variant.id}
+                  onClick={() => addItem(item)}
+                  className="rounded border-2 border-slate-200 bg-white px-2 py-2 text-left hover:border-brand hover:bg-brand-light"
+                >
+                  <div className="truncate text-xs font-semibold">{displayName(item.product.name)}</div>
+                  <div className="font-mono text-xs text-slate-500">
+                    {item.variant.isWeighed
+                      ? `Rs. ${formatMoney(perKgRate(item.variant))}/kg`
+                      : `Rs. ${formatMoney(item.variant.price)}`}
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="flex-1 overflow-auto rounded border-2 border-slate-200">
             <table className="w-full text-left">
