@@ -199,16 +199,6 @@ export default function HomeScreen() {
             );
           })
         )}
-
-        <View style={styles.guarantee}>
-          <Ionicons name="shield-checkmark" size={22} color={colors.primary} />
-          <View style={{ flex: 1, marginLeft: 10 }}>
-            <Text style={styles.guaranteeTitle}>100% Quality Guaranteed</Text>
-            <Text style={styles.guaranteeSub}>
-              Instant replacement or refund if you're not satisfied with fresh produce.
-            </Text>
-          </View>
-        </View>
       </ScrollView>
       <CartBar />
     </View>
@@ -295,15 +285,4 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   categoryLabel: { fontSize: 11, color: colors.text, textAlign: 'center' },
-  guarantee: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primaryLight,
-    marginHorizontal: 16,
-    marginTop: 24,
-    padding: 14,
-    borderRadius: radius.lg,
-  },
-  guaranteeTitle: { fontWeight: '700', color: colors.text, fontSize: 13 },
-  guaranteeSub: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
 });

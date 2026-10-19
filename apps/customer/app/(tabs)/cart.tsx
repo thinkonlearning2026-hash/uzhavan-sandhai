@@ -5,10 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCart } from '../../lib/cart-context';
 import { useAuth } from '../../lib/auth-context';
-import { formatPaise } from '../../lib/format';
+import { formatPaise, formatWeighedQty } from '../../lib/format';
 import { colors, radius, shadow } from '../../constants/theme';
 import { ImagePlaceholder } from '../../components/ImagePlaceholder';
 import { QtyStepper } from '../../components/QtyStepper';
+import { FreeDeliveryBanner } from '../../components/FreeDeliveryBanner';
+import { WeightPickerModal } from '../../components/WeightPickerModal';
 import { useCartCoupon } from '../../lib/coupon-context';
 
 export default function CartScreen() {
@@ -18,6 +20,8 @@ export default function CartScreen() {
   const insets = useSafeAreaInsets();
   const { couponCode, setCouponCode } = useCartCoupon();
   const [codeDraft, setCodeDraft] = useState(couponCode);
+  const [editingVariantId, setEditingVariantId] = useState<string | null>(null);
+  const editingLine = lines.find((l) => l.variantId === editingVariantId) ?? null;
 
   const savings = mrpTotal - subtotal;
 
@@ -53,7 +57,12 @@ export default function CartScreen() {
         data={lines}
         keyExtractor={(l) => l.variantId}
         contentContainerStyle={{ padding: 16, paddingBottom: 220 }}
-        ListHeaderComponent={<Text style={styles.sectionTitle}>Added Groceries</Text>}
+        ListHeaderComponent={
+          <>
+            <FreeDeliveryBanner subtotal={subtotal} />
+            <Text style={styles.sectionTitle}>Added Groceries</Text>
+          </>
+        }
         renderItem={({ item }) => (
           <View style={styles.lineRow}>
             <ImagePlaceholder seed={item.productId} imageUrl={item.imageUrl} size={56} />
@@ -61,19 +70,34 @@ export default function CartScreen() {
               <Text style={styles.lineName} numberOfLines={2}>
                 {item.productName}
               </Text>
-              <Text style={styles.lineVariant}>{item.variantLabel}</Text>
+              <Text style={styles.lineVariant}>
+                {item.isWeighed ? formatWeighedQty(item.qty, item.unitQty) : item.variantLabel}
+              </Text>
               <View style={styles.linePriceRow}>
-                <Text style={styles.linePrice}>{formatPaise(item.unitPrice)}</Text>
-                {item.mrp > item.unitPrice && (
+                <Text style={styles.linePrice}>
+                  {item.isWeighed
+                    ? formatPaise(item.unitPrice * item.qty)
+                    : formatPaise(item.unitPrice)}
+                </Text>
+                {item.mrp > item.unitPrice && !item.isWeighed && (
                   <Text style={styles.lineMrp}>{formatPaise(item.mrp)}</Text>
                 )}
               </View>
             </View>
-            <QtyStepper
-              qty={item.qty}
-              onIncrement={() => setQty(item.variantId, item.qty + 1)}
-              onDecrement={() => setQty(item.variantId, item.qty - 1)}
-            />
+            {item.isWeighed ? (
+              <Pressable
+                style={styles.changeBtn}
+                onPress={() => setEditingVariantId(item.variantId)}
+              >
+                <Text style={styles.changeBtnText}>Change</Text>
+              </Pressable>
+            ) : (
+              <QtyStepper
+                qty={item.qty}
+                onIncrement={() => setQty(item.variantId, item.qty + 1)}
+                onDecrement={() => setQty(item.variantId, item.qty - 1)}
+              />
+            )}
             <Pressable
               style={{ marginLeft: 10 }}
               onPress={() => removeItem(item.variantId)}
@@ -128,6 +152,17 @@ export default function CartScreen() {
           <Ionicons name="arrow-forward" size={16} color="#fff" />
         </Pressable>
       </View>
+
+      {editingLine && (
+        <WeightPickerModal
+          visible
+          onClose={() => setEditingVariantId(null)}
+          productName={editingLine.productName}
+          variant={{ unitQty: editingLine.unitQty, price: editingLine.unitPrice }}
+          initialQty={editingLine.qty}
+          onConfirm={(newQty) => setQty(editingLine.variantId, newQty)}
+        />
+      )}
     </View>
   );
 }
@@ -151,6 +186,14 @@ const styles = StyleSheet.create({
   linePriceRow: { flexDirection: 'row', gap: 6, marginTop: 4, alignItems: 'center' },
   linePrice: { fontWeight: '700', color: colors.text, fontSize: 13 },
   lineMrp: { color: colors.textMuted, fontSize: 11, textDecorationLine: 'line-through' },
+  changeBtn: {
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  changeBtnText: { color: colors.primary, fontWeight: '700', fontSize: 12 },
   couponCard: {
     flexDirection: 'row',
     alignItems: 'center',

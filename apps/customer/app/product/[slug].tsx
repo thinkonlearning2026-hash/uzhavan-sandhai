@@ -5,10 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../../lib/api';
 import { Product, ProductVariant } from '../../lib/types';
-import { formatPaise, discountPercent } from '../../lib/format';
+import { formatPaise, discountPercent, formatWeighedQty } from '../../lib/format';
 import { colors, radius, shadow } from '../../constants/theme';
 import { ImagePlaceholder } from '../../components/ImagePlaceholder';
 import { QtyStepper } from '../../components/QtyStepper';
+import { WeightPickerModal } from '../../components/WeightPickerModal';
 import { useCart } from '../../lib/cart-context';
 
 export default function ProductDetailScreen() {
@@ -19,6 +20,7 @@ export default function ProductDetailScreen() {
   const [product, setProduct] = useState<Product | null>(null);
   const [selected, setSelected] = useState<ProductVariant | null>(null);
   const [loading, setLoading] = useState(true);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -63,6 +65,8 @@ export default function ProductDetailScreen() {
     unitPrice: selected.price,
     mrp: selected.mrp,
     imageUrl: product.imageUrl,
+    isWeighed: selected.isWeighed,
+    unitQty: selected.unitQty,
   };
 
   return (
@@ -132,13 +136,6 @@ export default function ProductDetailScreen() {
             </Text>
           </View>
 
-          <View style={styles.guarantee}>
-            <Ionicons name="shield-checkmark" size={20} color={colors.primary} />
-            <Text style={styles.guaranteeText}>
-              {'  '}100% Quality Guarantee: Not satisfied with freshness? Instant refund or
-              replacement at your door.
-            </Text>
-          </View>
         </View>
       </ScrollView>
 
@@ -146,10 +143,20 @@ export default function ProductDetailScreen() {
         <View>
           <Text style={styles.footerLabel}>TOTAL PRICE</Text>
           <Text style={styles.footerPrice}>
-            {formatPaise(selected.price * Math.max(qty, 1))} ({selected.label})
+            {selected.isWeighed && qty > 0
+              ? `${formatPaise(selected.price * qty)} (${formatWeighedQty(qty, selected.unitQty)})`
+              : `${formatPaise(selected.price * Math.max(qty, 1))} (${selected.label})`}
           </Text>
         </View>
-        {qty > 0 ? (
+        {selected.isWeighed ? (
+          <Pressable style={styles.basketBtn} onPress={() => setPickerOpen(true)}>
+            <Ionicons name="bag-add-outline" size={16} color="#fff" />
+            <Text style={styles.basketBtnText}>
+              {' '}
+              {qty > 0 ? 'Change Quantity' : 'Add to Basket'}
+            </Text>
+          </Pressable>
+        ) : qty > 0 ? (
           <QtyStepper
             qty={qty}
             onIncrement={() => setQty(selected.id, qty + 1)}
@@ -167,6 +174,17 @@ export default function ProductDetailScreen() {
           </Pressable>
         )}
       </View>
+
+      {selected.isWeighed && (
+        <WeightPickerModal
+          visible={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          productName={product.name}
+          variant={selected}
+          initialQty={qty > 0 ? qty : undefined}
+          onConfirm={(newQty) => (qty > 0 ? setQty(selected.id, newQty) : addItem(addLine, newQty))}
+        />
+      )}
     </View>
   );
 }
@@ -223,15 +241,6 @@ const styles = StyleSheet.create({
   },
   infoTitle: { fontWeight: '700', color: colors.text, marginTop: 4 },
   infoBody: { color: colors.textMuted, fontSize: 12, marginTop: 6, lineHeight: 18 },
-  guarantee: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: colors.primaryLight,
-    marginTop: 14,
-    padding: 14,
-    borderRadius: radius.lg,
-  },
-  guaranteeText: { flex: 1, color: colors.text, fontSize: 12 },
   footer: {
     position: 'absolute',
     left: 0,

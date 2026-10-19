@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Product } from '../lib/types';
 import { useCart } from '../lib/cart-context';
-import { formatPaise, discountPercent } from '../lib/format';
+import { formatPaise, discountPercent, formatWeighedQty } from '../lib/format';
 import { colors, radius, shadow } from '../constants/theme';
 import { ImagePlaceholder } from './ImagePlaceholder';
 import { QtyStepper } from './QtyStepper';
+import { WeightPickerModal } from './WeightPickerModal';
 
 export function ProductCard({
   product,
@@ -25,6 +26,7 @@ export function ProductCard({
 }) {
   const router = useRouter();
   const { addItem, setQty, getQty } = useCart();
+  const [pickerOpen, setPickerOpen] = useState(false);
   const variant = product.variants[0];
   if (!variant) return null;
 
@@ -39,6 +41,8 @@ export function ProductCard({
     unitPrice: variant.price,
     mrp: variant.mrp,
     imageUrl: product.imageUrl,
+    isWeighed: variant.isWeighed,
+    unitQty: variant.unitQty,
   };
 
   return (
@@ -67,7 +71,17 @@ export function ProductCard({
           <Text style={styles.price}>{formatPaise(variant.price)}</Text>
           {pct > 0 && <Text style={styles.mrp}>{formatPaise(variant.mrp)}</Text>}
         </View>
-        {qty > 0 ? (
+        {variant.isWeighed ? (
+          qty > 0 ? (
+            <Pressable style={styles.weightBtn} onPress={() => setPickerOpen(true)}>
+              <Text style={styles.weightBtnText}>{formatWeighedQty(qty, variant.unitQty)}</Text>
+            </Pressable>
+          ) : (
+            <Pressable style={styles.addBtn} onPress={() => setPickerOpen(true)}>
+              <Text style={styles.addBtnText}>ADD</Text>
+            </Pressable>
+          )
+        ) : qty > 0 ? (
           <QtyStepper
             compact
             qty={qty}
@@ -80,6 +94,17 @@ export function ProductCard({
           </Pressable>
         )}
       </View>
+
+      {variant.isWeighed && (
+        <WeightPickerModal
+          visible={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          productName={product.name}
+          variant={variant}
+          initialQty={qty > 0 ? qty : undefined}
+          onConfirm={(newQty) => (qty > 0 ? setQty(variant.id, newQty) : addItem(addLine, newQty))}
+        />
+      )}
     </Pressable>
   );
 }
@@ -128,4 +153,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   addBtnText: { color: colors.primary, fontWeight: '700', fontSize: 12 },
+  weightBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  weightBtnText: { color: '#fff', fontWeight: '700', fontSize: 12 },
 });

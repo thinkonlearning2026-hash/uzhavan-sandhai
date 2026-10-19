@@ -158,4 +158,6 @@ export interface CartLine {
   mrp: number; // paise
   qty: number;
   imageUrl: string | null;
+  isWeighed: boolean;
+  unitQty: string;
 }

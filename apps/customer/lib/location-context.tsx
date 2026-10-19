@@ -14,12 +14,22 @@ const SELECTED_ADDRESS_KEY = 'fresh_basket_selected_address';
 interface ServiceableResult {
   serviceable: boolean;
   distanceKm?: number;
-  store?: { id: string; name: string; address: string };
+  store?: {
+    id: string;
+    name: string;
+    address: string;
+    freeDeliveryAboveAmount: number;
+    flatDeliveryFee: number;
+  };
 }
 
 interface LocationContextValue {
   storeId: string | null;
   storeName: string | null;
+  // Both null until a store resolves — the free-delivery banner stays
+  // hidden rather than showing a wrong/default threshold meanwhile.
+  freeDeliveryAboveAmount: number | null;
+  flatDeliveryFee: number | null;
   serviceable: boolean;
   addressLabel: string;
   addressSubLabel: string;
@@ -34,6 +44,8 @@ const LocationContext = createContext<LocationContextValue | undefined>(undefine
 export function LocationProvider({ children }: { children: React.ReactNode }) {
   const [storeId, setStoreId] = useState<string | null>(null);
   const [storeName, setStoreName] = useState<string | null>(null);
+  const [freeDeliveryAboveAmount, setFreeDeliveryAboveAmount] = useState<number | null>(null);
+  const [flatDeliveryFee, setFlatDeliveryFee] = useState<number | null>(null);
   const [serviceable, setServiceable] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
   const [loading, setLoading] = useState(true);
@@ -47,6 +59,8 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       setServiceable(res.serviceable);
       setStoreId(res.store?.id ?? null);
       setStoreName(res.store?.name ?? null);
+      setFreeDeliveryAboveAmount(res.store?.freeDeliveryAboveAmount ?? null);
+      setFlatDeliveryFee(res.store?.flatDeliveryFee ?? null);
     } catch {
       setServiceable(false);
     }
@@ -96,6 +110,8 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       value={{
         storeId,
         storeName,
+        freeDeliveryAboveAmount,
+        flatDeliveryFee,
         serviceable,
         addressLabel,
         addressSubLabel,
