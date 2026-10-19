@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, loadToken, setToken } from './api';
+import { registerForPushNotifications } from './push';
 import { User } from './types';
 
 interface AuthContextValue {
@@ -34,6 +35,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
     })();
   }, []);
+
+  // Covers both a fresh login and a restored session on app launch — once
+  // we know who's logged in, register this device for push notifications
+  // so order-status updates can actually reach them.
+  useEffect(() => {
+    if (user) registerForPushNotifications();
+  }, [user?.id]);
 
   const requestOtp = useCallback(async (phone: string) => {
     const res = await api.post<{ sent: true; devCode?: string }>('/auth/otp/request', { phone }, false);
