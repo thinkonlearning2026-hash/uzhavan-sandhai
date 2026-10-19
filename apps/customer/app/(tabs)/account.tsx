@@ -117,6 +117,16 @@ export default function AccountScreen() {
         <Text style={styles.menuLabel}>Order History</Text>
         <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
       </Pressable>
+      <Pressable style={styles.menuRow} onPress={() => router.push('/legal/terms')}>
+        <Ionicons name="document-text-outline" size={20} color={colors.text} />
+        <Text style={styles.menuLabel}>Terms & Conditions</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      </Pressable>
+      <Pressable style={styles.menuRow} onPress={() => router.push('/legal/privacy')}>
+        <Ionicons name="shield-checkmark-outline" size={20} color={colors.text} />
+        <Text style={styles.menuLabel}>Privacy Policy</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      </Pressable>
 
       <Pressable style={styles.logoutRow} onPress={confirmLogout}>
         <Ionicons name="log-out-outline" size={20} color={colors.danger} />

@@ -40,6 +40,8 @@ export default function RootLayout() {
                   <Stack.Screen name="order-success" options={{ headerShown: false }} />
                   <Stack.Screen name="address/new" options={{ title: 'Add Address' }} />
                   <Stack.Screen name="address/list" options={{ title: 'Your Addresses' }} />
+                  <Stack.Screen name="legal/terms" options={{ title: 'Terms & Conditions' }} />
+                  <Stack.Screen name="legal/privacy" options={{ title: 'Privacy Policy' }} />
                 </Stack>
                 <PromoBanner />
               </CouponProvider>
