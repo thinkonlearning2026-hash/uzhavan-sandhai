@@ -7,5 +7,6 @@ export type HomeStackParamList = {
 
 export type RootTabParamList = {
   HomeTab: undefined;
+  HistoryTab: undefined;
   ProfileTab: undefined;
 };

@@ -33,6 +33,10 @@ export function getMyDeliveries() {
   return api.get<Delivery[]>('/riders/me/deliveries');
 }
 
+export function getMyHistory() {
+  return api.get<Delivery[]>('/riders/me/history');
+}
+
 export function pickupDelivery(orderId: string) {
   return api.post(`/deliveries/${orderId}/pickup`);
 }

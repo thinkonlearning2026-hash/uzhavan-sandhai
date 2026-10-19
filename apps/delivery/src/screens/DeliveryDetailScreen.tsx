@@ -104,9 +104,22 @@ export default function DeliveryDetailScreen({ route, navigation }: Props) {
       </View>
 
       <Card style={styles.section}>
-        <Text style={typography.h3}>Customer</Text>
-        <Text style={styles.line}>{order.customer?.name || 'Customer'}</Text>
-        <Text style={styles.line}>{order.customer?.phone}</Text>
+        <View style={styles.customerRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={typography.h3}>Customer</Text>
+            <Text style={styles.line}>{order.customer?.name || 'Customer'}</Text>
+            <Text style={styles.line}>{order.customer?.phone}</Text>
+          </View>
+          {order.customer?.phone && (
+            <Pressable
+              style={styles.callBtn}
+              onPress={() => Linking.openURL(`tel:${order.customer!.phone}`)}
+              hitSlop={8}
+            >
+              <Ionicons name="call" size={20} color="#fff" />
+            </Pressable>
+          )}
+        </View>
       </Card>
 
       <Card style={styles.section}>
@@ -224,6 +237,15 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xl },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   section: { gap: 4 },
+  customerRow: { flexDirection: 'row', alignItems: 'center' },
+  callBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   line: { ...typography.body },
   addressLabel: { ...typography.bodyBold, color: colors.primaryDark },
   landmark: { ...typography.small },

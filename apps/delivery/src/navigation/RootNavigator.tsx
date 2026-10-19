@@ -6,6 +6,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../context/AuthContext';
 import LoginScreen from '../screens/LoginScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import HistoryScreen from '../screens/HistoryScreen';
 import HomeStackNavigator from './HomeStackNavigator';
 import type { RootTabParamList } from '../types/navigation';
 import { colors } from '../theme/theme';
@@ -30,6 +31,16 @@ function Tabs() {
           title: 'Orders',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons name={focused ? 'bicycle' : 'bicycle-outline'} size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="HistoryTab"
+        component={HistoryScreen}
+        options={{
+          title: 'History',
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'time' : 'time-outline'} size={size} color={color} />
           ),
         }}
       />
