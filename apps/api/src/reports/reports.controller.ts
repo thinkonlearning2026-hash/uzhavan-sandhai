@@ -8,6 +8,9 @@ import { CurrentUser } from '../common/current-user.decorator';
 export class ReportsController {
   constructor(private reports: ReportsService) {}
 
+  // Also open to BILLING (POS cashiers) for the end-of-day cash-drawer
+  // summary — by-staff below stays ADMIN/STAFF only.
+  @Auth('ADMIN', 'STAFF', 'BILLING')
   @Get('summary')
   summary(
     @CurrentUser() user: AuthUser,
