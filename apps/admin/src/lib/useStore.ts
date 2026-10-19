@@ -12,6 +12,7 @@ export interface Store {
   lat: number;
   lng: number;
   serviceRadiusKm: number;
+  deliveryZone: { lat: number; lng: number }[] | null;
   isOpen: boolean;
   freeDeliveryAboveAmount: number | null;
   flatDeliveryFee: number | null;

@@ -3,6 +3,7 @@ import { api, apiErrorMessage, SERVER_ORIGIN } from '../lib/api';
 import { setMainStore, Store, useMainStore } from '../lib/useStore';
 import { HeroBanner } from '../lib/types';
 import { Button, Card, ErrorBanner, Input, PageHeader, Spinner } from '../components/ui';
+import { DeliveryZoneMap, GeoPoint } from '../components/DeliveryZoneMap';
 
 interface FormState {
   name: string;
@@ -47,10 +48,42 @@ export default function Settings() {
   const [uploadingBanner, setUploadingBanner] = useState(false);
   const bannerFileInputRef = useRef<HTMLInputElement>(null);
 
+  const [zonePoints, setZonePoints] = useState<GeoPoint[]>([]);
+  const [zoneSaving, setZoneSaving] = useState(false);
+  const [zoneSaved, setZoneSaved] = useState(false);
+  const [zoneError, setZoneError] = useState<string | null>(null);
+
   useEffect(() => {
-    if (store && !form) setForm(toForm(store));
+    if (store && !form) {
+      setForm(toForm(store));
+      setZonePoints(store.deliveryZone ?? []);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
+
+  async function saveZone() {
+    if (!store) return;
+    if (zonePoints.length > 0 && zonePoints.length < 3) {
+      setZoneError('Add at least 3 points to form an area, or clear it to use the radius instead');
+      return;
+    }
+    setZoneSaving(true);
+    setZoneError(null);
+    setZoneSaved(false);
+    try {
+      const res = await api.patch<Store>(`/stores/${store.id}`, {
+        deliveryZone: zonePoints.length >= 3 ? zonePoints : null,
+      });
+      setMainStore(res.data);
+      setZonePoints(res.data.deliveryZone ?? []);
+      setZoneSaved(true);
+      setTimeout(() => setZoneSaved(false), 2500);
+    } catch (err) {
+      setZoneError(apiErrorMessage(err, 'Failed to save delivery area'));
+    } finally {
+      setZoneSaving(false);
+    }
+  }
 
   async function loadBanners() {
     if (!store) return;
@@ -219,6 +252,33 @@ export default function Settings() {
                 Store is open for orders
               </label>
             </div>
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          <h2 className="mb-1 text-base font-semibold text-gray-800">Delivery area</h2>
+          <p className="mb-4 text-xs text-gray-400">
+            Trace the actual area you deliver to — click on the map to place points around its
+            edge. Orders outside this boundary are rejected even if they're within the radius
+            above. Leave it empty to just use the radius.
+          </p>
+          {zoneError && (
+            <div className="mb-3">
+              <ErrorBanner message={zoneError} />
+            </div>
+          )}
+          <DeliveryZoneMap
+            centerLat={Number(form.lat) || store!.lat}
+            centerLng={Number(form.lng) || store!.lng}
+            radiusKm={Number(form.serviceRadiusKm) || store!.serviceRadiusKm}
+            points={zonePoints}
+            onChange={setZonePoints}
+          />
+          <div className="mt-3 flex items-center justify-end gap-3">
+            {zoneSaved && <span className="text-sm text-brand-600">Saved ✓</span>}
+            <Button onClick={saveZone} disabled={zoneSaving}>
+              {zoneSaving ? 'Saving…' : 'Save delivery area'}
+            </Button>
           </div>
         </Card>
 
