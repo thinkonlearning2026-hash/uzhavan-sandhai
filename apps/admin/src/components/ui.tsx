@@ -55,6 +55,7 @@ const STATUS_STYLES: Record<string, string> = {
   INACTIVE: 'bg-gray-200 text-gray-600',
   LOW: 'bg-red-100 text-red-700',
   OK: 'bg-green-100 text-green-700',
+  SENT: 'bg-green-100 text-green-700',
 };
 
 export function Badge({ children, tone }: { children: React.ReactNode; tone?: string }) {

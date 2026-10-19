@@ -52,6 +52,25 @@ export interface Product {
   inventory?: { storeId: string; stock: string | number }[];
 }
 
+export type BroadcastAudience = 'ALL' | 'REPEAT' | 'WINBACK' | 'CATEGORY';
+export type BroadcastStatus = 'PENDING' | 'SENT' | 'FAILED';
+
+export interface Broadcast {
+  id: string;
+  storeId: string;
+  title: string;
+  body: string;
+  imageUrl: string | null;
+  audience: BroadcastAudience;
+  categoryId: string | null;
+  category?: { name: string } | null;
+  status: BroadcastStatus;
+  scheduledAt: string | null;
+  sentAt: string | null;
+  recipientCount: number;
+  createdAt: string;
+}
+
 export interface StoreInventoryRow {
   id: string;
   storeId: string;
