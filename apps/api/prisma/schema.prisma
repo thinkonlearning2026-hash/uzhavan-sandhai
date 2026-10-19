@@ -168,12 +168,28 @@ model Store {
   flatDeliveryFee         Int @default(2500) // paise
   createdAt       DateTime @default(now())
 
-  users     User[]
-  inventory StoreInventory[]
-  orders    Order[]
-  riders    Rider[]
-  returns   Return[]
-  shifts    Shift[]
+  users       User[]
+  inventory   StoreInventory[]
+  orders      Order[]
+  riders      Rider[]
+  returns     Return[]
+  shifts      Shift[]
+  heroBanners HeroBanner[]
+}
+
+// A slide in the customer app's home-screen hero carousel. Plain
+// uploaded images with no linked content yet — just the photo and its
+// position/visibility, same spirit as the launch-banner photo on Coupon.
+model HeroBanner {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id])
+  imageUrl  String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([storeId, sortOrder])
 }
 
 // A product category, optionally nested under a parent (e.g. "Leafy
