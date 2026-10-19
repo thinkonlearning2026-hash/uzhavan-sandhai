@@ -69,6 +69,36 @@ export class CatalogController {
     return products;
   }
 
+  // POS quick-access grid: the store's best-selling variants over the
+  // last 30 days, as ready-to-bill variant+product pairs — not just
+  // names, so the cashier can tap straight to "add" with no search step.
+  @Get('favorites')
+  async getFavorites(@Query('storeId') storeId?: string) {
+    if (!storeId) return [];
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const topVariants = await this.prisma.orderItem.groupBy({
+      by: ['variantId'],
+      where: { order: { storeId, placedAt: { gte: since } } },
+      _sum: { qty: true },
+      orderBy: { _sum: { qty: 'desc' } },
+      take: 8,
+    });
+    if (topVariants.length === 0) return [];
+
+    const variantIds = topVariants.map((v) => v.variantId);
+    const variants = await this.prisma.productVariant.findMany({
+      where: { id: { in: variantIds }, isActive: true },
+      include: {
+        product: { include: { inventory: { where: { storeId } } } },
+      },
+    });
+
+    const popularityOrder = new Map(variantIds.map((id, i) => [id, i]));
+    return variants
+      .filter((v) => v.product.inventory[0]?.isListed)
+      .sort((a, b) => (popularityOrder.get(a.id) ?? 0) - (popularityOrder.get(b.id) ?? 0));
+  }
+
   @Get('products/:slug')
   async getProduct(@Param('slug') slug: string) {
     const product = await this.prisma.product.findUnique({
