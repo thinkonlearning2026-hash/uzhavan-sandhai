@@ -13,7 +13,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { Auth, AuthUser } from '../common/roles';
 import { CurrentUser } from '../common/current-user.decorator';
-import { CreateRiderDto, RiderOnlineDto } from './dto';
+import { CreateRiderDto, RegisterPushTokenDto, RiderOnlineDto } from './dto';
 
 @Controller('riders')
 export class RidersController {
@@ -86,6 +86,22 @@ export class RidersController {
         ...(dto.lng != null && { lng: dto.lng }),
       },
     });
+  }
+
+  // Saves this device's Expo push token so a new-delivery notification can
+  // actually reach it — called by the app right after it registers for
+  // push notifications (needs a real device with the Expo push service
+  // reachable; a push token obtained from a browser/web preview won't
+  // receive anything).
+  @Auth('RIDER')
+  @Patch('me/push-token')
+  async registerPushToken(@CurrentUser() user: AuthUser, @Body() dto: RegisterPushTokenDto) {
+    const rider = await this.prisma.rider.findUniqueOrThrow({ where: { userId: user.id } });
+    await this.prisma.rider.update({
+      where: { id: rider.id },
+      data: { pushToken: dto.pushToken },
+    });
+    return { ok: true };
   }
 
   // Deliveries currently assigned to this rider, awaiting pickup or in transit.

@@ -12,6 +12,7 @@ import { AuthUser } from '../common/roles';
 import { distanceKm } from '../stores/stores.controller';
 import { RazorpayService } from '../payments/razorpay.service';
 import { validateCoupon, incrementCouponUsage } from '../coupons/coupon.util';
+import { sendExpoPushNotification } from '../common/expo-push';
 import {
   CreateOnlineOrderDto,
   CreatePosOrderDto,
@@ -360,10 +361,21 @@ export class OrdersService {
       );
     }
 
-    return this.prisma.delivery.update({
+    const updated = await this.prisma.delivery.update({
       where: { orderId },
       data: { riderId, assignedAt: new Date() },
     });
+
+    if (rider.pushToken) {
+      sendExpoPushNotification(
+        rider.pushToken,
+        'New delivery assigned',
+        `Order #${order.number} is ready for you to pick up.`,
+        { orderId: order.id },
+      );
+    }
+
+    return updated;
   }
 
   // --- internals ---

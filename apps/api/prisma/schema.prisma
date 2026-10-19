@@ -416,6 +416,10 @@ model Rider {
   vehicle  String?
   lat      Float?
   lng      Float?
+  // Expo push token for this rider's device — set when the app registers
+  // for push notifications, used to alert them the moment admin assigns
+  // them a new delivery.
+  pushToken String?
 
   deliveries Delivery[]
 }

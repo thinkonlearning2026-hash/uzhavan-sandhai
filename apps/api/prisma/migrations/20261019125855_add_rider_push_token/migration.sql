@@ -1,0 +1,1 @@
+ALTER TABLE "Rider" ADD COLUMN "pushToken" TEXT;

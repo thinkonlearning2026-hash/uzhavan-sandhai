@@ -36,3 +36,8 @@ export class RiderOnlineDto {
   @IsNumber()
   lng?: number;
 }
+
+export class RegisterPushTokenDto {
+  @IsString()
+  pushToken: string;
+}
