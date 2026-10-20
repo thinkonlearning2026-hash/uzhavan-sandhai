@@ -1,0 +1,87 @@
+{
+  "results": [
+    {
+      "step": "Empty deliveries state renders sensibly (second rider, nothing assigned)",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "step": "Login (phone + OTP) lands on Home",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "step": "Online toggle flips UI state, calls PATCH /riders/me/online, persists in DB",
+      "status": "PASS",
+      "notes": "before=false after=true apiCalled=true apiStatus=200 dbIsOnline=t"
+    },
+    {
+      "step": "Assigned delivery appears in the deliveries list",
+      "status": "PASS",
+      "notes": "#MAIN-O261007-0006"
+    },
+    {
+      "step": "Delivery detail renders order items / customer / address; Navigate does not crash",
+      "status": "PASS",
+      "notes": "customer=true address=true items=true"
+    },
+    {
+      "step": "Picked Up transitions to OTP-entry state",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "step": "Wrong OTP shows real API rejection and does not proceed",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "step": "Correct OTP completes delivery in the real UI",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "step": "Completed order disappears from the active deliveries list",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "step": "Profile edit (name/email) saves and persists",
+      "status": "PASS",
+      "notes": "dbName=QA Test Rider dbEmail=qa.rider@example.com"
+    },
+    {
+      "step": "Earnings shows \"coming soon\" placeholder, not fake numbers",
+      "status": "PASS",
+      "notes": "comingSoon=true dashes=true fakeNumbers=false"
+    }
+  ],
+  "consoleIssues": [
+    {
+      "ctx": "rider2-empty-state",
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\"."
+    },
+    {
+      "ctx": "rider2-empty-state",
+      "type": "warning",
+      "text": "props.pointerEvents is deprecated. Use style.pointerEvents"
+    },
+    {
+      "ctx": "rider1-main",
+      "type": "warning",
+      "text": "\"shadow*\" style props are deprecated. Use \"boxShadow\"."
+    },
+    {
+      "ctx": "rider1-main",
+      "type": "warning",
+      "text": "props.pointerEvents is deprecated. Use style.pointerEvents"
+    },
+    {
+      "ctx": "rider1-main",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    }
+  ],
+  "generatedAt": "2026-10-07T15:36:34.348Z"
+}
