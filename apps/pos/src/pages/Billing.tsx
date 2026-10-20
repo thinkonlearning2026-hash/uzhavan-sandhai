@@ -1,0 +1,761 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { api, ApiError } from '../lib/api';
+import { searchCatalog } from '../lib/catalog';
+import { formatMoney } from '../lib/money';
+import { displayName } from '../lib/names';
+import { useStore } from '../lib/store';
+import type { CreatePosOrderResponse, Order, PaymentMethod, SearchableItem } from '../lib/types';
+import ReceiptPreview from '../components/ReceiptPreview';
+
+interface BillLine {
+  key: string; // variantId
+  product: SearchableItem['product'];
+  variant: SearchableItem['variant'];
+  // Weighed lines (vegetables/fruits) are entered as a weight in kg, not a
+  // pack count — qty below is derived from it. Packaged lines (fixed sizes
+  // like milk's 1L/500ml, which can't be changed) use qty directly, same
+  // as before.
+  weightKg?: number;
+  qty: number;
+}
+
+// A bill set aside mid-sale (e.g. the customer forgot their wallet) so the
+// cashier can serve the next person and come back to it later. Kept in
+// localStorage, not just React state, so it survives an accidental reload
+// of this screen too.
+interface ParkedBill {
+  id: string;
+  parkedAt: string;
+  lines: BillLine[];
+  customerPhone: string;
+  customerName: string;
+  customerAddress: string;
+  payment: PaymentMethod;
+}
+
+const PARKED_BILLS_KEY = 'pos.parkedBills';
+
+function loadParkedBills(): ParkedBill[] {
+  try {
+    const raw = localStorage.getItem(PARKED_BILLS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+const PHONE_REGEX = /^[6-9]\d{9}$/;
+
+const PAYMENT_OPTIONS: { label: string; value: PaymentMethod; key: string }[] = [
+  { label: 'Cash', value: 'CASH', key: 'F7' },
+  { label: 'UPI', value: 'UPI_COUNTER', key: 'F8' },
+  { label: 'Card', value: 'CARD_COUNTER', key: 'F9' },
+];
+
+// How many pack-units of the line's variant the entered weight/qty works
+// out to — this is what actually gets billed and sent to the backend. For
+// a weighed line, e.g. 0.75kg against a "1kg" anchor variant, this is 0.75.
+function effectiveQty(line: BillLine): number {
+  if (line.weightKg !== undefined) {
+    return line.weightKg / Number(line.variant.unitQty);
+  }
+  return line.qty;
+}
+
+function lineAmount(line: BillLine): number {
+  return Math.round(line.variant.price * effectiveQty(line));
+}
+
+function perKgRate(variant: SearchableItem['variant']): number {
+  return variant.price / Number(variant.unitQty);
+}
+
+export default function Billing() {
+  const { store, loading: storeLoading, error: storeError } = useStore();
+
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<SearchableItem[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [searching, setSearching] = useState(false);
+  const [lines, setLines] = useState<BillLine[]>([]);
+  const [payment, setPayment] = useState<PaymentMethod>('CASH');
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
+
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerName, setCustomerName] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
+  // Tracks whether the typed number matched someone already in the
+  // system, purely to show the cashier a "Welcome back" hint — it
+  // doesn't gate anything, a new number just becomes a new customer.
+  const [existingCustomer, setExistingCustomer] = useState(false);
+
+  const [parkedBills, setParkedBills] = useState<ParkedBill[]>(loadParkedBills);
+  const [parkedOpen, setParkedOpen] = useState(false);
+  const [favorites, setFavorites] = useState<SearchableItem[]>([]);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const customerPhoneRef = useRef<HTMLInputElement>(null);
+  const debounceRef = useRef<number | undefined>(undefined);
+  const customerLookupRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    localStorage.setItem(PARKED_BILLS_KEY, JSON.stringify(parkedBills));
+  }, [parkedBills]);
+
+  // Best-sellers for one-tap add — only worth fetching once the store is
+  // known, and only needs to refresh on mount (sales patterns don't shift
+  // minute to minute).
+  useEffect(() => {
+    if (!store) return;
+    api
+      .get<(SearchableItem['variant'] & { product: SearchableItem['product'] })[]>(
+        `/catalog/favorites?storeId=${store.id}`,
+      )
+      .then((rows) => setFavorites(rows.map((v) => ({ variant: v, product: v.product }))))
+      .catch(() => setFavorites([]));
+  }, [store]);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  // Refocus the search box whenever the receipt preview closes, or a sale
+  // completes, so the cashier can go straight into the next bill.
+  useEffect(() => {
+    if (!completedOrder) inputRef.current?.focus();
+  }, [completedOrder]);
+
+  useEffect(() => {
+    if (!store) return;
+    window.clearTimeout(debounceRef.current);
+    const q = query.trim();
+    if (!q) {
+      setResults([]);
+      setSelectedIndex(0);
+      return;
+    }
+    setSearching(true);
+    debounceRef.current = window.setTimeout(async () => {
+      try {
+        const items = await searchCatalog(q, store.id);
+        setResults(items);
+        setSelectedIndex(0);
+      } catch (err) {
+        setResults([]);
+        setSelectedIndex(0);
+      } finally {
+        setSearching(false);
+      }
+    }, 250);
+    return () => window.clearTimeout(debounceRef.current);
+  }, [query, store]);
+
+  // Looks up the number as soon as it's a complete 10-digit phone, so a
+  // repeat customer's name/address fill in on their own instead of the
+  // cashier having to ask every single visit.
+  useEffect(() => {
+    window.clearTimeout(customerLookupRef.current);
+    setExistingCustomer(false);
+    if (!PHONE_REGEX.test(customerPhone)) return;
+    customerLookupRef.current = window.setTimeout(async () => {
+      try {
+        const found = await api.get<{ name: string | null; phone: string; address: string | null } | null>(
+          `/pos/customers/lookup?phone=${customerPhone}`,
+        );
+        if (found) {
+          setExistingCustomer(true);
+          // Only fills in what the cashier hasn't already typed — avoids
+          // clobbering a fresh edit with the old saved value.
+          if (found.name) setCustomerName((prev) => (prev.trim() ? prev : found.name!));
+          if (found.address) setCustomerAddress((prev) => (prev.trim() ? prev : found.address!));
+        }
+      } catch {
+        // Non-fatal — the cashier can still bill using freshly typed details.
+      }
+    }, 300);
+    return () => window.clearTimeout(customerLookupRef.current);
+  }, [customerPhone]);
+
+  // Function-key shortcuts for a busy counter — the cashier shouldn't have
+  // to reach for the mouse between every item and payment.
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (completedOrder) return; // the receipt preview handles its own keys
+      switch (e.key) {
+        case 'F2':
+          e.preventDefault();
+          customerPhoneRef.current?.focus();
+          break;
+        case 'F6':
+          e.preventDefault();
+          inputRef.current?.focus();
+          break;
+        case 'F4':
+          e.preventDefault();
+          clearBill();
+          break;
+        case 'F7':
+          e.preventDefault();
+          setPayment('CASH');
+          break;
+        case 'F8':
+          e.preventDefault();
+          setPayment('UPI_COUNTER');
+          break;
+        case 'F9':
+          e.preventDefault();
+          setPayment('CARD_COUNTER');
+          break;
+        case 'F10':
+          e.preventDefault();
+          handleSaveAndPrint();
+          break;
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
+  function addItem(item: SearchableItem) {
+    setLines((prev) => {
+      const existing = prev.find((l) => l.key === item.variant.id);
+      if (existing) {
+        // A weighed line already on the bill — nothing to increment, the
+        // cashier edits the weight box directly. Just leave it as is.
+        if (item.variant.isWeighed) return prev;
+        return prev.map((l) =>
+          l.key === item.variant.id ? { ...l, qty: l.qty + 1 } : l,
+        );
+      }
+      const line: BillLine = { key: item.variant.id, product: item.product, variant: item.variant, qty: 1 };
+      // Starts at 0kg deliberately, not a default weight — an un-entered
+      // weight should be obvious and block checkout, not silently bill a
+      // guessed amount.
+      if (item.variant.isWeighed) line.weightKg = 0;
+      return [...prev, line];
+    });
+    setQuery('');
+    setResults([]);
+    setError(null);
+  }
+
+  function handleSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (results.length > 0) {
+        addItem(results[Math.min(selectedIndex, results.length - 1)]);
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (results.length > 0) {
+        setSelectedIndex((i) => Math.min(i + 1, results.length - 1));
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (results.length > 0) {
+        setSelectedIndex((i) => Math.max(i - 1, 0));
+      }
+    } else if (e.key === 'Escape') {
+      setQuery('');
+      setResults([]);
+    }
+  }
+
+  function updateQty(key: string, qty: number) {
+    setLines((prev) =>
+      prev.map((l) => (l.key === key ? { ...l, qty: Math.max(0.001, qty) } : l)),
+    );
+  }
+
+  function updateWeight(key: string, kg: number) {
+    setLines((prev) =>
+      prev.map((l) => (l.key === key ? { ...l, weightKg: Math.max(0, kg) } : l)),
+    );
+  }
+
+  function removeLine(key: string) {
+    setLines((prev) => prev.filter((l) => l.key !== key));
+  }
+
+  function clearBill() {
+    setLines([]);
+    setError(null);
+    setCustomerPhone('');
+    setCustomerName('');
+    setCustomerAddress('');
+    setExistingCustomer(false);
+  }
+
+  function parkBill() {
+    if (lines.length === 0) return;
+    const parked: ParkedBill = {
+      id: `${Date.now()}`,
+      parkedAt: new Date().toISOString(),
+      lines,
+      customerPhone,
+      customerName,
+      customerAddress,
+      payment,
+    };
+    setParkedBills((prev) => [...prev, parked]);
+    setLines([]);
+    setCustomerPhone('');
+    setCustomerName('');
+    setCustomerAddress('');
+    setExistingCustomer(false);
+    setPayment('CASH');
+    setError(null);
+  }
+
+  function resumeParkedBill(id: string) {
+    const bill = parkedBills.find((b) => b.id === id);
+    if (!bill) return;
+    if (lines.length > 0 && !window.confirm('This replaces the bill you’re currently working on. Continue?')) {
+      return;
+    }
+    setLines(bill.lines);
+    setCustomerPhone(bill.customerPhone);
+    setCustomerName(bill.customerName);
+    setCustomerAddress(bill.customerAddress);
+    setPayment(bill.payment);
+    setParkedBills((prev) => prev.filter((b) => b.id !== id));
+    setParkedOpen(false);
+    setError(null);
+  }
+
+  function discardParkedBill(id: string) {
+    if (!window.confirm('Discard this parked bill? This can’t be undone.')) return;
+    setParkedBills((prev) => prev.filter((b) => b.id !== id));
+  }
+
+  const subtotal = useMemo(() => lines.reduce((sum, l) => sum + lineAmount(l), 0), [lines]);
+
+  const gstGroups = useMemo(() => {
+    const byRate = new Map<string, { rate: number; taxable: number; tax: number }>();
+    for (const line of lines) {
+      const rate =
+        typeof line.variant.gstPercent === 'string'
+          ? parseFloat(line.variant.gstPercent)
+          : line.variant.gstPercent;
+      const amount = lineAmount(line);
+      const taxable = amount / (1 + rate / 100);
+      const tax = amount - taxable;
+      const key = rate.toString();
+      const existing = byRate.get(key);
+      if (existing) {
+        existing.taxable += taxable;
+        existing.tax += tax;
+      } else {
+        byRate.set(key, { rate, taxable, tax });
+      }
+    }
+    return Array.from(byRate.values()).sort((a, b) => a.rate - b.rate);
+  }, [lines]);
+
+  const totalGst = gstGroups.reduce((s, g) => s + g.tax, 0);
+
+  const unweighedLine = lines.find((l) => l.weightKg !== undefined && l.weightKg <= 0);
+
+  const phoneValid = PHONE_REGEX.test(customerPhone);
+  const nameValid = customerName.trim().length > 0;
+  const addressValid = customerAddress.trim().length > 0;
+  const customerValid = phoneValid && nameValid && addressValid;
+
+  async function handleSaveAndPrint() {
+    if (!store || lines.length === 0 || saving) return;
+    if (unweighedLine) {
+      setError(`Enter a weight for ${displayName(unweighedLine.product.name)} before saving.`);
+      return;
+    }
+    if (!phoneValid) {
+      setError('Enter the customer’s 10-digit mobile number before saving the bill.');
+      customerPhoneRef.current?.focus();
+      return;
+    }
+    if (!nameValid) {
+      setError('Enter the customer’s name before saving the bill.');
+      return;
+    }
+    if (!addressValid) {
+      setError('Enter the customer’s address before saving the bill.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await api.post<CreatePosOrderResponse>('/pos/orders', {
+        storeId: store.id,
+        paymentMethod: payment,
+        items: lines.map((l) => ({ variantId: l.variant.id, qty: effectiveQty(l) })),
+        customerPhone,
+        customerName: customerName.trim(),
+        customerAddress: customerAddress.trim(),
+      });
+      setCompletedOrder(res.order);
+      setLines([]);
+      setCustomerPhone('');
+      setCustomerName('');
+      setCustomerAddress('');
+      setExistingCustomer(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not save the bill. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (storeLoading) {
+    return <div className="flex h-full items-center justify-center text-slate-500">Loading store...</div>;
+  }
+  if (storeError || !store) {
+    return (
+      <div className="flex h-full items-center justify-center text-red-600">
+        {storeError ?? 'No store available.'}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center justify-between border-b-2 border-slate-200 px-6 py-4">
+        <div>
+          <h1 className="text-xl font-bold">Billing</h1>
+          <p className="text-sm text-slate-500">{store.name}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <button
+              onClick={() => setParkedOpen((o) => !o)}
+              disabled={parkedBills.length === 0}
+              className="rounded border-2 border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+            >
+              Parked Bills {parkedBills.length > 0 ? `(${parkedBills.length})` : ''}
+            </button>
+            {parkedOpen && parkedBills.length > 0 && (
+              <div className="absolute right-0 z-20 mt-1 max-h-96 w-80 overflow-auto rounded border-2 border-slate-200 bg-white shadow-lg">
+                {parkedBills.map((b) => (
+                  <div key={b.id} className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                    <div>
+                      <div className="font-semibold">
+                        {b.customerName || b.customerPhone || 'Walk-in'}
+                      </div>
+                      <div className="text-xs text-slate-500">
+                        {b.lines.length} item{b.lines.length === 1 ? '' : 's'} ·{' '}
+                        {new Date(b.parkedAt).toLocaleTimeString('en-IN')}
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => resumeParkedBill(b.id)}
+                        className="rounded bg-brand px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-dark"
+                      >
+                        Resume
+                      </button>
+                      <button
+                        onClick={() => discardParkedBill(b.id)}
+                        className="rounded px-2 py-1.5 text-xs font-bold text-red-500 hover:bg-red-50"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <button
+            onClick={parkBill}
+            disabled={lines.length === 0}
+            className="rounded border-2 border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+          >
+            Park Bill
+          </button>
+          <button
+            onClick={clearBill}
+            disabled={lines.length === 0}
+            className="rounded border-2 border-red-300 px-4 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-40"
+          >
+            Clear Bill
+            <span className="ml-2 text-xs font-normal opacity-70">[F4]</span>
+          </button>
+        </div>
+      </header>
+
+      <div className="flex flex-1 gap-4 overflow-hidden p-4">
+        {/* Left: search + items table */}
+        <div className="flex min-w-0 flex-[2] flex-col">
+          <div className="relative mb-3">
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="[F6] Scan or type item name / barcode / SKU — ↑↓ to pick, Enter to add..."
+              className="w-full rounded border-2 border-brand px-4 py-4 text-lg focus:outline-none focus:ring-2 focus:ring-brand"
+            />
+            {query && (
+              <div className="absolute z-10 mt-1 max-h-72 w-full overflow-auto rounded border-2 border-slate-200 bg-white shadow-lg">
+                {searching && <div className="p-3 text-sm text-slate-500">Searching...</div>}
+                {!searching && results.length === 0 && (
+                  <div className="p-3 text-sm text-slate-500">
+                    No matches. (Seed data has no barcodes set — try a product name.)
+                  </div>
+                )}
+                {results.map((item, idx) => (
+                  <button
+                    key={item.variant.id}
+                    onClick={() => addItem(item)}
+                    onMouseEnter={() => setSelectedIndex(idx)}
+                    className={`flex w-full items-center justify-between border-b border-slate-100 px-4 py-3 text-left hover:bg-brand-light ${
+                      idx === selectedIndex ? 'bg-brand-light/50' : ''
+                    }`}
+                  >
+                    <span>
+                      <span className="font-semibold">{displayName(item.product.name)}</span>{' '}
+                      <span className="text-sm text-slate-500">
+                        {item.variant.isWeighed ? '(weigh to order)' : `(${item.variant.label})`}
+                      </span>
+                      {idx === selectedIndex && (
+                        <span className="ml-2 rounded bg-brand px-1.5 py-0.5 text-xs font-bold text-white">
+                          Enter
+                        </span>
+                      )}
+                    </span>
+                    <span className="font-mono font-semibold">
+                      {item.variant.isWeighed
+                        ? `Rs. ${formatMoney(perKgRate(item.variant))}/kg`
+                        : `Rs. ${formatMoney(item.variant.price)}`}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {favorites.length > 0 && (
+            <div className="mb-3 grid grid-cols-4 gap-2">
+              {favorites.map((item) => (
+                <button
+                  key={item.variant.id}
+                  onClick={() => addItem(item)}
+                  className="rounded border-2 border-slate-200 bg-white px-2 py-2 text-left hover:border-brand hover:bg-brand-light"
+                >
+                  <div className="truncate text-xs font-semibold">{displayName(item.product.name)}</div>
+                  <div className="font-mono text-xs text-slate-500">
+                    {item.variant.isWeighed
+                      ? `Rs. ${formatMoney(perKgRate(item.variant))}/kg`
+                      : `Rs. ${formatMoney(item.variant.price)}`}
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex-1 overflow-auto rounded border-2 border-slate-200">
+            <table className="w-full text-left">
+              <thead className="sticky top-0 bg-slate-100 text-sm uppercase text-slate-600">
+                <tr>
+                  <th className="px-3 py-2">Item</th>
+                  <th className="px-3 py-2">Qty</th>
+                  <th className="px-3 py-2">Rate (Rs.)</th>
+                  <th className="px-3 py-2">GST %</th>
+                  <th className="px-3 py-2 text-right">Amount (Rs.)</th>
+                  <th className="px-3 py-2"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {lines.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-10 text-center text-slate-400">
+                      No items yet. Scan or search above to start a bill.
+                    </td>
+                  </tr>
+                )}
+                {lines.map((line) => {
+                  const isUnweighed = line.weightKg !== undefined && line.weightKg <= 0;
+                  return (
+                  <tr key={line.key} className="border-t border-slate-100">
+                    <td className="px-3 py-2">
+                      <div className="font-semibold">{displayName(line.product.name)}</div>
+                      <div className="text-xs text-slate-500">
+                        {line.weightKg !== undefined
+                          ? `${effectiveQty(line).toFixed(3)} ${line.variant.unit.toLowerCase()} total`
+                          : line.variant.label}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2">
+                      {line.weightKg !== undefined ? (
+                        <div className="flex items-center justify-end gap-1">
+                          <input
+                            type="number"
+                            step={0.001}
+                            min={0}
+                            autoFocus={isUnweighed}
+                            value={line.weightKg}
+                            onChange={(e) => updateWeight(line.key, parseFloat(e.target.value) || 0)}
+                            className={`w-24 rounded border-2 px-2 py-1 text-right focus:border-brand focus:outline-none ${
+                              isUnweighed ? 'border-red-400 bg-red-50' : 'border-slate-300'
+                            }`}
+                          />
+                          <span className="text-xs text-slate-500">kg</span>
+                        </div>
+                      ) : (
+                        <input
+                          type="number"
+                          step={1}
+                          min={0.001}
+                          value={line.qty}
+                          onChange={(e) => updateQty(line.key, parseFloat(e.target.value) || 0)}
+                          className="w-24 rounded border-2 border-slate-300 px-2 py-1 text-right focus:border-brand focus:outline-none"
+                        />
+                      )}
+                    </td>
+                    <td className="px-3 py-2 font-mono">
+                      {line.weightKg !== undefined
+                        ? `${formatMoney(perKgRate(line.variant))}/kg`
+                        : formatMoney(line.variant.price)}
+                    </td>
+                    <td className="px-3 py-2 font-mono">
+                      {typeof line.variant.gstPercent === 'string'
+                        ? line.variant.gstPercent
+                        : line.variant.gstPercent}
+                      %
+                    </td>
+                    <td className="px-3 py-2 text-right font-mono font-semibold">
+                      {formatMoney(lineAmount(line))}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      <button
+                        onClick={() => removeLine(line.key)}
+                        className="rounded px-2 py-1 font-bold text-red-500 hover:bg-red-50"
+                        aria-label={`Remove ${line.product.name}`}
+                      >
+                        ×
+                      </button>
+                    </td>
+                  </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Right: totals + payment */}
+        <div className="flex w-96 shrink-0 flex-col rounded border-2 border-slate-200 bg-slate-50 p-4">
+          <div className="mb-4 rounded border-2 border-slate-200 bg-white p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-700">
+                Customer details <span className="font-normal text-slate-400">[F2]</span>
+              </span>
+              {existingCustomer && (
+                <span className="rounded bg-brand-light px-2 py-0.5 text-xs font-bold text-brand-dark">
+                  Welcome back
+                </span>
+              )}
+            </div>
+            <input
+              ref={customerPhoneRef}
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              placeholder="Mobile number"
+              className={`mb-2 w-full rounded border-2 px-3 py-2 focus:outline-none ${
+                customerPhone && !phoneValid ? 'border-red-400' : 'border-slate-300 focus:border-brand'
+              }`}
+            />
+            <input
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Customer name"
+              className="mb-2 w-full rounded border-2 border-slate-300 px-3 py-2 focus:border-brand focus:outline-none"
+            />
+            <textarea
+              value={customerAddress}
+              onChange={(e) => setCustomerAddress(e.target.value)}
+              placeholder="Customer address"
+              rows={2}
+              className="w-full resize-none rounded border-2 border-slate-300 px-3 py-2 focus:border-brand focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1 text-base">
+            <div className="flex justify-between">
+              <span className="text-slate-600">Items</span>
+              <span className="font-semibold">{lines.length}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-600">Subtotal</span>
+              <span className="font-mono font-semibold">Rs. {formatMoney(subtotal)}</span>
+            </div>
+            {gstGroups
+              .filter((g) => g.rate > 0)
+              .map((g) => (
+                <div key={g.rate} className="flex justify-between text-sm text-slate-500">
+                  <span>GST {g.rate}% (incl.)</span>
+                  <span className="font-mono">Rs. {formatMoney(g.tax)}</span>
+                </div>
+              ))}
+            {totalGst > 0 && (
+              <div className="flex justify-between text-sm text-slate-500">
+                <span>Total GST (incl.)</span>
+                <span className="font-mono">Rs. {formatMoney(totalGst)}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="my-3 border-t-2 border-dashed border-slate-300" />
+
+          <div className="flex justify-between text-2xl font-bold text-brand-dark">
+            <span>Grand Total</span>
+            <span className="font-mono">Rs. {formatMoney(subtotal)}</span>
+          </div>
+          <p className="mb-4 text-xs text-slate-400">
+            Estimate — the confirmed total is shown on the receipt after Save &amp; Print.
+          </p>
+
+          <div className="mb-2 text-sm font-semibold text-slate-700">Payment method</div>
+          <div className="mb-4 grid grid-cols-3 gap-2">
+            {PAYMENT_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => setPayment(opt.value)}
+                className={`rounded border-2 py-3 font-bold ${
+                  payment === opt.value
+                    ? 'border-brand bg-brand text-white'
+                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {opt.label}
+                <div className="text-xs font-normal opacity-70">[{opt.key}]</div>
+              </button>
+            ))}
+          </div>
+
+          {error && (
+            <div className="mb-3 rounded border-2 border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-700">
+              {error}
+            </div>
+          )}
+
+          <button
+            onClick={handleSaveAndPrint}
+            disabled={lines.length === 0 || saving || !!unweighedLine || !customerValid}
+            className="mt-auto w-full rounded bg-brand py-4 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+          >
+            {saving ? 'Saving...' : `Save & Print — Rs. ${formatMoney(subtotal)} [F10]`}
+          </button>
+        </div>
+      </div>
+
+      {completedOrder && (
+        <ReceiptPreview order={completedOrder} onClose={() => setCompletedOrder(null)} />
+      )}
+    </div>
+  );
+}

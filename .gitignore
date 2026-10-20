@@ -1,8 +1,10 @@
 node_modules
 dist
+release
 .env
 .turbo
 *.log
+*.tsbuildinfo
 
 # User-uploaded files (banner images etc.) — stored on local disk in dev;
 # never committed, same as any other runtime data.
