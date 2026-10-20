@@ -1,6 +1,7 @@
 import axios, { AxiosError } from 'axios';
 
-export const API_BASE = 'http://localhost:3000/api';
+export const API_BASE =
+  (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:3000/api';
 
 // Uploaded files (banner images etc.) come back as root-relative urls
 // like "/uploads/xyz.jpg" — this is what they get prefixed with to load

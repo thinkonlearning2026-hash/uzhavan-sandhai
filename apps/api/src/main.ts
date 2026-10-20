@@ -55,7 +55,21 @@ async function bootstrap() {
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
-  app.enableCors({ origin: corsOrigins, credentials: true });
+  app.enableCors({
+    // The packaged POS app loads its UI from a file:// URL (not a web
+    // server), so Electron/Chromium sends either no Origin header or a
+    // literal "null" on its requests — neither ever matches a real
+    // https:// entry in the allowlist above, so both are let through
+    // here explicitly instead of being rejected as "unknown origin."
+    origin: (origin, callback) => {
+      if (!origin || origin === 'null' || corsOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      }
+    },
+    credentials: true,
+  });
 
   app.useGlobalPipes(
     new ValidationPipe({
