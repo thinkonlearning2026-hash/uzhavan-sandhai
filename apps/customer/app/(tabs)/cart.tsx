@@ -1,0 +1,254 @@
+import React, { useState } from 'react';
+import { View, Text, FlatList, Pressable, StyleSheet, TextInput } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useCart } from '../../lib/cart-context';
+import { useAuth } from '../../lib/auth-context';
+import { formatPaise, formatWeighedQty } from '../../lib/format';
+import { colors, radius, shadow } from '../../constants/theme';
+import { ImagePlaceholder } from '../../components/ImagePlaceholder';
+import { QtyStepper } from '../../components/QtyStepper';
+import { FreeDeliveryBanner } from '../../components/FreeDeliveryBanner';
+import { WeightPickerModal } from '../../components/WeightPickerModal';
+import { useCartCoupon } from '../../lib/coupon-context';
+
+export default function CartScreen() {
+  const { lines, subtotal, mrpTotal, setQty, removeItem, itemCount } = useCart();
+  const { user } = useAuth();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { couponCode, setCouponCode } = useCartCoupon();
+  const [codeDraft, setCodeDraft] = useState(couponCode);
+  const [editingVariantId, setEditingVariantId] = useState<string | null>(null);
+  const editingLine = lines.find((l) => l.variantId === editingVariantId) ?? null;
+
+  const savings = mrpTotal - subtotal;
+
+  const goCheckout = () => {
+    setCouponCode(codeDraft.trim().toUpperCase());
+    if (!user) {
+      router.push({ pathname: '/login', params: { returnTo: '/checkout' } });
+    } else {
+      router.push('/checkout');
+    }
+  };
+
+  if (itemCount === 0) {
+    return (
+      <View style={styles.emptyWrap}>
+        <Ionicons name="cart-outline" size={64} color={colors.border} />
+        <Text style={styles.emptyTitle}>Your cart is empty</Text>
+        <Text style={styles.emptySub}>Add fresh groceries to get started.</Text>
+        <Pressable style={styles.shopBtn} onPress={() => router.push('/(tabs)')}>
+          <Text style={styles.shopBtnText}>Start Shopping</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <Text style={styles.headerTitle}>My Cart</Text>
+        <Text style={styles.headerCount}>{itemCount} items</Text>
+      </View>
+      <FlatList
+        data={lines}
+        keyExtractor={(l) => l.variantId}
+        contentContainerStyle={{ padding: 16, paddingBottom: 220 }}
+        ListHeaderComponent={
+          <>
+            <FreeDeliveryBanner subtotal={subtotal} />
+            <Text style={styles.sectionTitle}>Added Groceries</Text>
+          </>
+        }
+        renderItem={({ item }) => (
+          <View style={styles.lineRow}>
+            <ImagePlaceholder seed={item.productId} imageUrl={item.imageUrl} size={56} />
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={styles.lineName} numberOfLines={2}>
+                {item.productName}
+              </Text>
+              <Text style={styles.lineVariant}>
+                {item.isWeighed ? formatWeighedQty(item.qty, item.unitQty) : item.variantLabel}
+              </Text>
+              <View style={styles.linePriceRow}>
+                <Text style={styles.linePrice}>
+                  {item.isWeighed
+                    ? formatPaise(item.unitPrice * item.qty)
+                    : formatPaise(item.unitPrice)}
+                </Text>
+                {item.mrp > item.unitPrice && !item.isWeighed && (
+                  <Text style={styles.lineMrp}>{formatPaise(item.mrp)}</Text>
+                )}
+              </View>
+            </View>
+            {item.isWeighed ? (
+              <Pressable
+                style={styles.changeBtn}
+                onPress={() => setEditingVariantId(item.variantId)}
+              >
+                <Text style={styles.changeBtnText}>Change</Text>
+              </Pressable>
+            ) : (
+              <QtyStepper
+                qty={item.qty}
+                onIncrement={() => setQty(item.variantId, item.qty + 1)}
+                onDecrement={() => setQty(item.variantId, item.qty - 1)}
+              />
+            )}
+            <Pressable
+              style={{ marginLeft: 10 }}
+              onPress={() => removeItem(item.variantId)}
+              hitSlop={8}
+            >
+              <Ionicons name="trash-outline" size={18} color={colors.textMuted} />
+            </Pressable>
+          </View>
+        )}
+        ListFooterComponent={
+          <>
+            <View style={styles.couponCard}>
+              <Ionicons name="pricetag-outline" size={18} color={colors.primary} />
+              <TextInput
+                style={styles.couponInput}
+                placeholder="Have a coupon code?"
+                placeholderTextColor={colors.textMuted}
+                autoCapitalize="characters"
+                value={codeDraft}
+                onChangeText={setCodeDraft}
+              />
+            </View>
+            <View style={styles.billCard}>
+              <Text style={styles.billTitle}>Bill Details</Text>
+              <View style={styles.billRow}>
+                <Text style={styles.billLabel}>Item Total</Text>
+                <Text style={styles.billValue}>{formatPaise(subtotal)}</Text>
+              </View>
+              {savings > 0 && (
+                <View style={styles.billRow}>
+                  <Text style={styles.billLabel}>Total Savings</Text>
+                  <Text style={[styles.billValue, { color: colors.primary }]}>
+                    −{formatPaise(savings)}
+                  </Text>
+                </View>
+              )}
+              <Text style={styles.billNote}>
+                Delivery fee and any coupon discount are calculated at checkout.
+              </Text>
+            </View>
+          </>
+        }
+      />
+
+      <View style={styles.footer}>
+        <View>
+          <Text style={styles.footerPrice}>{formatPaise(subtotal)}</Text>
+          <Text style={styles.footerSub}>+ delivery &amp; taxes at checkout</Text>
+        </View>
+        <Pressable style={styles.checkoutBtn} onPress={goCheckout}>
+          <Text style={styles.checkoutBtnText}>Proceed to Checkout</Text>
+          <Ionicons name="arrow-forward" size={16} color="#fff" />
+        </Pressable>
+      </View>
+
+      {editingLine && (
+        <WeightPickerModal
+          visible
+          onClose={() => setEditingVariantId(null)}
+          productName={editingLine.productName}
+          variant={{ unitQty: editingLine.unitQty, price: editingLine.unitPrice }}
+          initialQty={editingLine.qty}
+          onConfirm={(newQty) => setQty(editingLine.variantId, newQty)}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { paddingHorizontal: 16, paddingTop: 12, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  headerTitle: { fontSize: 20, fontWeight: '800', color: colors.text },
+  headerCount: { color: colors.textMuted, fontSize: 12 },
+  sectionTitle: { fontWeight: '700', color: colors.text, marginBottom: 10, fontSize: 14 },
+  lineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    padding: 10,
+    marginBottom: 10,
+    ...shadow,
+  },
+  lineName: { fontWeight: '600', color: colors.text, fontSize: 13 },
+  lineVariant: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
+  linePriceRow: { flexDirection: 'row', gap: 6, marginTop: 4, alignItems: 'center' },
+  linePrice: { fontWeight: '700', color: colors.text, fontSize: 13 },
+  lineMrp: { color: colors.textMuted, fontSize: 11, textDecorationLine: 'line-through' },
+  changeBtn: {
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  changeBtnText: { color: colors.primary, fontWeight: '700', fontSize: 12 },
+  couponCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+    height: 48,
+    gap: 8,
+    marginTop: 6,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderStyle: 'dashed',
+  },
+  couponInput: { flex: 1, color: colors.text },
+  billCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    padding: 14,
+    marginTop: 14,
+    ...shadow,
+  },
+  billTitle: { fontWeight: '700', color: colors.text, marginBottom: 8 },
+  billRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
+  billLabel: { color: colors.textMuted, fontSize: 13 },
+  billValue: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  billNote: { color: colors.textMuted, fontSize: 11, marginTop: 4 },
+  footer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.card,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  footerPrice: { fontSize: 18, fontWeight: '800', color: colors.text },
+  footerSub: { fontSize: 10, color: colors.textMuted },
+  checkoutBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  checkoutBtnText: { color: '#fff', fontWeight: '700' },
+  emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, padding: 24 },
+  emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 14 },
+  emptySub: { color: colors.textMuted, marginTop: 4 },
+  shopBtn: { marginTop: 20, backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 24, paddingVertical: 12 },
+  shopBtnText: { color: '#fff', fontWeight: '700' },
+});
