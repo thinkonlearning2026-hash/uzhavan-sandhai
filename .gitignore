@@ -4,6 +4,9 @@ release
 .env
 .turbo
 *.log
+
+# Firebase service-account keys — real credentials, never committed.
+*firebase-adminsdk*.json
 *.tsbuildinfo
 
 # User-uploaded files (banner images etc.) — stored on local disk in dev;
