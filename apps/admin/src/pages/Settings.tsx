@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { api, apiErrorMessage, SERVER_ORIGIN } from '../lib/api';
+import React, { useEffect, useState } from 'react';
+import { api, apiErrorMessage } from '../lib/api';
 import { setMainStore, Store, useMainStore } from '../lib/useStore';
-import { HeroBanner } from '../lib/types';
 import { Button, Card, ErrorBanner, Input, PageHeader, Spinner } from '../components/ui';
 import { DeliveryZoneMap, GeoPoint } from '../components/DeliveryZoneMap';
 
@@ -43,11 +42,6 @@ export default function Settings() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const [banners, setBanners] = useState<HeroBanner[] | null>(null);
-  const [bannersError, setBannersError] = useState<string | null>(null);
-  const [uploadingBanner, setUploadingBanner] = useState(false);
-  const bannerFileInputRef = useRef<HTMLInputElement>(null);
-
   const [zonePoints, setZonePoints] = useState<GeoPoint[]>([]);
   const [zoneSaving, setZoneSaving] = useState(false);
   const [zoneSaved, setZoneSaved] = useState(false);
@@ -82,58 +76,6 @@ export default function Settings() {
       setZoneError(apiErrorMessage(err, 'Failed to save delivery area'));
     } finally {
       setZoneSaving(false);
-    }
-  }
-
-  async function loadBanners() {
-    if (!store) return;
-    try {
-      const res = await api.get<HeroBanner[]>('/banners', { params: { storeId: store.id } });
-      setBanners(res.data);
-    } catch (err) {
-      setBannersError(apiErrorMessage(err, 'Failed to load home banner slides'));
-    }
-  }
-
-  useEffect(() => {
-    loadBanners();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store?.id]);
-
-  async function handleBannerUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !store) return;
-    setUploadingBanner(true);
-    setBannersError(null);
-    try {
-      const data = new FormData();
-      data.append('file', file);
-      const uploadRes = await api.post<{ url: string }>('/uploads/image', data);
-      await api.post('/banners', { storeId: store.id, imageUrl: uploadRes.data.url });
-      await loadBanners();
-    } catch (err) {
-      setBannersError(apiErrorMessage(err, 'Failed to upload slide'));
-    } finally {
-      setUploadingBanner(false);
-    }
-  }
-
-  async function toggleBannerActive(b: HeroBanner) {
-    try {
-      await api.patch(`/banners/${b.id}`, { isActive: !b.isActive });
-      loadBanners();
-    } catch (err) {
-      setBannersError(apiErrorMessage(err, 'Failed to update slide'));
-    }
-  }
-
-  async function deleteBanner(b: HeroBanner) {
-    try {
-      await api.delete(`/banners/${b.id}`);
-      loadBanners();
-    } catch (err) {
-      setBannersError(apiErrorMessage(err, 'Failed to delete slide'));
     }
   }
 
@@ -306,71 +248,6 @@ export default function Settings() {
               onChange={(e) => update('flatDeliveryFee', e.target.value)}
             />
           </div>
-        </Card>
-
-        <Card className="p-6">
-          <h2 className="mb-1 text-base font-semibold text-gray-800">Home banner</h2>
-          <p className="mb-4 text-xs text-gray-400">
-            Photos shown as a rotating carousel at the top of the customer app's home screen. Add
-            one or several — with several, customers swipe between them.
-          </p>
-
-          {bannersError && (
-            <div className="mb-3">
-              <ErrorBanner message={bannersError} />
-            </div>
-          )}
-
-          {banners === null ? (
-            <div className="flex h-16 items-center justify-center">
-              <Spinner />
-            </div>
-          ) : (
-            <div className="mb-4 space-y-3">
-              {banners.length === 0 && (
-                <p className="text-sm text-gray-400">No slides yet — add your first photo below.</p>
-              )}
-              {banners.map((b) => (
-                <div key={b.id} className="flex items-center gap-3 rounded-lg border border-gray-100 p-2">
-                  <img
-                    src={`${SERVER_ORIGIN}${b.imageUrl}`}
-                    alt=""
-                    className="h-14 w-24 rounded object-cover"
-                  />
-                  <div className="flex-1 text-xs text-gray-400">Order: {b.sortOrder}</div>
-                  <Button
-                    variant="secondary"
-                    className="px-3 py-1.5 text-xs"
-                    onClick={() => toggleBannerActive(b)}
-                  >
-                    {b.isActive ? 'Hide' : 'Show'}
-                  </Button>
-                  <Button
-                    variant="danger"
-                    className="px-3 py-1.5 text-xs"
-                    onClick={() => deleteBanner(b)}
-                  >
-                    Delete
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <input
-            ref={bannerFileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            className="hidden"
-            onChange={handleBannerUpload}
-          />
-          <Button
-            variant="secondary"
-            disabled={uploadingBanner}
-            onClick={() => bannerFileInputRef.current?.click()}
-          >
-            {uploadingBanner ? 'Uploading…' : '+ Add a slide'}
-          </Button>
         </Card>
 
         <div className="flex items-center justify-end gap-3">

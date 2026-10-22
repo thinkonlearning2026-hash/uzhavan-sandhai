@@ -232,7 +232,10 @@ export interface ReportSummary {
 export interface HeroBanner {
   id: string;
   storeId: string;
-  imageUrl: string;
+  imageUrl: string | null;
+  title: string | null;
+  subtitle: string | null;
+  bgColor: string | null;
   sortOrder: number;
   isActive: boolean;
   createdAt: string;
