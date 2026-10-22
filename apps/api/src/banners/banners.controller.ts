@@ -7,11 +7,17 @@ import { CreateBannerDto, UpdateBannerDto } from './dto';
 export class BannersController {
   constructor(private prisma: PrismaService) {}
 
-  // Public (no login) — the customer app's home screen carousel.
+  // Public (no login) — the customer app's and web storefront's home
+  // screen carousel. storeId is optional: the web storefront doesn't
+  // track one at all (single-store assumption), so this falls back to
+  // the one store that exists rather than requiring every caller to
+  // look it up first just for this.
   @Get('active')
-  active(@Query('storeId') storeId: string) {
+  async active(@Query('storeId') storeId?: string) {
+    const resolvedStoreId = storeId || (await this.prisma.store.findFirst())?.id;
+    if (!resolvedStoreId) return [];
     return this.prisma.heroBanner.findMany({
-      where: { storeId, isActive: true },
+      where: { storeId: resolvedStoreId, isActive: true },
       orderBy: { sortOrder: 'asc' },
     });
   }
