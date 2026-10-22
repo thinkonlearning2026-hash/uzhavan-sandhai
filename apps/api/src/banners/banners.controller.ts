@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Auth } from '../common/roles';
 import { CreateBannerDto, UpdateBannerDto } from './dto';
@@ -30,17 +30,30 @@ export class BannersController {
   @Auth('ADMIN')
   @Post()
   async create(@Body() dto: CreateBannerDto) {
+    if (!dto.imageUrl && !dto.title) {
+      throw new BadRequestException('A slide needs either a photo or a title for a text design');
+    }
     const sortOrder =
       dto.sortOrder ??
       ((await this.prisma.heroBanner.count({ where: { storeId: dto.storeId } })) + 1) * 10;
     return this.prisma.heroBanner.create({
-      data: { storeId: dto.storeId, imageUrl: dto.imageUrl, sortOrder },
+      data: {
+        storeId: dto.storeId,
+        imageUrl: dto.imageUrl,
+        title: dto.title,
+        subtitle: dto.subtitle,
+        bgColor: dto.bgColor,
+        sortOrder,
+      },
     });
   }
 
   @Auth('ADMIN')
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateBannerDto) {
+  async update(@Param('id') id: string, @Body() dto: UpdateBannerDto) {
+    if (dto.imageUrl === null && dto.title === null) {
+      throw new BadRequestException('A slide needs either a photo or a title for a text design');
+    }
     return this.prisma.heroBanner.update({ where: { id }, data: dto });
   }
 

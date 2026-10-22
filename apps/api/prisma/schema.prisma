@@ -192,10 +192,16 @@ model Store {
 // uploaded images with no linked content yet — just the photo and its
 // position/visibility, same spirit as the launch-banner photo on Coupon.
 model HeroBanner {
-  id        String   @id @default(cuid())
-  storeId   String
-  store     Store    @relation(fields: [storeId], references: [id])
-  imageUrl  String
+  id       String  @id @default(cuid())
+  storeId  String
+  store    Store   @relation(fields: [storeId], references: [id])
+  // A slide is either an uploaded photo (imageUrl set) or a text-only
+  // design (title + bgColor, no photo needed) — exactly one of the two
+  // shapes, enforced in the service layer rather than the schema.
+  imageUrl String?
+  title    String?
+  subtitle String?
+  bgColor  String? // hex, e.g. "#16A34A" — only meaningful for a text slide
   sortOrder Int      @default(0)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())

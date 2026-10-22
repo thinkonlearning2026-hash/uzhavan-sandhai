@@ -1,12 +1,30 @@
-import { IsBoolean, IsInt, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, Matches } from 'class-validator';
 import { Type } from 'class-transformer';
+
+const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
 export class CreateBannerDto {
   @IsString()
   storeId: string;
 
+  // A slide is either a photo (imageUrl) or a text design (title +
+  // bgColor) — "must have one or the other" is enforced in the service,
+  // since that's a cross-field rule class-validator can't express cleanly.
+  @IsOptional()
   @IsString()
-  imageUrl: string;
+  imageUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  subtitle?: string;
+
+  @IsOptional()
+  @Matches(HEX_COLOR, { message: 'bgColor must be a hex color like #16A34A' })
+  bgColor?: string;
 
   @IsOptional()
   @Type(() => Number)
@@ -15,6 +33,25 @@ export class CreateBannerDto {
 }
 
 export class UpdateBannerDto {
+  // Each accepts null too (not just omission), so a banner can switch
+  // from a photo to a text design or back — e.g. sending imageUrl: null
+  // alongside a title clears the photo and keeps the text slide.
+  @IsOptional()
+  @IsString()
+  imageUrl?: string | null;
+
+  @IsOptional()
+  @IsString()
+  title?: string | null;
+
+  @IsOptional()
+  @IsString()
+  subtitle?: string | null;
+
+  @IsOptional()
+  @Matches(HEX_COLOR, { message: 'bgColor must be a hex color like #16A34A' })
+  bgColor?: string | null;
+
   @IsOptional()
   @Type(() => Number)
   @IsInt()
