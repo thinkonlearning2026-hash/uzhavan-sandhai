@@ -87,13 +87,28 @@ ipcMain.handle('list-printers', async (event) => {
 
 // --- Weighing scale ---------------------------------------------------
 // Cheap retail scales (the ones sold with a USB cable, usually via a
-// CH340/FTDI/PL2303 USB-to-serial chip) just continuously dump ASCII
-// lines like "ST,GS,+   0.540kg\r\n" down the wire at a fixed baud rate.
-// The exact framing varies a lot between brands, but a number followed
-// by "kg" is close to universal, so that's what we match on rather than
-// trying to support every vendor's exact protocol. "ST"/stable vs
-// "US"/unstable is a common-enough convention to surface too, when
-// present — the UI can refuse an unstable reading if it wants to.
+// CH340/FTDI/PL2303 USB-to-serial chip) continuously dump ASCII lines
+// down the wire at a fixed baud rate. Framing varies a lot between
+// brands/models — some send "ST,GS,+   0.540kg", some just a bare
+// number like "000.240" with no unit at all (confirmed against a real
+// unit: that one's already in kg). Tried in order: an explicit "kg",
+// an explicit "g" (converted to kg), then a bare number assumed to
+// already be kg, which is what that bare-number protocol sends.
+function parseScaleWeightKg(line) {
+  const trimmed = line.trim();
+
+  let m = /([+-]?[\d\s]*\d\.\d+)\s*kg\b/i.exec(trimmed);
+  if (m) return parseFloat(m[1].replace(/\s/g, ''));
+
+  m = /([+-]?[\d\s]*\d+(?:\.\d+)?)\s*g\b/i.exec(trimmed);
+  if (m) return parseFloat(m[1].replace(/\s/g, '')) / 1000;
+
+  m = /^[+-]?\d+(?:\.\d+)?$/.exec(trimmed);
+  if (m) return parseFloat(trimmed);
+
+  return null;
+}
+
 let scalePort = null;
 
 ipcMain.handle('list-serial-ports', async () => {
@@ -137,10 +152,8 @@ ipcMain.handle('scale-connect', (event, { path: portPath, baudRate }) => {
 
     const parser = port.pipe(new ReadlineParser({ delimiter: '\r\n' }));
     parser.on('data', (line) => {
-      const match = /([+-]?[\d\s]*\d\.\d+)\s*kg/i.exec(line);
-      if (!match) return;
-      const kg = parseFloat(match[1].replace(/\s/g, ''));
-      if (Number.isNaN(kg)) return;
+      const kg = parseScaleWeightKg(line);
+      if (kg === null) return;
       const stable = !/\bUS\b/.test(line); // "US" = unstable, on scales that send it
       win?.webContents.send('scale-weight', { kg: Math.abs(kg), stable });
     });
