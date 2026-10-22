@@ -601,7 +601,7 @@ export default function Billing() {
                                   : 'border-amber-400 text-amber-600'
                               }`}
                             >
-                              {scale.weightKg.toFixed(3)}kg
+                              {Math.round(scale.weightKg * 1000)}g
                             </button>
                           )}
                           <input

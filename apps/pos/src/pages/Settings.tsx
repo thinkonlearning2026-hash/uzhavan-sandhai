@@ -198,7 +198,7 @@ export default function Settings() {
                 {scale.connected && (
                   <div className="rounded bg-slate-50 p-3 text-center">
                     <div className="text-2xl font-bold">
-                      {scale.weightKg != null ? `${scale.weightKg.toFixed(3)} kg` : 'Waiting for a reading…'}
+                      {scale.weightKg != null ? `${Math.round(scale.weightKg * 1000)} g` : 'Waiting for a reading…'}
                     </div>
                     {scale.weightKg != null && (
                       <div className={`text-xs font-semibold ${scale.stable ? 'text-green-600' : 'text-amber-600'}`}>
