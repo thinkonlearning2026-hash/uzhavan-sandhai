@@ -611,6 +611,18 @@ export default function Billing() {
                             autoFocus={isUnweighed}
                             value={line.weightKg}
                             onChange={(e) => updateWeight(line.key, parseFloat(e.target.value) || 0)}
+                            onKeyDown={(e) => {
+                              // One Enter grabs the live scale reading (no
+                              // need to reach for the mouse mid-queue) and
+                              // jumps back to search — a second Enter there
+                              // adds the next item, same as before.
+                              if (e.key !== 'Enter') return;
+                              e.preventDefault();
+                              if (scale.connected && scale.weightKg != null) {
+                                updateWeight(line.key, scale.weightKg);
+                              }
+                              inputRef.current?.focus();
+                            }}
                             className={`w-24 rounded border-2 px-2 py-1 text-right focus:border-brand focus:outline-none ${
                               isUnweighed ? 'border-red-400 bg-red-50' : 'border-slate-300'
                             }`}
