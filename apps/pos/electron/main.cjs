@@ -5,6 +5,8 @@
 // as an exposed, narrow API — never by turning nodeIntegration on.
 const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron');
 const path = require('node:path');
+const { SerialPort } = require('serialport');
+const { ReadlineParser } = require('@serialport/parser-readline');
 
 const DEV_SERVER_URL = 'http://localhost:5176';
 
@@ -83,6 +85,75 @@ ipcMain.handle('list-printers', async (event) => {
   return printers.map((p) => ({ name: p.name, displayName: p.displayName, isDefault: p.isDefault }));
 });
 
+// --- Weighing scale ---------------------------------------------------
+// Cheap retail scales (the ones sold with a USB cable, usually via a
+// CH340/FTDI/PL2303 USB-to-serial chip) just continuously dump ASCII
+// lines like "ST,GS,+   0.540kg\r\n" down the wire at a fixed baud rate.
+// The exact framing varies a lot between brands, but a number followed
+// by "kg" is close to universal, so that's what we match on rather than
+// trying to support every vendor's exact protocol. "ST"/stable vs
+// "US"/unstable is a common-enough convention to surface too, when
+// present — the UI can refuse an unstable reading if it wants to.
+let scalePort = null;
+
+ipcMain.handle('list-serial-ports', async () => {
+  const ports = await SerialPort.list();
+  return ports.map((p) => ({
+    path: p.path,
+    manufacturer: p.manufacturer || null,
+    // PortInfo has no human-readable name field — manufacturer is the
+    // closest thing Windows reliably reports for a USB-serial adapter.
+    friendlyName: p.manufacturer || p.path,
+  }));
+});
+
+ipcMain.handle('scale-connect', (event, { path: portPath, baudRate }) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+
+  if (scalePort) {
+    scalePort.close();
+    scalePort = null;
+  }
+
+  return new Promise((resolve) => {
+    const port = new SerialPort({ path: portPath, baudRate: baudRate || 9600 }, (err) => {
+      if (err) {
+        resolve({ success: false, error: err.message });
+        return;
+      }
+      scalePort = port;
+      resolve({ success: true });
+    });
+
+    const parser = port.pipe(new ReadlineParser({ delimiter: '\r\n' }));
+    parser.on('data', (line) => {
+      const match = /([+-]?[\d\s]*\d\.\d+)\s*kg/i.exec(line);
+      if (!match) return;
+      const kg = parseFloat(match[1].replace(/\s/g, ''));
+      if (Number.isNaN(kg)) return;
+      const stable = !/\bUS\b/.test(line); // "US" = unstable, on scales that send it
+      win?.webContents.send('scale-weight', { kg: Math.abs(kg), stable });
+    });
+
+    port.on('error', (err) => {
+      win?.webContents.send('scale-error', err.message);
+    });
+
+    port.on('close', () => {
+      if (scalePort === port) scalePort = null;
+      win?.webContents.send('scale-disconnected');
+    });
+  });
+});
+
+ipcMain.handle('scale-disconnect', () => {
+  if (scalePort) {
+    scalePort.close();
+    scalePort = null;
+  }
+  return { success: true };
+});
+
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   createWindow();
@@ -94,4 +165,10 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
+});
+
+// Release the COM port on quit — otherwise it can stay locked until the
+// OS notices the process is gone, blocking the next launch from opening it.
+app.on('before-quit', () => {
+  if (scalePort) scalePort.close();
 });

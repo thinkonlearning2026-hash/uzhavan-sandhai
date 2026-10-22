@@ -7,6 +7,7 @@
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
+    "postinstall": "electron-builder install-app-deps",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
@@ -17,7 +18,8 @@
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0"
+    "react-router-dom": "^6.28.0",
+    "serialport": "^13.0.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
@@ -44,6 +46,9 @@
     "files": [
       "dist/**/*",
       "electron/**/*"
+    ],
+    "asarUnpack": [
+      "**/node_modules/@serialport/bindings-cpp/**/*"
     ],
     "win": {
       "target": "nsis",

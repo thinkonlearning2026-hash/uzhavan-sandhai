@@ -4,6 +4,7 @@ import { searchCatalog } from '../lib/catalog';
 import { formatMoney } from '../lib/money';
 import { displayName } from '../lib/names';
 import { useStore } from '../lib/store';
+import { useScale } from '../lib/scale';
 import type { CreatePosOrderResponse, Order, PaymentMethod, SearchableItem } from '../lib/types';
 import ReceiptPreview from '../components/ReceiptPreview';
 
@@ -72,6 +73,7 @@ function perKgRate(variant: SearchableItem['variant']): number {
 
 export default function Billing() {
   const { store, loading: storeLoading, error: storeError } = useStore();
+  const scale = useScale();
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchableItem[]>([]);
@@ -588,6 +590,20 @@ export default function Billing() {
                     <td className="px-3 py-2">
                       {line.weightKg !== undefined ? (
                         <div className="flex items-center justify-end gap-1">
+                          {scale.connected && scale.weightKg != null && (
+                            <button
+                              type="button"
+                              title={scale.stable ? 'Use the scale\'s current reading' : 'Reading is still settling'}
+                              onClick={() => updateWeight(line.key, scale.weightKg!)}
+                              className={`rounded border-2 px-2 py-1 text-xs font-semibold ${
+                                scale.stable
+                                  ? 'border-brand text-brand hover:bg-brand hover:text-white'
+                                  : 'border-amber-400 text-amber-600'
+                              }`}
+                            >
+                              {scale.weightKg.toFixed(3)}kg
+                            </button>
+                          )}
                           <input
                             type="number"
                             step={0.001}
