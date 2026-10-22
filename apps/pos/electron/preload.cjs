@@ -24,6 +24,11 @@ contextBridge.exposeInMainWorld('pos', {
     ipcRenderer.on('scale-error', listener);
     return () => ipcRenderer.removeListener('scale-error', listener);
   },
+  onScaleRaw: (callback) => {
+    const listener = (_event, data) => callback(data);
+    ipcRenderer.on('scale-raw', listener);
+    return () => ipcRenderer.removeListener('scale-raw', listener);
+  },
   onScaleDisconnected: (callback) => {
     const listener = () => callback();
     ipcRenderer.on('scale-disconnected', listener);

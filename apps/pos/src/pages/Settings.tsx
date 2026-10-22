@@ -217,6 +217,28 @@ export default function Settings() {
                     scales, but not all.
                   </p>
                 )}
+
+                {scale.connected && (
+                  <div className="mt-3">
+                    <div className="mb-1 text-xs font-semibold text-slate-500">
+                      Raw data from the scale (for troubleshooting — ignore unless weight isn't showing up)
+                    </div>
+                    {scale.rawLog.length === 0 ? (
+                      <p className="text-xs text-slate-400">
+                        Nothing received yet. Try putting weight on the scale, pressing its "send"/"print" button
+                        if it has one, or toggling it off and on — some models only transmit on request.
+                      </p>
+                    ) : (
+                      <div className="max-h-32 overflow-auto rounded border border-slate-200 bg-slate-900 p-2 font-mono text-[10px] leading-snug text-green-400">
+                        {scale.rawLog.map((line, i) => (
+                          <div key={i} className="whitespace-pre-wrap break-all">
+                            {line}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </>
             )}
           </section>

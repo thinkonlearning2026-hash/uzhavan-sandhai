@@ -125,6 +125,16 @@ ipcMain.handle('scale-connect', (event, { path: portPath, baudRate }) => {
       resolve({ success: true });
     });
 
+    // Raw bytes, independent of the line parser below — shown in Settings
+    // so a scale whose protocol doesn't match our guesses is still
+    // diagnosable instead of just silently not working.
+    port.on('data', (buffer) => {
+      win?.webContents.send('scale-raw', {
+        text: buffer.toString('latin1'),
+        hex: buffer.toString('hex').match(/../g)?.join(' ') ?? '',
+      });
+    });
+
     const parser = port.pipe(new ReadlineParser({ delimiter: '\r\n' }));
     parser.on('data', (line) => {
       const match = /([+-]?[\d\s]*\d\.\d+)\s*kg/i.exec(line);
