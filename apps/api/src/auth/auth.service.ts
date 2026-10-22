@@ -48,11 +48,13 @@ export class AuthService {
     });
 
     // TODO: integrate MSG91 or Twilio to actually send the SMS. Until then,
-    // log the code AND hand it back in the response so local/dev/staging
-    // logins are usable without someone having to go find the API's own
-    // console window — whoever's running the frontend app sees it right on
-    // the "enter code" screen. Both are hard-gated to non-production.
-    if (process.env.NODE_ENV !== 'production') {
+    // log the code AND hand it back in the response so logins are usable
+    // without a real SMS provider — whoever's running the frontend app
+    // sees it right on the "enter code" screen. Gated behind its own flag
+    // (not NODE_ENV) so a staging/early-access deployment can turn this on
+    // deliberately without it silently following "production" mode, and
+    // so turning it back off later is one env var, not a mode switch.
+    if (process.env.NODE_ENV !== 'production' || process.env.SHOW_OTP_IN_RESPONSE === 'true') {
       this.logger.warn(`OTP for ${phone}: ${code}`);
       return { sent: true, devCode: code };
     }
