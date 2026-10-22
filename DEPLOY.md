@@ -29,22 +29,43 @@ You'll end up with something like:
 
 ## 1. One-time VPS setup
 
-SSH in, then install Docker, Node.js, nginx, and certbot:
+SSH in (or use Hostinger's browser terminal), then check what's already
+there before installing anything — **if this VPS already hosts other
+sites**, don't blindly reinstall Docker/nginx/Node, since that can
+disrupt what's already running:
 
 ```bash
 ssh root@YOUR_VPS_IP
 
-# Docker
+node -v        # need 18+; skip the Node install below if present
+npm -v
+docker --version
+nginx -v 2>&1 || systemctl status nginx
+certbot --version
+git --version
+```
+
+Install only whatever's actually missing from that list:
+
+```bash
+# Docker (only if not already installed)
 curl -fsSL https://get.docker.com | sh
 
-# Node.js 22 (needed to build the Admin/web static sites)
+# Node.js 22 (only if missing — don't reinstall over an existing Node if
+# another app on this VPS depends on it; a version mismatch could break it)
 curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 apt-get install -y nodejs
 
-# nginx + certbot (free SSL)
+# nginx + certbot + git (only whichever of these is missing)
 apt-get update
 apt-get install -y nginx certbot python3-certbot-nginx git
 ```
+
+**If this VPS already runs another app on port 3000** (check with
+`ss -tlnp | grep :3000`), this guide already accounts for that —
+`docker-compose.prod.yml` binds the API container to host port `3001`
+instead, and `deploy/nginx/api.conf` proxies to that port. If your VPS
+is clean, you don't need to change anything.
 
 ## 2. Get the code onto the VPS
 
@@ -112,17 +133,19 @@ cp -r apps/web/dist/* /var/www/web/
 
 ## 6. Set up nginx
 
-Copy the three example configs from the repo and edit the domain in each:
+Copy the three example configs from the repo and edit the domain in each.
+Named `ulavan-*` here, not just `api`/`admin`/`web`, in case this VPS
+already has other sites' configs with similar generic names:
 
 ```bash
-cp deploy/nginx/api.conf /etc/nginx/sites-available/api
-cp deploy/nginx/admin.conf /etc/nginx/sites-available/admin
-cp deploy/nginx/web.conf /etc/nginx/sites-available/web
+cp deploy/nginx/api.conf /etc/nginx/sites-available/ulavan-api
+cp deploy/nginx/admin.conf /etc/nginx/sites-available/ulavan-admin
+cp deploy/nginx/web.conf /etc/nginx/sites-available/ulavan-web
 # edit each file: replace "yourdomain.com" with your real domain
 
-ln -s /etc/nginx/sites-available/api /etc/nginx/sites-enabled/
-ln -s /etc/nginx/sites-available/admin /etc/nginx/sites-enabled/
-ln -s /etc/nginx/sites-available/web /etc/nginx/sites-enabled/
+ln -s /etc/nginx/sites-available/ulavan-api /etc/nginx/sites-enabled/
+ln -s /etc/nginx/sites-available/ulavan-admin /etc/nginx/sites-enabled/
+ln -s /etc/nginx/sites-available/ulavan-web /etc/nginx/sites-enabled/
 
 nginx -t   # should say "syntax is ok"
 systemctl reload nginx
