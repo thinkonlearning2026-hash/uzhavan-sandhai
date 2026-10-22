@@ -27,7 +27,7 @@ export class AuthService {
     private jwt: JwtService,
   ) {}
 
-  async requestOtp(phone: string): Promise<{ sent: true }> {
+  async requestOtp(phone: string): Promise<{ sent: true; devCode?: string }> {
     const last = await this.prisma.otpCode.findFirst({
       where: { phone },
       orderBy: { createdAt: 'desc' },
@@ -48,9 +48,15 @@ export class AuthService {
     });
 
     // TODO: integrate MSG91 or Twilio to actually send the SMS. Until then,
-    // log the code so local/dev/staging logins are still possible.
-    if (process.env.NODE_ENV !== 'production') {
+    // log the code AND hand it back in the response so logins are usable
+    // without a real SMS provider — whoever's running the frontend app
+    // sees it right on the "enter code" screen. Gated behind its own flag
+    // (not NODE_ENV) so a staging/early-access deployment can turn this on
+    // deliberately without it silently following "production" mode, and
+    // so turning it back off later is one env var, not a mode switch.
+    if (process.env.NODE_ENV !== 'production' || process.env.SHOW_OTP_IN_RESPONSE === 'true') {
       this.logger.warn(`OTP for ${phone}: ${code}`);
+      return { sent: true, devCode: code };
     }
 
     return { sent: true };
@@ -97,6 +103,7 @@ export class AuthService {
       sub: user.id,
       role: user.role,
       storeId: user.storeId,
+      tv: user.tokenVersion,
     });
 
     return { token, user };

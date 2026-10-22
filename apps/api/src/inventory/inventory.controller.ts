@@ -40,7 +40,7 @@ export class InventoryController {
 
     const rows = await this.prisma.storeInventory.findMany({
       where: { storeId: resolvedStoreId },
-      include: { variant: { include: { product: true } } },
+      include: { product: { include: { variants: { where: { isActive: true } } } } },
     });
 
     if (lowOnly === 'true') {
@@ -55,29 +55,42 @@ export class InventoryController {
   @Post('adjust')
   async adjust(@Body() dto: AdjustDto, @CurrentUser() user: AuthUser) {
     const storeId = resolveStore(user, dto.storeId);
+    if (dto.stock === undefined && dto.delta === undefined) {
+      throw new BadRequestException('Provide either stock (absolute) or delta');
+    }
+    if (dto.stock !== undefined && dto.delta !== undefined) {
+      throw new BadRequestException('Provide only one of stock or delta, not both');
+    }
 
     return this.prisma.$transaction(async (tx) => {
-      await tx.storeInventory.upsert({
-        where: { storeId_variantId: { storeId, variantId: dto.variantId } },
+      const current = await tx.storeInventory.upsert({
+        where: { storeId_productId: { storeId, productId: dto.productId } },
         update: {},
-        create: { storeId, variantId: dto.variantId, stock: 0 },
+        create: { storeId, productId: dto.productId, stock: 0 },
       });
+
+      // Normalize to a delta either way, so there's one code path for the
+      // actual update + movement log below.
+      const delta = dto.stock !== undefined ? dto.stock - current.stock.toNumber() : (dto.delta as number);
+      if (delta === 0) {
+        return current;
+      }
 
       // Guard against going negative: when the delta is a decrease, only
       // apply it if there's enough stock on hand right now.
       const result =
-        dto.delta >= 0
+        delta >= 0
           ? await tx.storeInventory.updateMany({
-              where: { storeId, variantId: dto.variantId },
-              data: { stock: { increment: dto.delta } },
+              where: { storeId, productId: dto.productId },
+              data: { stock: { increment: delta } },
             })
           : await tx.storeInventory.updateMany({
               where: {
                 storeId,
-                variantId: dto.variantId,
-                stock: { gte: Math.abs(dto.delta) },
+                productId: dto.productId,
+                stock: { gte: Math.abs(delta) },
               },
-              data: { stock: { increment: dto.delta } },
+              data: { stock: { increment: delta } },
             });
 
       if (result.count === 0) {
@@ -85,13 +98,13 @@ export class InventoryController {
       }
 
       const inventory = await tx.storeInventory.findUniqueOrThrow({
-        where: { storeId_variantId: { storeId, variantId: dto.variantId } },
+        where: { storeId_productId: { storeId, productId: dto.productId } },
       });
 
       await tx.stockMovement.create({
         data: {
           inventoryId: inventory.id,
-          delta: dto.delta,
+          delta,
           reason: dto.reason,
           note: dto.note,
           createdBy: user.id,

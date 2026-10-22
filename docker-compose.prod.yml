@@ -1,0 +1,52 @@
+# Production stack for the VPS: Postgres + Redis + the API, built from
+# apps/api/Dockerfile. The admin/POS/web apps are plain static builds
+# served by nginx directly (see DEPLOY.md) — they don't need a container.
+#
+# Usage on the VPS:
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-veg}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-veg}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Not published to the host — only the api service on this same
+    # Docker network can reach it.
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-veg}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-veg}
+      JWT_SECRET: ${JWT_SECRET}
+      NODE_ENV: production
+      PORT: 3000
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      SHOW_OTP_IN_RESPONSE: ${SHOW_OTP_IN_RESPONSE:-false}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+    ports:
+      # Bound to localhost only — nginx is the public entrypoint and
+      # reverse-proxies to this port, see deploy/nginx/api.conf. Host side
+      # is 3001, not 3000 — this VPS already runs another app on 3000.
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - uploads:/app/apps/api/uploads
+
+volumes:
+  pgdata:
+  uploads:

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   NotFoundException,
   Param,
@@ -18,6 +19,7 @@ import {
   UpdateProductDto,
   VariantDto,
   UpdateVariantDto,
+  BulkPriceUpdateDto,
 } from './dto';
 
 // Turns a product/category name into a URL-safe slug.
@@ -56,17 +58,45 @@ export class CatalogController {
         ...(q ? { name: { contains: q, mode: 'insensitive' } } : {}),
       },
       include: {
-        variants: {
-          where: { isActive: true },
-          include: storeId
-            ? { inventory: { where: { storeId } } }
-            : undefined,
-        },
+        variants: { where: { isActive: true } },
+        // Stock lives on the product (shared across its pack sizes), not
+        // the variant — see StoreInventory.
+        ...(storeId ? { inventory: { where: { storeId } } } : {}),
       },
       orderBy: { name: 'asc' },
     });
 
     return products;
+  }
+
+  // POS quick-access grid: the store's best-selling variants over the
+  // last 30 days, as ready-to-bill variant+product pairs — not just
+  // names, so the cashier can tap straight to "add" with no search step.
+  @Get('favorites')
+  async getFavorites(@Query('storeId') storeId?: string) {
+    if (!storeId) return [];
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const topVariants = await this.prisma.orderItem.groupBy({
+      by: ['variantId'],
+      where: { order: { storeId, placedAt: { gte: since } } },
+      _sum: { qty: true },
+      orderBy: { _sum: { qty: 'desc' } },
+      take: 8,
+    });
+    if (topVariants.length === 0) return [];
+
+    const variantIds = topVariants.map((v) => v.variantId);
+    const variants = await this.prisma.productVariant.findMany({
+      where: { id: { in: variantIds }, isActive: true },
+      include: {
+        product: { include: { inventory: { where: { storeId } } } },
+      },
+    });
+
+    const popularityOrder = new Map(variantIds.map((id, i) => [id, i]));
+    return variants
+      .filter((v) => v.product.inventory[0]?.isListed)
+      .sort((a, b) => (popularityOrder.get(a.id) ?? 0) - (popularityOrder.get(b.id) ?? 0));
   }
 
   @Get('products/:slug')
@@ -84,6 +114,20 @@ export class CatalogController {
   }
 
   // --- Admin/staff management endpoints ---
+
+  // Unlike the public "products" list above, this includes inactive
+  // (deleted) products and their inactive variants too, so staff can see
+  // and restore something they deleted by mistake instead of it just
+  // disappearing with no way back.
+  @Auth('ADMIN', 'STAFF')
+  @Get('admin/products')
+  async getAdminProducts(@Query('q') q?: string) {
+    return this.prisma.product.findMany({
+      where: q ? { name: { contains: q, mode: 'insensitive' } } : undefined,
+      include: { variants: true },
+      orderBy: { name: 'asc' },
+    });
+  }
 
   @Auth('ADMIN', 'STAFF')
   @Post('categories')
@@ -125,6 +169,34 @@ export class CatalogController {
     });
   }
 
+  // A product that was never actually ordered is genuinely gone when
+  // deleted — nothing references it, so there's nothing a real delete
+  // could corrupt. One that HAS order history gets deactivated instead
+  // (same as before): a real delete would either fail outright (OrderItem
+  // restricts deleting its product) or, if forced, silently erase real
+  // sales history. Either way the response says which happened so the
+  // admin UI can tell the two apart instead of guessing.
+  @Auth('ADMIN', 'STAFF')
+  @Delete('products/:id')
+  async deleteProduct(@Param('id') id: string) {
+    const orderCount = await this.prisma.orderItem.count({ where: { productId: id } });
+
+    if (orderCount > 0) {
+      const product = await this.prisma.product.update({
+        where: { id },
+        data: { isActive: false },
+      });
+      return { ...product, hardDeleted: false };
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.stockMovement.deleteMany({ where: { inventory: { productId: id } } }),
+      this.prisma.storeInventory.deleteMany({ where: { productId: id } }),
+      this.prisma.product.delete({ where: { id } }), // cascades to its ProductVariant(s)
+    ]);
+    return { id, hardDeleted: true };
+  }
+
   @Auth('ADMIN', 'STAFF')
   @Post('products/:id/variants')
   async createVariant(@Param('id') productId: string, @Body() dto: VariantDto) {
@@ -133,9 +205,40 @@ export class CatalogController {
       throw new BadRequestException('Product not found');
     }
 
+    // Stock is shared across a product's variants in one base unit (see
+    // StoreInventory), so every variant has to use the same Unit — mixing
+    // e.g. a KG variant and a PIECE variant on the same product would make
+    // that shared pool meaningless (0.5 of what, exactly?).
+    const existing = await this.prisma.productVariant.findFirst({
+      where: { productId, isActive: true },
+    });
+    if (existing && existing.unit !== dto.unit) {
+      throw new BadRequestException(
+        `This product's other sizes are all in ${existing.unit}. Stock is shared across a ` +
+          `product's sizes, so every size has to use the same unit — add this as ${existing.unit} instead.`,
+      );
+    }
+
     return this.prisma.productVariant.create({
       data: { ...dto, productId },
     });
+  }
+
+  // Vegetable prices move daily — this lets staff push a whole batch of new
+  // prices in one request instead of saving each variant one at a time.
+  // Registered ahead of the "variants/:id" route below so "bulk-price"
+  // isn't swallowed as an :id.
+  @Auth('ADMIN', 'STAFF')
+  @Patch('variants/bulk-price')
+  async bulkUpdatePrices(@Body() dto: BulkPriceUpdateDto) {
+    return this.prisma.$transaction(
+      dto.updates.map((u) =>
+        this.prisma.productVariant.update({
+          where: { id: u.id },
+          data: { price: u.price, ...(u.mrp != null && { mrp: u.mrp }) },
+        }),
+      ),
+    );
   }
 
   @Auth('ADMIN', 'STAFF')

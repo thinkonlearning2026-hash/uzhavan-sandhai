@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Ulavan Santhai Rider",
+    "slug": "ulavan-santhai-delivery",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ulavansanthai.delivery"
+    },
+    "android": {
+      "package": "com.ulavansanthai.delivery",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Ulavan Santhai Rider uses your location to show nearby delivery requests and share your position with customers while you're online."
+        }
+      ]
+    ]
+  }
+}

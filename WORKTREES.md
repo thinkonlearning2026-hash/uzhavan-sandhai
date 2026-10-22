@@ -26,27 +26,31 @@ What it does **not** prevent:
 | Session | Branch | Worktree folder | Works in |
 |---|---|---|---|
 | 1 | `feat/api` | main repo (no worktree needed) | `apps/api`, `packages/shared` |
-| 2 | `feat/admin` | `../vegetables-admin` | `apps/admin` |
-| 3 | `feat/web` | `../vegetables-web` | `apps/web` |
-| 4 | `feat/customer` | `../vegetables-customer` | `apps/customer` |
-| 5 | `feat/pos` | `../vegetables-pos` | `apps/pos` |
-| 6 | `feat/delivery` | `../vegetables-delivery` | `apps/delivery` |
+| 2 | `feat/admin` | `.worktrees/admin` | `apps/admin` |
+| 3 | `feat/web` | `.worktrees/web` | `apps/web` |
+| 4 | `feat/customer` | `.worktrees/customer` | `apps/customer` |
+| 5 | `feat/pos` | `.worktrees/pos` | `apps/pos` |
+| 6 | `feat/delivery` | `.worktrees/delivery` | `apps/delivery` |
 
 Keep the API session as the "main" one, working directly in this folder
 (no worktree needed for it) since it's the one every other session depends on.
+
+All worktrees live inside `vegetables/.worktrees/`, which is listed in
+`.gitignore` — the main repo's `git status` and diffs never see them, even
+though they're physically nested inside the project folder.
 
 ## Setting up the worktrees
 
 ```bash
 # from the main vegetables/ folder, after your first commit exists
-git worktree add ../vegetables-admin -b feat/admin
-git worktree add ../vegetables-web -b feat/web
-git worktree add ../vegetables-customer -b feat/customer
-git worktree add ../vegetables-pos -b feat/pos
-git worktree add ../vegetables-delivery -b feat/delivery
+git worktree add .worktrees/admin -b feat/admin
+git worktree add .worktrees/web -b feat/web
+git worktree add .worktrees/customer -b feat/customer
+git worktree add .worktrees/pos -b feat/pos
+git worktree add .worktrees/delivery -b feat/delivery
 ```
 
-Each `../vegetables-<app>` folder is a complete, independent checkout. Open a
+Each `.worktrees/<app>` folder is a complete, independent checkout. Open a
 separate VS Code window (and a separate Claude Code session) in each one.
 
 In each session's first message, tell it to stay in its lane, e.g.:
@@ -84,7 +88,7 @@ small merges rarely conflict; five big ones at once usually do.
 When a worktree is done and merged, remove it:
 
 ```bash
-git worktree remove ../vegetables-admin
+git worktree remove .worktrees/admin
 ```
 
 ## Usage note

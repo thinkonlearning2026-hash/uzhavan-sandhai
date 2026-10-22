@@ -22,3 +22,8 @@ export class UpdateProfileDto {
   @IsEmail()
   email?: string;
 }
+
+export class RegisterPushTokenDto {
+  @IsString()
+  pushToken: string;
+}
