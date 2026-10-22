@@ -24,6 +24,7 @@ module.exports = {
     ],
     ios: {
       supportsTablet: true,
+      bundleIdentifier: 'com.ulavansanthai.customer',
     },
     android: {
       package: 'com.ulavansanthai.customer',
