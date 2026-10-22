@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatMoney } from '../lib/money';
 import { useStore } from '../lib/store';
+import { getPrinterSettings, savePrinterSettings } from '../lib/printerSettings';
 
 // Printer/scanner preferences are purely local, device-level settings —
 // genuinely per-counter-PC in real POS software, not persisted to the
@@ -10,9 +11,25 @@ import { useStore } from '../lib/store';
 export default function Settings() {
   const { store, loading: storeLoading, error: storeError } = useStore();
 
-  const [paperWidth, setPaperWidth] = useState<'80mm' | '58mm'>('80mm');
-  const [autoPrint, setAutoPrint] = useState(true);
-  const [openDrawer, setOpenDrawer] = useState(true);
+  const [settings, setSettings] = useState(getPrinterSettings);
+  const [printers, setPrinters] = useState<{ name: string; displayName: string; isDefault: boolean }[]>([]);
+  const [printersError, setPrintersError] = useState<string | null>(null);
+
+  useEffect(() => {
+    savePrinterSettings(settings);
+  }, [settings]);
+
+  useEffect(() => {
+    if (!window.pos?.listPrinters) return; // plain browser tab, no Electron
+    window.pos
+      .listPrinters()
+      .then(setPrinters)
+      .catch(() => setPrintersError('Could not read the list of installed printers.'));
+  }, []);
+
+  function update<K extends keyof typeof settings>(key: K, value: (typeof settings)[K]) {
+    setSettings((s) => ({ ...s, [key]: value }));
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -26,17 +43,45 @@ export default function Settings() {
           <section className="rounded border-2 border-slate-200 p-4">
             <h2 className="mb-3 font-bold">Printer</h2>
             <p className="mb-3 text-xs text-slate-400">
-              Local to this counter PC — not saved to the server, resets on refresh.
+              Local to this counter PC — saved on this computer only.
             </p>
+
+            <div className="mb-3">
+              <div className="mb-1 text-sm font-semibold text-slate-700">Printer</div>
+              {!window.pos?.listPrinters ? (
+                <p className="text-sm text-slate-400">
+                  Printer selection is only available in the desktop app, not a browser tab.
+                </p>
+              ) : printersError ? (
+                <p className="text-sm font-semibold text-red-600">{printersError}</p>
+              ) : printers.length === 0 ? (
+                <p className="text-sm text-slate-400">No printers found. Check it's plugged in and installed in Windows.</p>
+              ) : (
+                <select
+                  value={settings.printerName ?? ''}
+                  onChange={(e) => update('printerName', e.target.value || null)}
+                  className="w-full rounded border-2 border-slate-300 px-3 py-2 font-semibold"
+                >
+                  <option value="">System default</option>
+                  {printers.map((p) => (
+                    <option key={p.name} value={p.name}>
+                      {p.displayName}
+                      {p.isDefault ? ' (default)' : ''}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
             <div className="mb-3">
               <div className="mb-1 text-sm font-semibold text-slate-700">Paper roll width</div>
               <div className="flex gap-2">
                 {(['80mm', '58mm'] as const).map((w) => (
                   <button
                     key={w}
-                    onClick={() => setPaperWidth(w)}
+                    onClick={() => update('paperWidth', w)}
                     className={`rounded border-2 px-4 py-2 font-semibold ${
-                      paperWidth === w ? 'border-brand bg-brand text-white' : 'border-slate-300'
+                      settings.paperWidth === w ? 'border-brand bg-brand text-white' : 'border-slate-300'
                     }`}
                   >
                     {w}
@@ -47,8 +92,8 @@ export default function Settings() {
             <label className="mb-2 flex items-center gap-2">
               <input
                 type="checkbox"
-                checked={autoPrint}
-                onChange={(e) => setAutoPrint(e.target.checked)}
+                checked={settings.autoPrint}
+                onChange={(e) => update('autoPrint', e.target.checked)}
                 className="h-4 w-4"
               />
               <span className="text-sm">Auto-print receipt after Save &amp; Print</span>
@@ -56,8 +101,8 @@ export default function Settings() {
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
-                checked={openDrawer}
-                onChange={(e) => setOpenDrawer(e.target.checked)}
+                checked={settings.openDrawer}
+                onChange={(e) => update('openDrawer', e.target.checked)}
                 className="h-4 w-4"
               />
               <span className="text-sm">Open cash drawer automatically (requires drawer hardware)</span>

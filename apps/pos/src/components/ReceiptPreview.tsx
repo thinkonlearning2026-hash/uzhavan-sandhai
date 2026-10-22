@@ -3,6 +3,7 @@ import { formatMoney, formatQty } from '../lib/money';
 import { displayNameSnapshot } from '../lib/names';
 import type { Order } from '../lib/types';
 import { useStore } from '../lib/store';
+import { getPrinterSettings } from '../lib/printerSettings';
 
 const PAYMENT_LABELS: Record<string, string> = {
   CASH: 'Cash',
@@ -28,7 +29,8 @@ export default function ReceiptPreview({ order, onClose }: Props) {
   // printing itself fails for any reason, e.g. no printer configured yet.
   async function printReceipt() {
     if (window.pos?.printReceipt) {
-      const result = await window.pos.printReceipt();
+      const { printerName } = getPrinterSettings();
+      const result = await window.pos.printReceipt(printerName ?? undefined);
       if (!result.success) window.print();
     } else {
       window.print();

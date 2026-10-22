@@ -56,18 +56,31 @@ function createWindow() {
   }
 }
 
-// Prints the receipt straight to the system's default printer with no
-// dialog and no "properties" box — a cashier can't stop to pick settings
-// on every single sale. window.print() in the browser can't do this (it
-// always shows the picker); this is the one thing that genuinely needs
-// Electron rather than just being a wrapped web page.
-ipcMain.handle('print-silently', (event) => {
+// Prints the receipt with no dialog and no "properties" box — a cashier
+// can't stop to pick settings on every single sale. window.print() in
+// the browser can't do this (it always shows the picker); this is the
+// one thing that genuinely needs Electron rather than just being a
+// wrapped web page. `deviceName` targets a specific printer (from the
+// Settings screen's picker, via listPrinters below); omitted, Electron
+// falls back to the OS default printer.
+ipcMain.handle('print-silently', (event, options) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   return new Promise((resolve) => {
-    win.webContents.print({ silent: true, printBackground: true }, (success, reason) => {
-      resolve({ success, reason });
-    });
+    win.webContents.print(
+      { silent: true, printBackground: true, deviceName: options?.deviceName || undefined },
+      (success, reason) => {
+        resolve({ success, reason });
+      },
+    );
   });
+});
+
+// Lists installed printers so Settings can offer a picker instead of
+// silently relying on whatever the OS happens to have set as default.
+ipcMain.handle('list-printers', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const printers = await win.webContents.getPrintersAsync();
+  return printers.map((p) => ({ name: p.name, displayName: p.displayName, isDefault: p.isDefault }));
 });
 
 app.whenReady().then(() => {

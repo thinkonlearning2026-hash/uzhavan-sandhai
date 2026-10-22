@@ -3,6 +3,7 @@
 // ReceiptPreview falls back to window.print().
 interface Window {
   pos?: {
-    printReceipt: () => Promise<{ success: boolean; reason: string }>;
+    printReceipt: (deviceName?: string) => Promise<{ success: boolean; reason: string }>;
+    listPrinters: () => Promise<{ name: string; displayName: string; isDefault: boolean }[]>;
   };
 }
