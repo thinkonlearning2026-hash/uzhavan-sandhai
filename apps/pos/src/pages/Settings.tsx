@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { formatMoney } from '../lib/money';
 import { useStore } from '../lib/store';
 import { getPrinterSettings, savePrinterSettings } from '../lib/printerSettings';
+import { useScale } from '../lib/scale';
+
+const COMMON_BAUD_RATES = [9600, 1200, 2400, 4800, 19200, 38400];
 
 // Printer/scanner preferences are purely local, device-level settings —
 // genuinely per-counter-PC in real POS software, not persisted to the
@@ -10,10 +13,14 @@ import { getPrinterSettings, savePrinterSettings } from '../lib/printerSettings'
 // by the admin app.
 export default function Settings() {
   const { store, loading: storeLoading, error: storeError } = useStore();
+  const scale = useScale();
 
   const [settings, setSettings] = useState(getPrinterSettings);
   const [printers, setPrinters] = useState<{ name: string; displayName: string; isDefault: boolean }[]>([]);
   const [printersError, setPrintersError] = useState<string | null>(null);
+
+  const [selectedPort, setSelectedPort] = useState(scale.settings.port ?? '');
+  const [selectedBaud, setSelectedBaud] = useState(scale.settings.baudRate);
 
   useEffect(() => {
     savePrinterSettings(settings);
@@ -107,6 +114,111 @@ export default function Settings() {
               />
               <span className="text-sm">Open cash drawer automatically (requires drawer hardware)</span>
             </label>
+          </section>
+
+          <section className="rounded border-2 border-slate-200 p-4">
+            <h2 className="mb-3 font-bold">Weighing scale</h2>
+            <p className="mb-3 text-xs text-slate-400">
+              Local to this counter PC — saved on this computer only.
+            </p>
+
+            {!scale.available ? (
+              <p className="text-sm text-slate-400">
+                Scale connection is only available in the desktop app, not a browser tab.
+              </p>
+            ) : (
+              <>
+                <div className="mb-3 grid grid-cols-2 gap-3">
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className="text-sm font-semibold text-slate-700">COM port</span>
+                      <button
+                        type="button"
+                        onClick={scale.refreshPorts}
+                        className="text-xs font-semibold text-brand hover:underline"
+                      >
+                        Refresh
+                      </button>
+                    </div>
+                    <select
+                      value={selectedPort}
+                      onChange={(e) => setSelectedPort(e.target.value)}
+                      className="w-full rounded border-2 border-slate-300 px-3 py-2 font-semibold"
+                    >
+                      <option value="">Select a port…</option>
+                      {scale.ports.map((p) => (
+                        <option key={p.path} value={p.path}>
+                          {p.path} {p.manufacturer ? `(${p.manufacturer})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <div className="mb-1 text-sm font-semibold text-slate-700">Baud rate</div>
+                    <select
+                      value={selectedBaud}
+                      onChange={(e) => setSelectedBaud(Number(e.target.value))}
+                      className="w-full rounded border-2 border-slate-300 px-3 py-2 font-semibold"
+                    >
+                      {COMMON_BAUD_RATES.map((rate) => (
+                        <option key={rate} value={rate}>
+                          {rate}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="mb-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={!selectedPort || scale.connecting}
+                    onClick={() => scale.connect(selectedPort, selectedBaud)}
+                    className="rounded border-2 border-brand bg-brand px-4 py-2 font-semibold text-white disabled:opacity-50"
+                  >
+                    {scale.connecting ? 'Connecting…' : 'Connect'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!scale.connected}
+                    onClick={scale.disconnect}
+                    className="rounded border-2 border-slate-300 px-4 py-2 font-semibold disabled:opacity-50"
+                  >
+                    Disconnect
+                  </button>
+                  <span
+                    className={`ml-2 text-sm font-semibold ${scale.connected ? 'text-green-600' : 'text-slate-400'}`}
+                  >
+                    {scale.connected ? '● Connected' : '○ Not connected'}
+                  </span>
+                </div>
+
+                {scale.error && <p className="mb-2 text-sm font-semibold text-red-600">{scale.error}</p>}
+
+                {scale.connected && (
+                  <div className="rounded bg-slate-50 p-3 text-center">
+                    <div className="text-2xl font-bold">
+                      {scale.weightKg != null ? `${scale.weightKg.toFixed(3)} kg` : 'Waiting for a reading…'}
+                    </div>
+                    {scale.weightKg != null && (
+                      <div className={`text-xs font-semibold ${scale.stable ? 'text-green-600' : 'text-amber-600'}`}>
+                        {scale.stable ? 'Stable' : 'Settling…'}
+                      </div>
+                    )}
+                    <p className="mt-1 text-xs text-slate-400">
+                      Put something on the scale — if the number above changes, it's working.
+                    </p>
+                  </div>
+                )}
+
+                {!scale.connected && !scale.error && selectedPort && (
+                  <p className="text-xs text-slate-400">
+                    If "Connect" doesn't show live readings, try a different baud rate — 9600 works for most
+                    scales, but not all.
+                  </p>
+                )}
+              </>
+            )}
           </section>
 
           <section className="rounded border-2 border-slate-200 p-4">

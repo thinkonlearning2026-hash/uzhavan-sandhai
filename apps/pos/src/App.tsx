@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './lib/auth';
 import { StoreProvider } from './lib/store';
+import { ScaleProvider } from './lib/scale';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Billing from './pages/Billing';
@@ -27,7 +28,9 @@ export default function App() {
         element={
           <RequireAuth>
             <StoreProvider>
-              <Layout />
+              <ScaleProvider>
+                <Layout />
+              </ScaleProvider>
             </StoreProvider>
           </RequireAuth>
         }
