@@ -45,5 +45,11 @@ module.exports = {
       favicon: './assets/favicon.png',
       bundler: 'metro',
     },
+    owner: 'thinkons-team',
+    extra: {
+      eas: {
+        projectId: '93f16d07-a022-4f33-b35e-4bb4a4bf29b4',
+      },
+    },
   },
 };
