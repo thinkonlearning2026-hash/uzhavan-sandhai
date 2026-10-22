@@ -14,7 +14,13 @@ COPY apps/delivery/package.json apps/delivery/package.json
 COPY apps/pos/package.json apps/pos/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY packages/shared/package.json packages/shared/package.json
-RUN npm ci
+# --ignore-scripts: this is a monorepo, so a plain `npm ci` here also
+# runs every OTHER workspace's postinstall — notably POS's Electron
+# native-module rebuild (for its weighing-scale support), which needs
+# Python/build tools this minimal image doesn't have and has nothing to
+# do with the API anyway. Prisma's client is generated explicitly below,
+# not via a postinstall hook, so skipping scripts here is safe.
+RUN npm ci --ignore-scripts
 
 FROM deps AS build
 COPY packages/shared packages/shared
