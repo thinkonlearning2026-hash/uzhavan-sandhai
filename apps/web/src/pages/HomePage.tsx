@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { Category, Product } from '../lib/types';
 import { ProductCard } from '../components/ProductCard';
 import { AddressModal } from '../components/AddressModal';
+import { HeroCarousel } from '../components/HeroCarousel';
 import { useAuth } from '../context/AuthContext';
 import { useAddresses } from '../context/AddressContext';
 import { categoryIcon } from '../lib/categoryIcons';
@@ -60,21 +61,26 @@ export function HomePage() {
         </div>
       )}
 
-      {/* Hero banner */}
-      <section className="rounded-2xl bg-gradient-to-r from-primary to-primary-dark p-6 lg:p-8 text-white shadow-soft relative overflow-hidden mb-6">
-        <div className="absolute -right-8 -bottom-8 w-44 h-44 rounded-full bg-white/10 blur-xl" />
-        <div className="relative z-10 max-w-md">
-          <span className="inline-block px-2 py-0.5 rounded-full bg-accent text-white text-[11px] font-extrabold uppercase tracking-wide mb-2">
-            Farm fresh harvest
-          </span>
-          <h2 className="font-display font-extrabold text-2xl lg:text-3xl leading-tight">
-            Fresh vegetables & fruits, delivered in 10 minutes
-          </h2>
-          <p className="text-white/80 text-sm mt-2">
-            Sourced daily from local farms around Dindigul — quality guaranteed.
-          </p>
-        </div>
-      </section>
+      {/* Hero banner — admin-managed slides, falling back to this static
+          one until at least one real slide is set up in Admin */}
+      <HeroCarousel
+        fallback={
+          <section className="rounded-2xl bg-gradient-to-r from-primary to-primary-dark p-6 lg:p-8 text-white shadow-soft relative overflow-hidden mb-6">
+            <div className="absolute -right-8 -bottom-8 w-44 h-44 rounded-full bg-white/10 blur-xl" />
+            <div className="relative z-10 max-w-md">
+              <span className="inline-block px-2 py-0.5 rounded-full bg-accent text-white text-[11px] font-extrabold uppercase tracking-wide mb-2">
+                Farm fresh harvest
+              </span>
+              <h2 className="font-display font-extrabold text-2xl lg:text-3xl leading-tight">
+                Fresh vegetables & fruits, delivered in 10 minutes
+              </h2>
+              <p className="text-white/80 text-sm mt-2">
+                Sourced daily from local farms around Dindigul — quality guaranteed.
+              </p>
+            </div>
+          </section>
+        }
+      />
 
       {/* Categories */}
       <section className="mb-7">
