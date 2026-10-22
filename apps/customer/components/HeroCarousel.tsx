@@ -1,19 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { api, SERVER_ORIGIN } from '../lib/api';
 import { useLocationContext } from '../lib/location-context';
 import { colors, radius } from '../constants/theme';
 
 interface Banner {
   id: string;
-  imageUrl: string;
+  imageUrl: string | null;
+  title: string | null;
+  subtitle: string | null;
+  bgColor: string | null;
 }
 
 const AUTO_ADVANCE_MS = 4000;
 
-// The admin-uploaded hero photos at the top of the home screen —
-// supports any number of slides (swipeable, auto-advancing, with dot
-// indicators). Renders nothing until the admin uploads at least one
+// The admin-managed hero slides at the top of the home screen — each
+// one is either an uploaded photo, or a text-only design (title +
+// subtitle on a solid color, for when there's no photo ready yet).
+// Supports any number of slides (swipeable, auto-advancing, with dot
+// indicators). Renders nothing until the admin adds at least one
 // slide, rather than showing a placeholder.
 export function HeroCarousel() {
   const { storeId } = useLocationContext();
@@ -60,14 +65,26 @@ export function HeroCarousel() {
         onMomentumScrollEnd={onScrollEnd}
         style={{ width: slideWidth }}
       >
-        {banners.map((b) => (
-          <Image
-            key={b.id}
-            source={{ uri: `${SERVER_ORIGIN}${b.imageUrl}` }}
-            style={[styles.slide, { width: slideWidth }]}
-            resizeMode="cover"
-          />
-        ))}
+        {banners.map((b) =>
+          b.imageUrl ? (
+            <Image
+              key={b.id}
+              source={{ uri: `${SERVER_ORIGIN}${b.imageUrl}` }}
+              style={[styles.slide, { width: slideWidth }]}
+              resizeMode="cover"
+            />
+          ) : (
+            <View
+              key={b.id}
+              style={[styles.slide, styles.textSlide, { width: slideWidth, backgroundColor: b.bgColor ?? colors.primary }]}
+            >
+              <Text style={styles.textTitle} numberOfLines={2}>{b.title}</Text>
+              {b.subtitle && (
+                <Text style={styles.textSubtitle} numberOfLines={2}>{b.subtitle}</Text>
+              )}
+            </View>
+          ),
+        )}
       </ScrollView>
       {banners.length > 1 && (
         <View style={styles.dotsRow}>
@@ -83,6 +100,9 @@ export function HeroCarousel() {
 const styles = StyleSheet.create({
   wrap: { marginHorizontal: 16, marginTop: 14, alignItems: 'center' },
   slide: { aspectRatio: 16 / 9, borderRadius: radius.lg, backgroundColor: colors.primaryLight },
+  textSlide: { justifyContent: 'center', paddingHorizontal: 20 },
+  textTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
+  textSubtitle: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 4 },
   dotsRow: { flexDirection: 'row', gap: 5, marginTop: 8 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
   dotActive: { backgroundColor: colors.primary, width: 16 },
