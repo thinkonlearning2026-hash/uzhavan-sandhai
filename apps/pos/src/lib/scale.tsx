@@ -10,10 +10,13 @@ interface ScaleContextValue {
   stable: boolean;
   settings: ScaleSettings;
   ports: { path: string; manufacturer: string | null; friendlyName: string }[];
+  rawLog: string[]; // last few raw chunks received, for troubleshooting an unrecognized protocol
   refreshPorts: () => void;
   connect: (port: string, baudRate: number) => Promise<void>;
   disconnect: () => void;
 }
+
+const RAW_LOG_LIMIT = 20;
 
 const ScaleContext = createContext<ScaleContextValue | null>(null);
 
@@ -26,6 +29,7 @@ export function ScaleProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [weightKg, setWeightKg] = useState<number | null>(null);
   const [stable, setStable] = useState(true);
+  const [rawLog, setRawLog] = useState<string[]>([]);
   const didAutoConnect = useRef(false);
 
   function refreshPorts() {
@@ -57,6 +61,7 @@ export function ScaleProvider({ children }: { children: ReactNode }) {
     window.pos?.disconnectScale();
     setConnected(false);
     setWeightKg(null);
+    setRawLog([]);
   }
 
   useEffect(() => {
@@ -70,6 +75,9 @@ export function ScaleProvider({ children }: { children: ReactNode }) {
     });
     const offError = window.pos!.onScaleError((message) => setError(message));
     const offDisconnected = window.pos!.onScaleDisconnected(() => setConnected(false));
+    const offRaw = window.pos!.onScaleRaw(({ text, hex }) => {
+      setRawLog((prev) => [...prev, `text: ${JSON.stringify(text)}  hex: ${hex}`].slice(-RAW_LOG_LIMIT));
+    });
 
     // Auto-reconnect to whichever port was last used, once per app launch —
     // saves the cashier from re-picking it from Settings every morning.
@@ -82,6 +90,7 @@ export function ScaleProvider({ children }: { children: ReactNode }) {
       offWeight();
       offError();
       offDisconnected();
+      offRaw();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [available]);
@@ -96,12 +105,13 @@ export function ScaleProvider({ children }: { children: ReactNode }) {
       stable,
       settings,
       ports,
+      rawLog,
       refreshPorts,
       connect,
       disconnect,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [available, connected, connecting, error, weightKg, stable, settings, ports],
+    [available, connected, connecting, error, weightKg, stable, settings, ports, rawLog],
   );
 
   return <ScaleContext.Provider value={value}>{children}</ScaleContext.Provider>;

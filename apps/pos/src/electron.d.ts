@@ -11,6 +11,7 @@ interface Window {
     disconnectScale: () => Promise<{ success: boolean }>;
     onScaleWeight: (callback: (data: { kg: number; stable: boolean }) => void) => () => void;
     onScaleError: (callback: (message: string) => void) => () => void;
+    onScaleRaw: (callback: (data: { text: string; hex: string }) => void) => () => void;
     onScaleDisconnected: (callback: () => void) => () => void;
   };
 }
