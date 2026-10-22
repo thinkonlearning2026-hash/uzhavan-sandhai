@@ -3,6 +3,11 @@
 
 const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3000/api';
 
+// Uploaded files (banner photos etc.) come back as root-relative urls
+// like "/uploads/xyz.jpg" — this is what they get prefixed with to load
+// in an <img> tag.
+export const SERVER_ORIGIN = API_BASE.replace(/\/api$/, '');
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
