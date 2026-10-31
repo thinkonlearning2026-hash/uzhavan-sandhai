@@ -1,5 +1,12 @@
-// All seed products have imageUrl === null. Rather than a broken <img>,
-// render a tasteful CSS placeholder using the product's initial.
+import { SERVER_ORIGIN } from '../lib/api';
+
+// Falls back to a tasteful CSS placeholder using the product's initial
+// when there's no photo yet. When there is one, imageUrl from the API is
+// root-relative (e.g. "/uploads/xyz.jpg") — that only resolves correctly
+// against the API's own origin, not this storefront's, since uploads
+// are served by the API, not this static site. Absolute http(s) URLs
+// (e.g. the old Wikipedia placeholders some products still have) are
+// used as-is.
 export function ProductImage({
   imageUrl,
   name,
@@ -10,7 +17,8 @@ export function ProductImage({
   className?: string;
 }) {
   if (imageUrl) {
-    return <img src={imageUrl} alt={name} className={`object-contain ${className}`} />;
+    const src = /^https?:\/\//.test(imageUrl) ? imageUrl : `${SERVER_ORIGIN}${imageUrl}`;
+    return <img src={src} alt={name} className={`object-contain ${className}`} />;
   }
 
   const initial = name.trim().charAt(0).toUpperCase();
