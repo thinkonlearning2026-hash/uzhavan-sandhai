@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../lib/api';
 import { Order } from '../lib/types';
 import { formatPaise } from '../lib/format';
-import { colors, radius, shadow } from '../constants/theme';
+import { colors, radius, shadow, createStyles, useTheme } from '../constants/theme';
 
 export default function OrderSuccessScreen() {
+  useTheme();
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
@@ -38,7 +39,7 @@ export default function OrderSuccessScreen() {
           )}
         </View>
       ) : (
-        <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} />
+        <ActivityIndicator color={colors.primaryText} style={{ marginTop: 20 }} />
       )}
 
       <Pressable
@@ -54,7 +55,7 @@ export default function OrderSuccessScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   wrap: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 24 },
   iconCircle: {
     width: 90,
@@ -86,8 +87,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
   },
-  otpLabel: { fontSize: 11, color: colors.primaryDark, fontWeight: '600', textAlign: 'center' },
-  otpValue: { fontSize: 28, fontWeight: '800', color: colors.primaryDark, letterSpacing: 6, marginTop: 6 },
+  otpLabel: { fontSize: 11, color: colors.onPrimaryLight, fontWeight: '600', textAlign: 'center' },
+  otpValue: { fontSize: 28, fontWeight: '800', color: colors.onPrimaryLight, letterSpacing: 6, marginTop: 6 },
   primaryBtn: {
     backgroundColor: colors.primary,
     borderRadius: radius.pill,
@@ -99,5 +100,5 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   secondaryBtn: { marginTop: 14, padding: 10 },
-  secondaryBtnText: { color: colors.primary, fontWeight: '600' },
-});
+  secondaryBtnText: { color: colors.primaryText, fontWeight: '600' },
+}));

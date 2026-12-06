@@ -1,11 +1,13 @@
 import React from 'react';
 import { LegalDocument } from '../../components/LegalDocument';
+import { useTheme } from '../../constants/theme';
 
 // Apple's App Store and Google Play both require a privacy policy link
 // before they'll list an app that collects personal data, location, or
 // sends push notifications -- this one does all three, so this page (or
 // a hosted equivalent URL) is needed for submission, not just nice to have.
 export default function PrivacyScreen() {
+  useTheme();
   return (
     <LegalDocument
         updatedLabel="Last updated: 19 October 2026"

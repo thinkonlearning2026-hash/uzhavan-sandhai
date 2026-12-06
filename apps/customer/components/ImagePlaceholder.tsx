@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { View, Image, StyleSheet } from 'react-native';
+import { View, Image } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors, radius } from '../constants/theme';
+import { colors, radius, createStyles } from '../constants/theme';
 
 // Renders the product's real photo when it has one, falling back to this
 // leafy placeholder both for products with no photo yet and for one whose
@@ -51,11 +51,11 @@ export function ImagePlaceholder({
         style,
       ]}
     >
-      <Ionicons name="leaf" size={size * 0.42} color={colors.primary} />
+      <Ionicons name="leaf" size={size * 0.42} color={colors.primaryText} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   wrap: { alignItems: 'center', justifyContent: 'center' },
-});
+}));

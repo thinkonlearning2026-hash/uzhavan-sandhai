@@ -10,7 +10,7 @@ module.exports = {
     orientation: 'portrait',
     icon: './assets/icon.png',
     scheme: 'ulavansanthai',
-    userInterfaceStyle: 'light',
+    userInterfaceStyle: 'automatic',
     newArchEnabled: true,
     plugins: [
       'expo-router',

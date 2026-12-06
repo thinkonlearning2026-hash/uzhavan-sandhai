@@ -1,7 +1,6 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
-import { radius } from '../constants/theme';
+import { radius, createStyles } from '../constants/theme';
 
 // Native-only (iOS/Android) — react-native-maps has no web renderer, so the
 // order screen falls back to a text-only distance/ETA card on web instead
@@ -31,6 +30,6 @@ export function TrackingMap({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   map: { width: '100%', height: 180, borderRadius: radius.md, overflow: 'hidden' },
-});
+}));

@@ -1,20 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
-import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
+import { View, Text, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { useLocalSearchParams, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../../lib/api';
 import { Product, ProductVariant } from '../../lib/types';
 import { formatPaise, discountPercent, formatWeighedQty } from '../../lib/format';
-import { colors, radius, shadow } from '../../constants/theme';
+import { colors, radius, shadow, createStyles, useTheme } from '../../constants/theme';
 import { ImagePlaceholder } from '../../components/ImagePlaceholder';
+import { HeartButton } from '../../components/HeartButton';
 import { QtyStepper } from '../../components/QtyStepper';
 import { WeightPickerModal } from '../../components/WeightPickerModal';
 import { useCart } from '../../lib/cart-context';
 
 export default function ProductDetailScreen() {
+  useTheme();
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { addItem, setQty, getQty } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
@@ -41,7 +42,7 @@ export default function ProductDetailScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryText} />
       </View>
     );
   }
@@ -75,8 +76,9 @@ export default function ProductDetailScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
         <View style={styles.imageWrap}>
           <ImagePlaceholder seed={product.slug} imageUrl={product.imageUrl} size={220} />
+          <HeartButton product={product} size={22} style={{ position: 'absolute', top: 12, right: 12 }} />
           <View style={styles.organicBadge}>
-            <Ionicons name="leaf" size={12} color={colors.primary} />
+            <Ionicons name="leaf" size={12} color={colors.primaryText} />
             <Text style={styles.organicText}> Farm Fresh</Text>
           </View>
         </View>
@@ -189,13 +191,13 @@ export default function ProductDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   imageWrap: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 24,
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
   },
   organicBadge: {
     position: 'absolute',
@@ -208,7 +210,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  organicText: { color: colors.primaryDark, fontWeight: '700', fontSize: 11 },
+  organicText: { color: colors.onPrimaryLight, fontWeight: '700', fontSize: 11 },
   body: { padding: 16 },
   name: { fontSize: 20, fontWeight: '800', color: colors.text },
   description: { color: colors.textMuted, marginTop: 4, fontSize: 13 },
@@ -216,7 +218,7 @@ const styles = StyleSheet.create({
   price: { fontSize: 22, fontWeight: '800', color: colors.text },
   mrp: { fontSize: 14, color: colors.textMuted, textDecorationLine: 'line-through' },
   pctBadge: { backgroundColor: colors.primaryLight, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
-  pctBadgeText: { color: colors.primaryDark, fontSize: 11, fontWeight: '700' },
+  pctBadgeText: { color: colors.onPrimaryLight, fontSize: 11, fontWeight: '700' },
   inclTax: { color: colors.textMuted, fontSize: 11, marginLeft: 'auto' },
   sectionLabel: { marginTop: 20, fontSize: 11, color: colors.textMuted, fontWeight: '700', letterSpacing: 0.5 },
   variantRow: { flexDirection: 'row', gap: 10, marginTop: 10, flexWrap: 'wrap' },
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
   },
   variantChipActive: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   variantChipLabel: { fontWeight: '700', color: colors.text, fontSize: 13 },
-  variantChipLabelActive: { color: colors.primaryDark },
+  variantChipLabelActive: { color: colors.onPrimaryLight },
   variantChipPrice: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
   infoCard: {
     marginTop: 20,
@@ -266,4 +268,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   basketBtnText: { color: '#fff', fontWeight: '700' },
-});
+}));

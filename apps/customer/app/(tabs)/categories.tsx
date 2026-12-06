@@ -1,20 +1,24 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { CategoryTabs } from '../../components/CategoryTabs';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   TextInput,
   Pressable,
-  StyleSheet,
+
   FlatList,
   ActivityIndicator,
   Image,
+  Animated,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api, SERVER_ORIGIN } from '../../lib/api';
 import { Category, Product } from '../../lib/types';
-import { colors, radius, fonts } from '../../constants/theme';
+import { colors, radius, fonts, createStyles, useTheme } from '../../constants/theme';
 import { ProductCard } from '../../components/ProductCard';
 import { CartBar } from '../../components/CartBar';
 import { HeroCarousel } from '../../components/HeroCarousel';
@@ -30,6 +34,7 @@ const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 type Filter = 'all' | 'offers';
 
 export default function CategoriesScreen() {
+  useTheme();
   const params = useLocalSearchParams<{ categoryId?: string; q?: string }>();
   const router = useRouter();
   const { storeId } = useLocationContext();
@@ -41,6 +46,24 @@ export default function CategoriesScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<Filter>('all');
+
+  // The category tabs fold away while scrolling down and return on scroll-up.
+  const [tabsHeight, setTabsHeight] = useState<number | null>(null);
+  const collapseAnim = useRef(new Animated.Value(0)).current;
+  const collapsed = useRef(false);
+  const lastY = useRef(0);
+  const setCollapsed = (c: boolean) => {
+    if (collapsed.current === c) return;
+    collapsed.current = c;
+    Animated.timing(collapseAnim, { toValue: c ? 1 : 0, duration: 220, useNativeDriver: false }).start();
+  };
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = e.nativeEvent.contentOffset.y;
+    const d = y - lastY.current;
+    if (y <= 24 || d < -6) setCollapsed(false);
+    else if (d > 6) setCollapsed(true);
+    lastY.current = y;
+  };
 
   useEffect(() => {
     api.get<Category[]>('/catalog/categories', false).then((cats) => {
@@ -82,34 +105,27 @@ export default function CategoriesScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {/* Folder-style category tabs, in their own deep-green band */}
       <View style={[styles.tabsBand, { paddingTop: insets.top + 10 }]}>
-        <View style={styles.tabsRow}>
-          {categories.map((c) => {
-            const active = c.id === selectedId && !query;
-            return (
-              <Pressable
-                key={c.id}
-                style={[styles.tab, active ? styles.tabActive : styles.tabInactive]}
-                onPress={() => {
-                  setQuery('');
-                  setSelectedId(c.id);
-                  setFilter('all');
-                }}
-              >
-                <Ionicons
-                  name={CATEGORY_ICONS[c.slug] ?? 'pricetag'}
-                  size={14}
-                  color={active ? colors.primary : '#fff'}
-                />
-                <Text
-                  style={[styles.tabText, { color: active ? colors.primary : '#fff' }]}
-                  numberOfLines={1}
-                >
-                  {c.name}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Animated.View
+          style={{
+            overflow: 'hidden',
+            opacity: collapseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+            height:
+              tabsHeight == null
+                ? undefined
+                : collapseAnim.interpolate({ inputRange: [0, 1], outputRange: [tabsHeight, 0] }),
+          }}
+        >
+          <View onLayout={(e) => setTabsHeight(e.nativeEvent.layout.height)}>
+        <CategoryTabs
+          activeId={query ? null : selectedId}
+          onSelect={(id) => {
+            setQuery('');
+            setSelectedId(id);
+            setFilter('all');
+          }}
+        />
+          </View>
+        </Animated.View>
       </View>
 
       <View style={styles.searchRow}>
@@ -138,9 +154,11 @@ export default function CategoriesScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+        <ActivityIndicator style={{ marginTop: 40 }} color={colors.primaryText} />
       ) : (
         <FlatList
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           data={visible}
           keyExtractor={(p) => p.id}
           numColumns={2}
@@ -166,7 +184,7 @@ export default function CategoriesScreen() {
                       <Ionicons
                         name={CATEGORY_ICONS[selectedCategory.slug] ?? 'pricetag'}
                         size={28}
-                        color={colors.primary}
+                        color={colors.primaryText}
                       />
                     )}
                   </View>
@@ -204,7 +222,7 @@ export default function CategoriesScreen() {
                 {!query && (
                   <Pressable style={styles.allCatsLink} onPress={() => router.push('/')}>
                     <Text style={styles.allCatsText}>All Categories</Text>
-                    <Ionicons name="grid-outline" size={14} color={colors.primary} />
+                    <Ionicons name="grid-outline" size={14} color={colors.primaryText} />
                   </Pressable>
                 )}
               </View>
@@ -231,8 +249,8 @@ export default function CategoriesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  tabsBand: { backgroundColor: colors.primaryContainer, paddingHorizontal: 8, paddingBottom: 0 },
+const styles = createStyles(() => ({
+  tabsBand: { backgroundColor: colors.bg, paddingHorizontal: 12, paddingBottom: 8 },
   tabsRow: { flexDirection: 'row', gap: 4, alignItems: 'flex-end' },
   tab: {
     flexDirection: 'row',
@@ -344,6 +362,6 @@ const styles = StyleSheet.create({
   },
   sectionHead: { fontFamily: fonts.display, fontSize: 16, color: colors.text },
   allCatsLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  allCatsText: { fontSize: 12, fontFamily: fonts.bodyBold, color: colors.primary },
+  allCatsText: { fontSize: 12, fontFamily: fonts.bodyBold, color: colors.primaryText },
   empty: { textAlign: 'center', marginTop: 40, color: colors.textMuted },
-});
+}));

@@ -4,7 +4,7 @@ import {
   Text,
   TextInput,
   Pressable,
-  StyleSheet,
+
   ScrollView,
   Switch,
   ActivityIndicator,
@@ -14,12 +14,13 @@ import * as Location from 'expo-location';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api, ApiError } from '../../lib/api';
 import { Address } from '../../lib/types';
-import { colors, radius, shadow } from '../../constants/theme';
+import { colors, radius, shadow, createStyles, useTheme } from '../../constants/theme';
 import { useLocationContext, DEFAULT_LAT, DEFAULT_LNG } from '../../lib/location-context';
 
 type LocationStatus = 'idle' | 'detecting' | 'detected' | 'denied' | 'error';
 
 export default function NewAddressScreen() {
+  useTheme();
   const router = useRouter();
   const { selectAddress } = useLocationContext();
   const [label, setLabel] = useState('Home');
@@ -149,12 +150,12 @@ export default function NewAddressScreen() {
           disabled={locationStatus === 'detecting'}
         >
           {locationStatus === 'detecting' ? (
-            <ActivityIndicator color={colors.primary} size="small" />
+            <ActivityIndicator color={colors.primaryText} size="small" />
           ) : (
             <Ionicons
               name={locationStatus === 'detected' ? 'checkmark-circle' : 'locate'}
               size={18}
-              color={colors.primary}
+              color={colors.primaryText}
             />
           )}
           <Text style={styles.locationBtnText}>
@@ -235,14 +236,14 @@ function Field(props: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 18, ...shadow },
   sectionLabel: { fontSize: 11, fontWeight: '700', color: colors.textMuted, marginTop: 6, marginBottom: 8, letterSpacing: 0.5 },
   chipsRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 8 },
   chipActive: { backgroundColor: colors.primaryLight, borderColor: colors.primary },
   chipText: { color: colors.textMuted, fontWeight: '600', fontSize: 12 },
-  chipTextActive: { color: colors.primaryDark },
+  chipTextActive: { color: colors.onPrimaryLight },
   locationBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   locationBtnDetected: { borderStyle: 'dashed' },
-  locationBtnText: { color: colors.primaryDark, fontWeight: '700', fontSize: 13 },
+  locationBtnText: { color: colors.onPrimaryLight, fontWeight: '700', fontSize: 13 },
   locationHint: { color: colors.textMuted, fontSize: 11, marginTop: 6, lineHeight: 16 },
   fieldLabel: { fontSize: 12, color: colors.textMuted, marginBottom: 6, fontWeight: '600' },
   input: {
@@ -278,4 +279,4 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   ctaText: { color: '#fff', fontWeight: '700' },
-});
+}));

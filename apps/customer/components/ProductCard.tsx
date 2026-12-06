@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, Text, Pressable, StyleProp, ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Product } from '../lib/types';
 import { useCart } from '../lib/cart-context';
 import { formatPaise, discountPercent, formatWeighedQty } from '../lib/format';
-import { colors, radius, shadow } from '../constants/theme';
+import { colors, radius, shadow, createStyles } from '../constants/theme';
 import { ImagePlaceholder } from './ImagePlaceholder';
 import { QtyStepper } from './QtyStepper';
+import { HeartButton } from './HeartButton';
 import { WeightPickerModal } from './WeightPickerModal';
 
 export function ProductCard({
@@ -52,6 +53,7 @@ export function ProductCard({
     >
       <View style={styles.imageWrap}>
         <ImagePlaceholder seed={product.slug} imageUrl={product.imageUrl} size={width - 24} />
+        <HeartButton product={product} size={16} style={{ position: 'absolute', top: 4, right: 4 }} />
         {pct > 0 && (
           <View style={styles.discountBadge}>
             <Text style={styles.discountText}>{pct}% OFF</Text>
@@ -109,7 +111,7 @@ export function ProductCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.md,
@@ -159,4 +161,4 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   weightBtnText: { color: '#fff', fontWeight: '700', fontSize: 12 },
-});
+}));

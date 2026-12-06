@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors, radius, spacing } from '../constants/theme';
+import { colors, radius, spacing, createStyles } from '../constants/theme';
 
 interface Props {
   children: React.ReactNode;
@@ -50,7 +50,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   wrap: {
     flex: 1,
     alignItems: 'center',
@@ -77,4 +77,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   retryText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-});
+}));

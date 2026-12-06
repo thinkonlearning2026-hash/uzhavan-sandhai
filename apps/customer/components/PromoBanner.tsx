@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api, SERVER_ORIGIN } from '../lib/api';
 import { formatPaise } from '../lib/format';
 import { Coupon } from '../lib/types';
-import { colors, radius, shadow } from '../constants/theme';
+import { colors, radius, shadow, createStyles } from '../constants/theme';
 
 function describeOffer(coupon: Coupon): string {
   const off = coupon.percentOff
@@ -80,7 +80,7 @@ export function PromoBanner() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   offer: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.primaryDark,
+    color: colors.onPrimaryLight,
     textAlign: 'center',
     marginTop: 14,
   },
@@ -155,4 +155,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   continueText: { color: '#fff', fontWeight: '700' },
-});
+}));

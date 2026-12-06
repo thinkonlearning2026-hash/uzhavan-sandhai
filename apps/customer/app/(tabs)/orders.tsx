@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator, RefreshControl } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -7,9 +7,10 @@ import { api } from '../../lib/api';
 import { Order } from '../../lib/types';
 import { useAuth } from '../../lib/auth-context';
 import { formatPaise, STATUS_LABELS } from '../../lib/format';
-import { colors, radius, shadow } from '../../constants/theme';
+import { colors, radius, shadow, createStyles, useTheme } from '../../constants/theme';
 
 export default function OrdersScreen() {
+  useTheme();
   const { user } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -56,7 +57,7 @@ export default function OrdersScreen() {
         <Text style={styles.headerTitle}>My Orders</Text>
       </View>
       {loading ? (
-        <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+        <ActivityIndicator style={{ marginTop: 40 }} color={colors.primaryText} />
       ) : (
         <FlatList
           data={orders}
@@ -100,7 +101,7 @@ export default function OrdersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   header: { padding: 16, paddingBottom: 4 },
   headerTitle: { fontSize: 20, fontWeight: '800', color: colors.text },
   card: {
@@ -130,4 +131,4 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 14, marginBottom: 20 },
   loginBtn: { backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 32, paddingVertical: 12 },
   loginBtnText: { color: '#fff', fontWeight: '700' },
-});
+}));

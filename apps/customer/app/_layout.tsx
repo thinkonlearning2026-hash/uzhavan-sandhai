@@ -15,9 +15,10 @@ import { AuthProvider } from '../lib/auth-context';
 import { CartProvider } from '../lib/cart-context';
 import { CouponProvider } from '../lib/coupon-context';
 import { LocationProvider } from '../lib/location-context';
+import { WishlistProvider } from '../lib/wishlist-context';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { PromoBanner } from '../components/PromoBanner';
-import { colors, fonts } from '../constants/theme';
+import { colors, fonts, useTheme, loadThemeMode } from '../constants/theme';
 
 // Applies the body font to every Text/TextInput by default, so the rest of
 // the app gets the new typeface without touching every screen's styles.
@@ -35,6 +36,11 @@ function applyDefaultFont() {
 }
 
 export default function RootLayout() {
+  const { isDark } = useTheme();
+  const [themeReady, setThemeReady] = React.useState(false);
+  useEffect(() => {
+    loadThemeMode().finally(() => setThemeReady(true));
+  }, []);
   const [fontsLoaded] = useFonts({
     Alatsi_400Regular,
     InstrumentSans_400Regular,
@@ -47,7 +53,7 @@ export default function RootLayout() {
     if (fontsLoaded) applyDefaultFont();
   }, [fontsLoaded]);
 
-  if (!fontsLoaded) return null;
+  if (!fontsLoaded || !themeReady) return null;
 
   return (
     <ErrorBoundary>
@@ -56,8 +62,9 @@ export default function RootLayout() {
         <AuthProvider>
           <LocationProvider>
             <CartProvider>
+              <WishlistProvider>
               <CouponProvider>
-                <StatusBar style="dark" />
+                <StatusBar style={isDark ? 'light' : 'dark'} />
                 <Stack
                   screenOptions={{
                     headerStyle: { backgroundColor: colors.bg },
@@ -72,6 +79,9 @@ export default function RootLayout() {
                     options={{ headerShown: false, presentation: 'modal' }}
                   />
                   <Stack.Screen name="product/[slug]" options={{ title: '' }} />
+                  <Stack.Screen name="select-category" options={{ headerShown: false, animation: 'fade' }} />
+                  <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+                  <Stack.Screen name="wishlist" options={{ title: 'Wishlist' }} />
                   <Stack.Screen name="checkout" options={{ title: 'Checkout' }} />
                   <Stack.Screen name="order/[id]" options={{ headerShown: false }} />
                   <Stack.Screen name="order-success" options={{ headerShown: false }} />
@@ -82,6 +92,7 @@ export default function RootLayout() {
                 </Stack>
                 <PromoBanner />
               </CouponProvider>
+              </WishlistProvider>
             </CartProvider>
           </LocationProvider>
         </AuthProvider>

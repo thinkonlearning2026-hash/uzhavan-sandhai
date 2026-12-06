@@ -4,7 +4,7 @@ import {
   Text,
   ScrollView,
   Pressable,
-  StyleSheet,
+
   ActivityIndicator,
   RefreshControl,
   Platform,
@@ -15,7 +15,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../../lib/api';
 import { Order } from '../../lib/types';
 import { formatPaise, STATUS_LABELS, STATUS_ORDER } from '../../lib/format';
-import { colors, radius, shadow } from '../../constants/theme';
+import { colors, radius, shadow, createStyles, useTheme } from '../../constants/theme';
 import { TrackingMap } from '../../components/TrackingMap';
 
 interface Tracking {
@@ -28,6 +28,7 @@ interface Tracking {
 const TRACKING_POLL_MS = 15000;
 
 export default function OrderTrackingScreen() {
+  useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -88,7 +89,7 @@ export default function OrderTrackingScreen() {
   if (loading || !order) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryText} />
       </View>
     );
   }
@@ -140,7 +141,7 @@ export default function OrderTrackingScreen() {
       {order.delivery?.rider?.user && (
         <View style={styles.riderCard}>
           <View style={styles.riderAvatar}>
-            <Ionicons name="bicycle" size={20} color={colors.primary} />
+            <Ionicons name="bicycle" size={20} color={colors.primaryText} />
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={styles.riderName}>{order.delivery.rider.user.name || 'Delivery Partner'}</Text>
@@ -175,7 +176,7 @@ export default function OrderTrackingScreen() {
 
       {order.paymentMethod === 'COD' && order.delivery?.otp && !isCancelled && order.status !== 'DELIVERED' && (
         <View style={styles.otpCard}>
-          <Ionicons name="shield-checkmark" size={20} color={colors.primaryDark} />
+          <Ionicons name="shield-checkmark" size={20} color={colors.onPrimaryLight} />
           <View style={{ marginLeft: 10, flex: 1 }}>
             <Text style={styles.otpLabel}>Give this code to your delivery partner</Text>
             <Text style={styles.otpValue}>{order.delivery.otp}</Text>
@@ -239,7 +240,7 @@ export default function OrderTrackingScreen() {
         {order.discount > 0 && (
           <View style={styles.itemRow}>
             <Text style={styles.itemName}>Discount</Text>
-            <Text style={[styles.itemPrice, { color: colors.primary }]}>−{formatPaise(order.discount)}</Text>
+            <Text style={[styles.itemPrice, { color: colors.primaryText }]}>−{formatPaise(order.discount)}</Text>
           </View>
         )}
         <View style={styles.itemRow}>
@@ -257,7 +258,7 @@ export default function OrderTrackingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   topHeader: {
     flexDirection: 'row',
@@ -356,4 +357,4 @@ const styles = StyleSheet.create({
   itemTotalLabel: { fontWeight: '700', color: colors.text },
   itemTotalValue: { fontWeight: '700', color: colors.text },
   paymentStatus: { color: colors.textMuted, fontSize: 11, marginTop: 8 },
-});
+}));
