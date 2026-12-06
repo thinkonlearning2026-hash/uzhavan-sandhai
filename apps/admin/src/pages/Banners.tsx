@@ -1,10 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api, apiErrorMessage, SERVER_ORIGIN } from '../lib/api';
-import { HeroBanner } from '../lib/types';
+import { Category, HeroBanner } from '../lib/types';
 import { useMainStore } from '../lib/useStore';
-import { Button, Card, ErrorBanner, Input, Modal, PageHeader, Spinner } from '../components/ui';
+import { Button, Card, ErrorBanner, Input, Modal, PageHeader, Select, Spinner } from '../components/ui';
 
-const COLOR_PRESETS = ['#16A34A', '#15803D', '#F97316', '#0EA5E9', '#DC2626', '#7C3AED'];
+type Placement = 'HERO' | 'TILE';
+type LinkType = '' | 'CATEGORY' | 'PRODUCT' | 'SEARCH';
+
+// Forest green / berry / sage match the storefront's design system, so a
+// tile picked from these always looks at home next to the product cards.
+const COLOR_PRESETS = ['#005127', '#782C39', '#CAEBCD', '#1B6B3A', '#B45309', '#2D322D'];
+
+// Text on a light tile color has to be dark or it disappears — same rule
+// the customer app and website apply when they draw the tile.
+function isLight(hex: string): boolean {
+  const n = parseInt(hex.slice(1), 16);
+  const lum = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  return lum > 160;
+}
 
 type Kind = 'photo' | 'text';
 
@@ -14,9 +27,21 @@ interface FormState {
   title: string;
   subtitle: string;
   bgColor: string;
+  tag: string;
+  linkType: LinkType;
+  linkValue: string;
 }
 
-const EMPTY_FORM: FormState = { kind: 'photo', imageUrl: '', title: '', subtitle: '', bgColor: COLOR_PRESETS[0] };
+const EMPTY_FORM: FormState = {
+  kind: 'photo',
+  imageUrl: '',
+  title: '',
+  subtitle: '',
+  bgColor: COLOR_PRESETS[0],
+  tag: '',
+  linkType: '',
+  linkValue: '',
+};
 
 function toForm(b: HeroBanner): FormState {
   return {
@@ -25,21 +50,31 @@ function toForm(b: HeroBanner): FormState {
     title: b.title ?? '',
     subtitle: b.subtitle ?? '',
     bgColor: b.bgColor ?? COLOR_PRESETS[0],
+    tag: b.tag ?? '',
+    linkType: b.linkType ?? '',
+    linkValue: b.linkValue ?? '',
   };
 }
 
 function BannerForm({
   storeId,
+  placement,
+  categories,
   banner,
   onClose,
   onSaved,
 }: {
   storeId: string;
+  placement: Placement;
+  categories: Category[];
   banner: HeroBanner | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const [form, setForm] = useState<FormState>(banner ? toForm(banner) : EMPTY_FORM);
+  const isTile = placement === 'TILE';
+  const [form, setForm] = useState<FormState>(
+    banner ? toForm(banner) : { ...EMPTY_FORM, kind: isTile ? 'text' : 'photo' },
+  );
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,10 +111,14 @@ function BannerForm({
       setError('A text design needs at least a title');
       return;
     }
+    if (form.linkType && !form.linkValue.trim()) {
+      setError('Pick or type where this tile should open, or set "Opens" to nothing');
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
-      const payload =
+      const content =
         form.kind === 'photo'
           ? { imageUrl: form.imageUrl, title: null, subtitle: null, bgColor: null }
           : {
@@ -88,15 +127,24 @@ function BannerForm({
               subtitle: form.subtitle.trim() || null,
               bgColor: form.bgColor,
             };
+      const extras = {
+        tag: isTile ? form.tag.trim() || null : null,
+        linkType: form.linkType || null,
+        linkValue: form.linkType ? form.linkValue.trim() : null,
+      };
       if (banner) {
-        await api.patch(`/banners/${banner.id}`, payload);
+        await api.patch(`/banners/${banner.id}`, { ...content, ...extras });
       } else {
-        await api.post('/banners', { storeId, ...payload });
+        // The create endpoint treats omitted fields as "not set" (it has
+        // no nulls to clear), so only send the ones that have a value.
+        const create: Record<string, unknown> = { storeId, placement };
+        for (const [k, v] of Object.entries({ ...content, ...extras })) if (v) create[k] = v;
+        await api.post('/banners', create);
       }
       onSaved();
       onClose();
     } catch (err) {
-      setError(apiErrorMessage(err, `Failed to ${banner ? 'update' : 'add'} slide`));
+      setError(apiErrorMessage(err, `Failed to ${banner ? 'update' : 'add'} ${isTile ? 'tile' : 'slide'}`));
     } finally {
       setSaving(false);
     }
@@ -107,7 +155,7 @@ function BannerForm({
       {error && <ErrorBanner message={error} />}
 
       <div>
-        <span className="mb-1 block text-sm font-medium text-gray-700">Slide type</span>
+        <span className="mb-1 block text-sm font-medium text-gray-700">{isTile ? 'Tile type' : 'Slide type'}</span>
         <div className="flex gap-2">
           {(['photo', 'text'] as const).map((k) => (
             <button
@@ -120,7 +168,7 @@ function BannerForm({
                   : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
               }`}
             >
-              {k === 'photo' ? 'Photo' : 'Text design'}
+              {k === 'photo' ? 'Photo' : isTile ? 'Colour tile' : 'Text design'}
             </button>
           ))}
         </div>
@@ -166,9 +214,17 @@ function BannerForm({
         </div>
       ) : (
         <div className="space-y-3">
+          {isTile && (
+            <Input
+              label="Small label (optional)"
+              placeholder="e.g. FLASH DROP"
+              value={form.tag}
+              onChange={(e) => update('tag', e.target.value)}
+            />
+          )}
           <Input
             label="Title"
-            placeholder="e.g. Farm Fresh Harvest"
+            placeholder={isTile ? 'e.g. UP TO 40% OFF' : 'e.g. Farm Fresh Harvest'}
             value={form.title}
             onChange={(e) => update('title', e.target.value)}
           />
@@ -202,19 +258,61 @@ function BannerForm({
             </div>
           </div>
           <div
-            className="flex h-24 flex-col justify-center rounded-xl px-5 text-white"
+            className={`flex flex-col justify-center rounded-xl px-5 ${isTile ? 'h-28 w-40' : 'h-24'} ${
+              isLight(form.bgColor) ? 'text-gray-900' : 'text-white'
+            }`}
             style={{ backgroundColor: form.bgColor }}
           >
-            <div className="text-lg font-bold">{form.title || 'Title preview'}</div>
-            {form.subtitle && <div className="text-sm text-white/80">{form.subtitle}</div>}
+            {isTile && form.tag && <div className="text-[10px] font-semibold uppercase">{form.tag}</div>}
+            <div className="text-lg font-bold leading-tight">{form.title || 'Title preview'}</div>
+            {form.subtitle && <div className="text-sm opacity-80">{form.subtitle}</div>}
           </div>
         </div>
       )}
 
+      <div className="space-y-3">
+        <Select
+          label="When tapped, opens"
+          value={form.linkType}
+          onChange={(e) => setForm((f) => ({ ...f, linkType: e.target.value as LinkType, linkValue: '' }))}
+        >
+          <option value="">Nothing</option>
+          <option value="CATEGORY">A category</option>
+          <option value="PRODUCT">A product</option>
+          <option value="SEARCH">A search</option>
+        </Select>
+        {form.linkType === 'CATEGORY' && (
+          <Select label="Category" value={form.linkValue} onChange={(e) => update('linkValue', e.target.value)}>
+            <option value="">Choose…</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </Select>
+        )}
+        {form.linkType === 'PRODUCT' && (
+          <Input
+            label="Product slug"
+            placeholder="e.g. tomato (the last part of the product's page address)"
+            value={form.linkValue}
+            onChange={(e) => update('linkValue', e.target.value)}
+          />
+        )}
+        {form.linkType === 'SEARCH' && (
+          <Input
+            label="Search for"
+            placeholder="e.g. spinach"
+            value={form.linkValue}
+            onChange={(e) => update('linkValue', e.target.value)}
+          />
+        )}
+      </div>
+
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button onClick={save} disabled={saving || uploading}>
-          {saving ? 'Saving…' : banner ? 'Save changes' : 'Add slide'}
+          {saving ? 'Saving…' : banner ? 'Save changes' : isTile ? 'Add tile' : 'Add slide'}
         </Button>
       </div>
     </div>
@@ -227,12 +325,22 @@ export default function Banners() {
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<HeroBanner | null>(null);
+  const [placement, setPlacement] = useState<Placement>('HERO');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const isTile = placement === 'TILE';
+
+  useEffect(() => {
+    api
+      .get<Category[]>('/catalog/categories')
+      .then((res) => setCategories(res.data))
+      .catch(() => setCategories([]));
+  }, []);
 
   async function load() {
     if (!store) return;
     setError(null);
     try {
-      const res = await api.get<HeroBanner[]>('/banners', { params: { storeId: store.id } });
+      const res = await api.get<HeroBanner[]>('/banners', { params: { storeId: store.id, placement } });
       setBanners(res.data);
     } catch (err) {
       setError(apiErrorMessage(err, 'Failed to load home banner slides'));
@@ -242,7 +350,7 @@ export default function Banners() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store?.id]);
+  }, [store?.id, placement]);
 
   async function toggleActive(b: HeroBanner) {
     try {
@@ -274,7 +382,11 @@ export default function Banners() {
     <div>
       <PageHeader
         title="Home Banner"
-        subtitle="The rotating slides at the top of the customer app's home screen and website"
+        subtitle={
+          isTile
+            ? "The small promo tiles mixed into the customer app's and website's home picks grid"
+            : "The rotating slides at the top of the customer app's home screen and website"
+        }
         actions={
           <Button
             onClick={() => {
@@ -282,10 +394,30 @@ export default function Banners() {
               setFormOpen(true);
             }}
           >
-            + Add slide
+            {isTile ? '+ Add tile' : '+ Add slide'}
           </Button>
         }
       />
+
+      <div className="mb-4 flex gap-2">
+        {(['HERO', 'TILE'] as const).map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => {
+              setBanners(null);
+              setPlacement(p);
+            }}
+            className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              placement === p
+                ? 'bg-brand-600 text-white'
+                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            {p === 'HERO' ? 'Hero slides' : 'Home tiles'}
+          </button>
+        ))}
+      </div>
 
       {error && (
         <div className="mb-4">
@@ -300,7 +432,7 @@ export default function Banners() {
           </div>
         ) : banners.length === 0 ? (
           <div className="p-10 text-center text-sm text-gray-400">
-            No slides yet — add a photo or a text design above.
+            {isTile ? 'No tiles yet — the home grid just shows products until you add one.' : 'No slides yet — add a photo or a text design above.'}
           </div>
         ) : (
           <div className="divide-y divide-gray-50">
@@ -314,15 +446,19 @@ export default function Banners() {
                   />
                 ) : (
                   <div
-                    className="flex h-16 w-28 shrink-0 flex-col justify-center rounded-lg px-3 text-white"
-                    style={{ backgroundColor: b.bgColor ?? '#16A34A' }}
+                    className={`flex h-16 w-28 shrink-0 flex-col justify-center rounded-lg px-3 ${
+                      isLight(b.bgColor ?? '#005127') ? 'text-gray-900' : 'text-white'
+                    }`}
+                    style={{ backgroundColor: b.bgColor ?? '#005127' }}
                   >
+                    {b.tag && <div className="truncate text-[9px] font-semibold uppercase">{b.tag}</div>}
                     <div className="truncate text-sm font-bold">{b.title}</div>
-                    {b.subtitle && <div className="truncate text-xs text-white/80">{b.subtitle}</div>}
+                    {b.subtitle && <div className="truncate text-xs opacity-80">{b.subtitle}</div>}
                   </div>
                 )}
                 <div className="flex-1 text-xs text-gray-400">
-                  {b.imageUrl ? 'Photo slide' : 'Text design'} · Order: {b.sortOrder}
+                  {b.imageUrl ? 'Photo' : isTile ? 'Colour tile' : 'Text design'} · Order: {b.sortOrder}
+                  {b.linkType && ` · Opens ${b.linkType.toLowerCase()}`}
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <Button
@@ -348,8 +484,8 @@ export default function Banners() {
         )}
       </Card>
 
-      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? 'Edit slide' : 'Add slide'}>
-        <BannerForm storeId={store.id} banner={editing} onClose={() => setFormOpen(false)} onSaved={load} />
+      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? (isTile ? 'Edit tile' : 'Edit slide') : isTile ? 'Add tile' : 'Add slide'}>
+        <BannerForm storeId={store.id} placement={placement} categories={categories} banner={editing} onClose={() => setFormOpen(false)} onSaved={load} />
       </Modal>
     </div>
   );
