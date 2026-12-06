@@ -1,204 +1,196 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Search, Heart, ShoppingBag, LayoutGrid, Tag } from 'lucide-react';
-import { api, SERVER_ORIGIN } from '../lib/api';
-import { Category, Product } from '../lib/types';
+import { ChevronRight } from 'lucide-react';
+import { api } from '../lib/api';
+import { ActiveCoupon, Category, HomeTile, Product } from '../lib/types';
 import { ProductCard } from '../components/ProductCard';
+import { PromoTile } from '../components/PromoTile';
 import { HeroCarousel } from '../components/HeroCarousel';
-import { categoryIcon } from '../lib/categoryIcons';
-import { discountPercent } from '../lib/format';
-import { useCart } from '../context/CartContext';
+import { formatPaise } from '../lib/format';
 
-type Filter = 'all' | 'offers';
+// Admin-managed promo tiles sit at these slots of the 2-wide Fast selling
+// grid (first cell, then the second cell of row 2).
+const TILE_SLOTS = [0, 3];
+const FAST_SELLING_COUNT = 6;
+const PER_SECTION = 4;
+
+function describeOffer(c: ActiveCoupon): { title: string; sub: string } {
+  const off = c.percentOff
+    ? `${c.percentOff}% off${c.maxDiscount ? ` (up to ${formatPaise(c.maxDiscount)})` : ''}`
+    : `${formatPaise(c.flatOff ?? 0)} off`;
+  return { title: off, sub: c.minOrder > 0 ? `On orders above ${formatPaise(c.minOrder)}` : 'On any order' };
+}
 
 export function StorefrontPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const { count } = useCart();
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [fastSelling, setFastSelling] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<Filter>('all');
-  const [search, setSearch] = useState('');
+  const [tiles, setTiles] = useState<HomeTile[]>([]);
+  const [coupon, setCoupon] = useState<ActiveCoupon | null>(null);
 
   useEffect(() => {
     api.get<Category[]>('/catalog/categories', false).then(setCategories);
+    Promise.all([
+      api.get<Product[]>('/catalog/products', false),
+      api.get<Product[]>(`/catalog/fast-selling?limit=${FAST_SELLING_COUNT}`, false).catch(() => []),
+    ])
+      .then(([all, fast]) => {
+        setProducts(all);
+        setFastSelling(fast);
+      })
+      .finally(() => setLoading(false));
+    api
+      .get<HomeTile[]>('/banners/active?placement=TILE', false)
+      .then(setTiles)
+      .catch(() => setTiles([]));
+    api
+      .get<ActiveCoupon[]>('/coupons/active', false)
+      .then((cs) => setCoupon(cs[0] ?? null))
+      .catch(() => setCoupon(null));
   }, []);
 
-  const activeSlug = params.get('category') || categories[0]?.slug || '';
-  const activeCategory = categories.find((c) => c.slug === activeSlug) ?? categories[0];
+  // No ?category= means the Home view (Fast selling + every aisle).
+  const activeSlug = params.get('category') || '';
+  const activeCategory = categories.find((c) => c.slug === activeSlug) ?? null;
 
-  useEffect(() => {
-    if (!activeCategory) return;
-    setLoading(true);
-    api
-      .get<Product[]>(`/catalog/products?categoryId=${activeCategory.id}`, false)
-      .then(setProducts)
-      .finally(() => setLoading(false));
-  }, [activeCategory?.id]);
-
-  function selectCategory(slug: string) {
-    setFilter('all');
+  function selectCategory(slug: string | null) {
     const next = new URLSearchParams(params);
-    next.set('category', slug);
+    if (slug) next.set('category', slug);
+    else next.delete('category');
     setParams(next, { replace: true });
   }
 
-  function submitSearch(e: React.FormEvent) {
-    e.preventDefault();
-    if (search.trim()) navigate(`/search?q=${encodeURIComponent(search.trim())}`);
-  }
+  const sellable = (list: Product[]) => list.filter((p) => p.variants.some((v) => v.isActive));
 
-  const visible = useMemo(() => {
-    if (filter === 'all') return products;
-    return products.filter((p) => p.variants.some((v) => discountPercent(v.mrp, v.price) !== null));
-  }, [products, filter]);
+  // Fast selling shelf: products with the admin promo tiles woven in.
+  const fastCells = useMemo(() => {
+    const items = sellable(fastSelling);
+    const out: ({ kind: 'tile'; tile: HomeTile } | { kind: 'product'; product: Product })[] = [];
+    let ti = 0;
+    let pi = 0;
+    while (pi < items.length || ti < tiles.length) {
+      if (ti < tiles.length && TILE_SLOTS.includes(out.length)) {
+        out.push({ kind: 'tile', tile: tiles[ti++] });
+      } else if (pi < items.length) {
+        out.push({ kind: 'product', product: items[pi++] });
+      } else {
+        out.push({ kind: 'tile', tile: tiles[ti++] });
+      }
+    }
+    return out;
+  }, [fastSelling, tiles]);
 
-  const ActiveIcon = activeCategory ? categoryIcon(activeCategory.slug) : null;
+  const byCategory = useMemo(() => {
+    const map = new Map<string, Product[]>();
+    for (const p of sellable(products)) {
+      const list = map.get(p.categoryId) ?? [];
+      list.push(p);
+      map.set(p.categoryId, list);
+    }
+    return map;
+  }, [products]);
+
+  const offer = coupon ? describeOffer(coupon) : null;
 
   return (
     <div className="min-h-screen bg-offwhite pb-24 lg:pb-10">
-      {/* Top folder-style category tabs + search/wishlist/bag row */}
-      <div className="sticky top-0 z-30">
-        <div className="bg-primary-container pt-3 px-2">
-          <div className="max-w-7xl mx-auto flex gap-1 items-end overflow-x-auto no-scrollbar">
-            {categories.map((c) => {
-              const Icon = categoryIcon(c.slug);
-              const active = c.slug === activeSlug;
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => selectCategory(c.slug)}
-                  className={`shrink-0 flex items-center justify-center gap-1.5 rounded-t-lg text-xs font-bold transition-colors ${
-                    active
-                      ? 'bg-offwhite text-primary py-3 px-4'
-                      : 'bg-primary text-white py-2.5 px-4 border-t border-x border-white/10'
-                  }`}
-                >
-                  <Icon size={15} strokeWidth={2} />
-                  {c.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="bg-offwhite border-b border-gray-100">
-          <form
-            onSubmit={submitSearch}
-            className="max-w-7xl mx-auto flex items-center gap-2.5 px-4 lg:px-8 py-3"
-          >
-            <div className="flex-1 flex items-center bg-white rounded-md border border-gray-200 px-3.5 py-2.5 gap-2 focus-within:ring-2 focus-within:ring-primary/30">
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={`Search for ${activeCategory?.name ?? 'groceries'}...`}
-                className="flex-1 bg-transparent outline-none text-sm"
-              />
-              <button type="submit" aria-label="Search">
-                <Search size={18} className="text-gray-500" />
-              </button>
-            </div>
-            <button
-              type="button"
-              aria-label="Wishlist"
-              className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-700 shrink-0"
-            >
-              <Heart size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/cart')}
-              aria-label="Cart"
-              className="relative w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-700 shrink-0"
-            >
-              <ShoppingBag size={18} />
-              {count > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] font-bold w-[18px] h-[18px] rounded-full flex items-center justify-center">
-                  {count}
-                </span>
-              )}
-            </button>
-          </form>
-        </div>
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 lg:px-8 pt-4 flex flex-col gap-4">
-        {/* Admin-managed marketing banner, if one is configured — hidden
-            otherwise so it never leaves a gap in the layout. */}
-        <HeroCarousel fallback={null} />
+        {!activeCategory && (
+          <>
+            {/* Admin-managed marketing banner, if one is configured — hidden
+                otherwise so it never leaves a gap in the layout. */}
+            <HeroCarousel fallback={null} />
 
-        {/* Category spotlight */}
-        {activeCategory && (
-          <section className="rounded-xl bg-white shadow-card p-4 flex items-center justify-between gap-4">
-            <div className="flex flex-col gap-1.5">
-              <span className="w-fit px-2.5 py-1 rounded-full bg-leaf-container text-leaf-on-container text-[11px] font-bold">
-                Today's harvest
-              </span>
-              <h1 className="font-display text-xl text-gray-900">{activeCategory.name}</h1>
-              <p className="text-xs text-gray-500">Sourced fresh from farms around Dindigul.</p>
-            </div>
-            <div className="w-20 h-20 rounded-lg bg-primary-light shrink-0 overflow-hidden flex items-center justify-center">
-              {activeCategory.imageUrl ? (
-                <img
-                  src={
-                    /^https?:\/\//.test(activeCategory.imageUrl)
-                      ? activeCategory.imageUrl
-                      : `${SERVER_ORIGIN}${activeCategory.imageUrl}`
-                  }
-                  alt=""
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                ActiveIcon && <ActiveIcon size={30} className="text-primary" />
-              )}
-            </div>
-          </section>
+            {/* Offer strip: whichever coupon is live right now (managed in Admin → Coupons) */}
+            {coupon && offer && (
+              <button
+                onClick={() => navigate('/cart')}
+                className="rounded-lg bg-white border border-gray-200 px-3 py-2 flex items-center justify-between gap-2 text-left"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-2 py-1 rounded-md bg-leaf-container text-leaf-on-container text-xs font-bold tracking-wide">
+                    {coupon.code}
+                  </span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-xs font-bold text-gray-900 truncate">{offer.title}</span>
+                    <span className="text-xs text-gray-500 truncate">{offer.sub}</span>
+                  </div>
+                </div>
+                <ChevronRight size={20} className="text-primary shrink-0" />
+              </button>
+            )}
+          </>
         )}
-
-        {/* Filter chips */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button
-            onClick={() => setFilter('all')}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold ${
-              filter === 'all' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'
-            }`}
-          >
-            All picks
-          </button>
-          <button
-            onClick={() => setFilter('offers')}
-            className={`shrink-0 flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold ${
-              filter === 'offers' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'
-            }`}
-          >
-            <Tag size={12} /> On offer
-          </button>
-        </div>
-
-        {/* Section header */}
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg text-gray-900">Popular in this aisle</h2>
-          <button
-            onClick={() => navigate('/')}
-            className="flex items-center gap-1 text-primary text-sm font-bold shrink-0"
-          >
-            All Categories <LayoutGrid size={15} />
-          </button>
-        </div>
 
         {loading ? (
           <p className="text-center text-gray-400 py-10">Loading fresh produce…</p>
-        ) : visible.length === 0 ? (
-          <p className="text-center text-gray-400 py-10">
-            {filter === 'offers' ? 'No offers in this aisle right now.' : 'Nothing here yet.'}
-          </p>
+        ) : activeCategory ? (
+          // One aisle, full list
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg text-gray-900">{activeCategory.name}</h2>
+              <button onClick={() => navigate('/')} className="text-primary text-xs font-bold shrink-0">
+                All categories
+              </button>
+            </div>
+            {(() => {
+              const items = byCategory.get(activeCategory.id) ?? [];
+              return items.length === 0 ? (
+                <p className="text-center text-gray-400 py-10">Nothing here yet.</p>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 pb-4">
+                  {items.map((p) => (
+                    <ProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              );
+            })()}
+          </section>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 pb-4">
-            {visible.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          <>
+            {/* Fast selling */}
+            {fastCells.length > 0 && (
+              <section className="flex flex-col gap-3">
+                <h2 className="font-display text-lg text-gray-900">Fast selling</h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 items-stretch">
+                  {fastCells.map((c) =>
+                    c.kind === 'tile' ? (
+                      <PromoTile key={c.tile.id} tile={c.tile} categories={categories} />
+                    ) : (
+                      <ProductCard key={c.product.id} product={c.product} />
+                    ),
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* One shelf per aisle (Dairy, Daily use, …) */}
+            {categories.map((c) => {
+              const items = byCategory.get(c.id) ?? [];
+              if (items.length === 0) return null;
+              return (
+                <section key={c.id} className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-lg text-gray-900">{c.name}</h2>
+                    <button
+                      onClick={() => selectCategory(c.slug)}
+                      className="text-primary text-xs font-bold shrink-0"
+                    >
+                      View all {items.length} →
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4">
+                    {items.slice(0, PER_SECTION).map((p) => (
+                      <ProductCard key={p.id} product={p} />
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </>
         )}
       </div>
     </div>

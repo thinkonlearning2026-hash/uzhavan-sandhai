@@ -1,5 +1,6 @@
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { Header, BottomTabBar } from './components/Header';
+import { Footer } from './components/Footer';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { SelectCategoryPage } from './pages/SelectCategoryPage';
@@ -11,6 +12,7 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { OrderTrackingPage } from './pages/OrderTrackingPage';
 import { OrdersListPage } from './pages/OrdersListPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { WishlistPage } from './pages/WishlistPage';
 
 function App() {
   const location = useLocation();
@@ -27,14 +29,9 @@ function App() {
     );
   }
 
-  // The storefront builds its own folder-tab header (to match the shop's
-  // design), so it skips the generic site header — but still keeps the
-  // bottom tab bar like every other page in this shell.
-  const isShop = location.pathname === '/shop';
-
   return (
     <div className="min-h-screen bg-offwhite">
-      {!isShop && <Header />}
+      <Header />
       <main>
         <Routes>
           <Route path="/shop" element={<StorefrontPage />} />
@@ -66,6 +63,14 @@ function App() {
             }
           />
           <Route
+            path="/wishlist"
+            element={
+              <ProtectedRoute>
+                <WishlistPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/profile"
             element={
               <ProtectedRoute>
@@ -75,6 +80,7 @@ function App() {
           />
         </Routes>
       </main>
+      <Footer />
       <BottomTabBar />
     </div>
   );

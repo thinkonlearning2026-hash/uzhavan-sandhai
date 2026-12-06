@@ -2,23 +2,30 @@ import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   ChevronDown,
+  Heart,
   Home,
   LayoutGrid,
   MapPin,
   Receipt,
   Search,
+  ShoppingBag,
   ShoppingCart,
   User,
-  Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useWishlist } from '../context/WishlistContext';
+import { ThemeToggle } from './ThemeToggle';
+import { formatPaise } from '../lib/format';
 import { useCart } from '../context/CartContext';
 import { useAddresses } from '../context/AddressContext';
 import { AddressModal } from './AddressModal';
+import { CategoryNav } from './CategoryNav';
 
 export function Header() {
   const { isLoggedIn, user } = useAuth();
   const { count } = useCart();
+  const { items: wishItems } = useWishlist();
+  const wishCount = wishItems.length;
   const { selectedAddress, addresses } = useAddresses();
   const navigate = useNavigate();
   const location = useLocation();
@@ -38,7 +45,7 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white shadow-sm">
+      <header className="relative lg:sticky top-0 z-40 bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-4">
             {/* Brand */}
@@ -48,10 +55,6 @@ export function Header() {
                 <h1 className="font-display font-extrabold text-xl text-gray-900 tracking-tight">
                   Ulavan Santhai
                 </h1>
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-accent-light text-accent mt-0.5">
-                  <Zap size={10} strokeWidth={3} />
-                  10 mins
-                </span>
               </div>
             </Link>
 
@@ -87,6 +90,19 @@ export function Header() {
 
             {/* Right actions */}
             <div className="flex items-center gap-2 shrink-0">
+              <ThemeToggle className="text-gray-600 hover:bg-offwhite hover:text-primary" />
+              <Link
+                to="/wishlist"
+                className="relative w-10 h-10 rounded-full flex items-center justify-center text-gray-600 hover:bg-offwhite hover:text-primary transition-colors"
+                aria-label="Wishlist"
+              >
+                <Heart size={20} />
+                {wishCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 bg-primary text-white text-[10px] font-bold min-w-[18px] h-[18px] rounded-full flex items-center justify-center">
+                    {wishCount}
+                  </span>
+                )}
+              </Link>
               <Link
                 to="/cart"
                 className="relative w-10 h-10 rounded-full flex items-center justify-center text-gray-600 hover:bg-offwhite hover:text-primary transition-colors"
@@ -138,6 +154,7 @@ export function Header() {
                 />
               </div>
             </form>
+            <CategoryNav />
           </div>
         </div>
       </header>
@@ -153,39 +170,52 @@ export function Header() {
 
 export function BottomTabBar() {
   const location = useLocation();
-  const { count } = useCart();
+  const { count, subtotal } = useCart();
   const { isLoggedIn } = useAuth();
 
   const tabs = [
     { to: '/', label: 'Home', Icon: Home },
     { to: '/shop', label: 'Shop', Icon: LayoutGrid },
-    { to: '/cart', label: 'Cart', Icon: ShoppingCart, badge: count },
     { to: '/orders', label: 'Orders', Icon: Receipt },
     { to: isLoggedIn ? '/profile' : '/login', label: 'Account', Icon: User },
   ];
+  const onCart = location.pathname === '/cart';
 
+  // Floating dark dock: the tab pill, with the cart as its own green
+  // button beside it showing the running total.
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white border-t border-gray-100 shadow-[0_-2px_10px_rgba(0,0,0,0.04)] flex justify-around items-center py-1.5 pb-[env(safe-area-inset-bottom)]">
-      {tabs.map((t) => {
-        const active = location.pathname === t.to;
-        return (
-          <Link
-            key={t.label}
-            to={t.to}
-            className={`flex flex-col items-center justify-center flex-1 py-1 relative ${
-              active ? 'text-primary' : 'text-gray-400'
-            }`}
-          >
-            <t.Icon size={20} strokeWidth={active ? 2.25 : 2} />
-            {!!t.badge && (
-              <span className="absolute top-0 right-[30%] bg-accent text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                {t.badge}
-              </span>
-            )}
-            <span className="text-[10px] font-semibold mt-0.5">{t.label}</span>
-          </Link>
-        );
-      })}
+    <nav
+      aria-label="Primary navigation"
+      className="fixed bottom-3 left-3 right-3 z-40 lg:hidden pb-[env(safe-area-inset-bottom)] flex items-center gap-2"
+    >
+      <div className="flex-1 rounded-full bg-[#2d322d] text-[#eef2eb] px-4 py-2 flex items-center justify-around shadow-[0_8px_24px_rgba(24,29,24,0.28)] border border-white/5">
+        {tabs.map((t) => {
+          const active = location.pathname === t.to;
+          return (
+            <Link
+              key={t.label}
+              to={t.to}
+              aria-current={active ? 'page' : undefined}
+              className={`flex flex-col items-center gap-0.5 px-2 transition-colors ${
+                active ? 'text-[#8ad89c]' : 'text-[#eef2eb]/70'
+              }`}
+            >
+              <t.Icon size={20} strokeWidth={active ? 2.5 : 2} />
+              <span className="text-[10px] font-semibold">{t.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+      <Link
+        to="/cart"
+        aria-label="Cart"
+        className={`rounded-full px-4 h-[52px] flex items-center gap-1.5 shadow-[0_8px_24px_rgba(24,29,24,0.28)] text-white text-sm font-bold tabular-nums transition-colors ${
+          onCart ? 'bg-primary-container' : 'bg-primary'
+        }`}
+      >
+        <ShoppingBag size={18} />
+        {count > 0 ? formatPaise(subtotal) : 'Cart'}
+      </Link>
     </nav>
   );
 }

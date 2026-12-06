@@ -32,3 +32,48 @@ body {
     @apply w-full h-11 px-3.5 rounded-xl border border-gray-200 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors;
   }
 }
+
+/* ---------------------------------------------------------------------
+   Dark theme. The storefront's colours are plain Tailwind utilities, so
+   dark mode re-maps the handful in use (surfaces, greys, brand greens)
+   under the `.dark` class instead of touching every component.
+   --------------------------------------------------------------------- */
+.dark {
+  color-scheme: dark;
+}
+.dark body {
+  background-color: #101410;
+  color: #e0e4dd;
+}
+.dark .bg-offwhite { background-color: #101410; }
+.dark .bg-white { background-color: #1c211c; }
+.dark .bg-gray-50 { background-color: #181d18; }
+.dark .bg-gray-100 { background-color: #272b27; }
+.dark .border-gray-50,
+.dark .border-gray-100,
+.dark .border-gray-200,
+.dark .divide-gray-50 > :not([hidden]) ~ :not([hidden]),
+.dark .border-black\/5 { border-color: #313631; }
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-gray-700 { color: #e6eae3; }
+.dark .text-gray-600,
+.dark .text-gray-500 { color: #b5bfb3; }
+.dark .text-gray-400,
+.dark .text-gray-300 { color: #8a948a; }
+/* brand greens: the forest green is too dark to read on a dark surface */
+.dark .text-primary,
+.dark .text-primary-dark { color: #8ad89c; }
+.dark .border-primary { border-color: #8ad89c; }
+.dark .bg-primary { background-color: #1b6b3a; }
+.dark .bg-primary-dark { background-color: #1b6b3a; }
+.dark .bg-primary-light,
+.dark .bg-primary-light\/40 { background-color: #1f3a28; }
+.dark .bg-primary-container { background-color: #0b2a15; }
+.dark .bg-leaf-container { background-color: #2c4a1c; }
+.dark .text-leaf-on-container { color: #b8f07f; }
+.dark .bg-accent-light { background-color: #3a3120; }
+.dark .text-accent { color: #e8c877; }
+.dark .input { background-color: #1c211c; border-color: #313631; color: #e6eae3; }
+.dark .placeholder-produce { background: linear-gradient(135deg, #1f3a28 0%, #2c4a1c 100%); }
+.dark input::placeholder { color: #8a948a; }

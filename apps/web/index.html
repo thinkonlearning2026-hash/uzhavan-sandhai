@@ -10,6 +10,17 @@
       href="https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Apply the saved (or system) theme before first paint so a dark-mode
+      // visitor never sees a white flash.
+      (function () {
+        try {
+          var t = localStorage.getItem('theme') || 'system';
+          var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
     <title>Ulavan Santhai — Groceries in 10 minutes</title>
     <meta name="description" content="Ulavan Santhai — farm-fresh vegetables, fruits and groceries delivered in 10 minutes." />
   </head>

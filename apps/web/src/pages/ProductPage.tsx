@@ -6,6 +6,7 @@ import { Product } from '../lib/types';
 import { discountPercent, formatPaise, formatQty } from '../lib/format';
 import { ProductImage } from '../components/ProductImage';
 import { QtyStepper } from '../components/QtyStepper';
+import { HeartButton } from '../components/HeartButton';
 import { useCart } from '../context/CartContext';
 
 export function ProductPage() {
@@ -59,8 +60,9 @@ export function ProductPage() {
       </button>
 
       <div className="grid lg:grid-cols-2 gap-8">
-        <div className="rounded-2xl overflow-hidden aspect-square bg-white shadow-card">
+        <div className="relative rounded-2xl overflow-hidden aspect-square bg-white shadow-card">
           <ProductImage imageUrl={product.imageUrl} name={product.name} className="w-full h-full" />
+          <HeartButton product={product} size={20} className="absolute top-3 right-3 w-10 h-10" />
         </div>
 
         <div>
