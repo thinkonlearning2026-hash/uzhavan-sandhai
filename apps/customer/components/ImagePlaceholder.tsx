@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { View, Image, StyleSheet } from 'react-native';
+import { View, Image } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors, radius } from '../constants/theme';
+import { colors, radius, createStyles } from '../constants/theme';
 
 // Renders the product's real photo when it has one, falling back to this
 // leafy placeholder both for products with no photo yet and for one whose
 // photo URL fails to load (e.g. a flaky connection) — a broken image icon
 // would look like an app bug to the customer, this doesn't.
-const PALETTE = ['#DCFCE7', '#FEF3C7', '#FFEDD5', '#E0F2FE', '#FCE7F3'];
+const PALETTE = ['#E3EFE6', '#EFF6D9', '#FBF2DD', '#DCEFE1', '#F0EAD2'];
 
 function hashToIndex(seed: string, mod: number) {
   let h = 0;
@@ -51,11 +51,11 @@ export function ImagePlaceholder({
         style,
       ]}
     >
-      <Ionicons name="leaf" size={size * 0.42} color={colors.primary} />
+      <Ionicons name="leaf" size={size * 0.42} color={colors.primaryText} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   wrap: { alignItems: 'center', justifyContent: 'center' },
-});
+}));

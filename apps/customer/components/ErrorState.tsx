@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors, radius, spacing } from '../constants/theme';
+import { colors, radius, spacing, createStyles } from '../constants/theme';
 
 // A friendly, controlled error message with a retry button — the
 // opposite of two bad extremes: a raw technical message (or no message
@@ -31,7 +31,7 @@ export function ErrorState({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   wrap: { alignItems: 'center', justifyContent: 'center', padding: spacing(8), gap: spacing(3) },
   iconCircle: {
     width: 56,
@@ -50,4 +50,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   retryText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-});
+}));

@@ -161,3 +161,16 @@ export interface CartLine {
   isWeighed: boolean;
   unitQty: string;
 }
+
+// Small promo cards for the home picks grid — managed in Admin → Home
+// Banners → "Home tiles".
+export interface HomeTile {
+  id: string;
+  imageUrl: string | null;
+  title: string | null;
+  subtitle: string | null;
+  bgColor: string | null;
+  tag: string | null;
+  linkType: 'CATEGORY' | 'PRODUCT' | 'SEARCH' | null;
+  linkValue: string | null;
+}

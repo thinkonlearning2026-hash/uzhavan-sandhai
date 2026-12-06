@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useCart } from '../lib/cart-context';
 import { useAuth } from '../lib/auth-context';
@@ -7,7 +7,7 @@ import { useLocationContext } from '../lib/location-context';
 import { api } from '../lib/api';
 import { formatPaise, STATUS_LABELS } from '../lib/format';
 import { Order } from '../lib/types';
-import { colors, radius } from '../constants/theme';
+import { colors, radius, createStyles } from '../constants/theme';
 
 const ACTIVE_STATUSES = ['PLACED', 'CONFIRMED', 'PACKED', 'OUT_FOR_DELIVERY'];
 const ACTIVE_ORDER_POLL_MS = 20000;
@@ -99,7 +99,7 @@ export function CartBar() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   bar: {
     position: 'absolute',
     left: 12,
@@ -138,4 +138,4 @@ const styles = StyleSheet.create({
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cta: { color: '#fff', fontWeight: '700' },
   arrow: { color: '#fff', fontWeight: '700' },
-});
+}));

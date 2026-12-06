@@ -1,6 +1,6 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, radius } from '../constants/theme';
+import { ScrollView, Text, View } from 'react-native';
+import { colors, radius, createStyles } from '../constants/theme';
 
 interface Section {
   heading: string;
@@ -36,7 +36,7 @@ export function LegalDocument({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   content: { padding: 16, paddingBottom: 40 },
   draftBanner: {
     backgroundColor: '#FEF3C7',
@@ -49,4 +49,4 @@ const styles = StyleSheet.create({
   section: { marginBottom: 18 },
   heading: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 6 },
   body: { fontSize: 13, color: colors.textMuted, lineHeight: 20 },
-});
+}));

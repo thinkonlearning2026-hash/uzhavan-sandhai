@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Pressable,
-  StyleSheet,
+
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
@@ -16,9 +16,10 @@ import { useCart } from '../lib/cart-context';
 import { useCartCoupon } from '../lib/coupon-context';
 import { useAuth } from '../lib/auth-context';
 import { formatPaise } from '../lib/format';
-import { colors, radius, shadow } from '../constants/theme';
+import { colors, radius, shadow, createStyles, useTheme } from '../constants/theme';
 
 export default function CheckoutScreen() {
+  useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -94,7 +95,7 @@ export default function CheckoutScreen() {
   if (!user) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryText} />
       </View>
     );
   }
@@ -104,10 +105,10 @@ export default function CheckoutScreen() {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 140 }}>
         <Text style={styles.sectionTitle}>Deliver to</Text>
         {loadingAddresses ? (
-          <ActivityIndicator color={colors.primary} style={{ marginVertical: 20 }} />
+          <ActivityIndicator color={colors.primaryText} style={{ marginVertical: 20 }} />
         ) : selectedAddress ? (
           <View style={styles.addressCard}>
-            <Ionicons name="home" size={20} color={colors.primary} />
+            <Ionicons name="home" size={20} color={colors.primaryText} />
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={styles.addressLabel}>{selectedAddress.label || 'Address'}</Text>
               <Text style={styles.addressLines} numberOfLines={3}>
@@ -126,7 +127,7 @@ export default function CheckoutScreen() {
             style={styles.noAddress}
             onPress={() => router.push('/address/new')}
           >
-            <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
+            <Ionicons name="add-circle-outline" size={20} color={colors.primaryText} />
             <Text style={styles.noAddressText}>Add a delivery address</Text>
           </Pressable>
         )}
@@ -220,7 +221,7 @@ function PaymentOption({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   sectionTitle: { fontWeight: '700', color: colors.text, fontSize: 14, marginTop: 18, marginBottom: 10 },
   addressCard: {
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
   },
   addressLabel: { fontWeight: '700', color: colors.text },
   addressLines: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
-  change: { color: colors.primary, fontWeight: '700', fontSize: 12 },
+  change: { color: colors.primaryText, fontWeight: '700', fontSize: 12 },
   noAddress: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderStyle: 'dashed',
   },
-  noAddressText: { color: colors.primary, fontWeight: '700' },
+  noAddressText: { color: colors.primaryText, fontWeight: '700' },
   summaryCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, ...shadow },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8, gap: 8 },
   summaryName: { flex: 1, color: colors.text, fontSize: 13 },
@@ -291,4 +292,4 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   placeBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-});
+}));

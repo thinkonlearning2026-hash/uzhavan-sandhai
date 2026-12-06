@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ProductVariant } from '../lib/types';
 import { formatPaise } from '../lib/format';
-import { colors, radius, shadow } from '../constants/theme';
+import { colors, radius, shadow, createStyles } from '../constants/theme';
 
 const PRESET_GRAMS = [250, 500, 1000];
 const MIN_GRAMS = 50;
@@ -114,7 +114,7 @@ export function WeightPickerModal({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   },
   presetChipActive: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   presetChipText: { fontWeight: '700', color: colors.textMuted },
-  presetChipTextActive: { color: colors.primaryDark },
+  presetChipTextActive: { color: colors.onPrimaryLight },
   customLabel: { fontSize: 12, color: colors.textMuted, marginTop: 18, marginBottom: 6 },
   customRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   customInput: {
@@ -170,4 +170,4 @@ const styles = StyleSheet.create({
   },
   confirmBtnDisabled: { opacity: 0.5 },
   confirmBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-});
+}));

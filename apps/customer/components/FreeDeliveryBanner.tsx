@@ -1,9 +1,9 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocationContext } from '../lib/location-context';
 import { formatPaise } from '../lib/format';
-import { colors, radius } from '../constants/theme';
+import { colors, radius, createStyles } from '../constants/theme';
 
 // Shows progress toward the store's free-delivery threshold — "₹69 more
 // for free delivery" style nudge used by every quick-commerce app. Hidden
@@ -24,7 +24,7 @@ export function FreeDeliveryBanner({ subtotal }: { subtotal: number }) {
         <Ionicons
           name={remaining <= 0 ? 'checkmark-circle' : 'bicycle'}
           size={16}
-          color={colors.primaryDark}
+          color={colors.onPrimaryLight}
         />
         <Text style={styles.text}>
           {remaining <= 0
@@ -39,7 +39,7 @@ export function FreeDeliveryBanner({ subtotal }: { subtotal: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   wrap: {
     backgroundColor: colors.primaryLight,
     borderRadius: radius.md,
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  text: { fontSize: 12, fontWeight: '700', color: colors.primaryDark, flex: 1 },
+  text: { fontSize: 12, fontWeight: '700', color: colors.onPrimaryLight, flex: 1 },
   track: {
     height: 5,
     borderRadius: 3,
@@ -56,4 +56,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   fill: { height: '100%', backgroundColor: colors.primary, borderRadius: 3 },
-});
+}));

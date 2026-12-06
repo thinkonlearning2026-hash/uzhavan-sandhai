@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { colors, radius } from '../constants/theme';
+import { View, Text, Pressable } from 'react-native';
+import { colors, radius, createStyles } from '../constants/theme';
 
 export function QtyStepper({
   qty,
@@ -26,7 +26,7 @@ export function QtyStepper({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -49,4 +49,4 @@ const styles = StyleSheet.create({
   },
   btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   qty: { color: '#fff', fontWeight: '700', fontSize: 13 },
-});
+}));

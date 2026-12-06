@@ -4,7 +4,7 @@ import {
   Text,
   TextInput,
   Pressable,
-  StyleSheet,
+
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,10 +12,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../lib/auth-context';
 import { ApiError } from '../../lib/api';
-import { colors, radius, shadow } from '../../constants/theme';
+import { colors, fonts, radius, shadow, createStyles, useTheme, ThemeMode } from '../../constants/theme';
 import { confirmAction } from '../../lib/confirm';
 
 export default function AccountScreen() {
+  useTheme();
   const { user, logout, updateMe } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -58,7 +59,7 @@ export default function AccountScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={[styles.header, { paddingTop: insets.top + 20 }]}>
         <View style={styles.avatar}>
-          <Ionicons name="person" size={30} color={colors.primary} />
+          <Ionicons name="person" size={30} color={colors.primaryText} />
         </View>
         <View style={{ marginLeft: 14 }}>
           <Text style={styles.name}>{user.name || 'Ulavan Santhai Customer'}</Text>
@@ -107,6 +108,12 @@ export default function AccountScreen() {
         )}
       </View>
 
+      <Pressable style={styles.menuRow} onPress={() => router.push('/wishlist')}>
+        <Ionicons name="heart-outline" size={20} color={colors.text} />
+        <Text style={styles.menuLabel}>My Wishlist</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      </Pressable>
+      <AppearanceRow />
       <Pressable style={styles.menuRow} onPress={() => router.push('/address/list')}>
         <Ionicons name="location-outline" size={20} color={colors.text} />
         <Text style={styles.menuLabel}>Saved Addresses</Text>
@@ -136,6 +143,34 @@ export default function AccountScreen() {
   );
 }
 
+function AppearanceRow() {
+  const { mode, setThemeMode } = useTheme();
+  const options: { value: ThemeMode; label: string }[] = [
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+    { value: 'system', label: 'System' },
+  ];
+  return (
+    <View style={styles.appearance}>
+      <View style={styles.appearanceHead}>
+        <Ionicons name="contrast-outline" size={20} color={colors.text} />
+        <Text style={styles.menuLabel}>Appearance</Text>
+      </View>
+      <View style={styles.segment}>
+        {options.map((o) => (
+          <Pressable
+            key={o.value}
+            style={[styles.segmentBtn, mode === o.value && styles.segmentBtnActive]}
+            onPress={() => setThemeMode(o.value)}
+          >
+            <Text style={[styles.segmentText, mode === o.value && styles.segmentTextActive]}>{o.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.row}>
@@ -145,7 +180,20 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
+  appearance: {
+    backgroundColor: colors.card,
+    marginHorizontal: 16,
+    marginTop: 10,
+    borderRadius: radius.md,
+    padding: 14,
+  },
+  appearanceHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
+  segment: { flexDirection: 'row', backgroundColor: colors.bg, borderRadius: radius.pill, padding: 3 },
+  segmentBtn: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: radius.pill },
+  segmentBtnActive: { backgroundColor: colors.primary },
+  segmentText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.textMuted },
+  segmentTextActive: { color: '#fff' },
   header: { flexDirection: 'row', alignItems: 'center', padding: 20, paddingTop: 30 },
   avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 18, fontWeight: '800', color: colors.text },
@@ -153,7 +201,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, marginHorizontal: 16, ...shadow },
   cardHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   cardTitle: { fontWeight: '700', color: colors.text },
-  editLink: { color: colors.primary, fontWeight: '600' },
+  editLink: { color: colors.primaryText, fontWeight: '600' },
   row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
   rowLabel: { color: colors.textMuted },
   rowValue: { color: colors.text, fontWeight: '600' },
@@ -182,4 +230,4 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 14, marginBottom: 20 },
   loginBtn: { backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 32, paddingVertical: 12 },
   loginBtnText: { color: '#fff', fontWeight: '700' },
-});
+}));

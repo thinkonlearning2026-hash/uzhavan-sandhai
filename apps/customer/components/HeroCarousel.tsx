@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { api, SERVER_ORIGIN } from '../lib/api';
 import { useLocationContext } from '../lib/location-context';
-import { colors, radius } from '../constants/theme';
+import { colors, radius, createStyles } from '../constants/theme';
 
 interface Banner {
   id: string;
@@ -23,15 +23,16 @@ const AUTO_ADVANCE_MS = 4000;
 export function HeroCarousel() {
   const { storeId } = useLocationContext();
   const { width: screenWidth } = useWindowDimensions();
-  const slideWidth = screenWidth - 32; // matches the 16px side margins used elsewhere
+  const slideWidth = screenWidth - 24; // matches the 16px side margins used elsewhere
   const [banners, setBanners] = useState<Banner[]>([]);
   const [index, setIndex] = useState(0);
   const scrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
-    if (!storeId) return;
+    // storeId is optional on the API: with none, it returns the global slides,
+    // so the hero shows even before a delivery address is chosen.
     api
-      .get<Banner[]>(`/banners/active?storeId=${storeId}`, false)
+      .get<Banner[]>(`/banners/active${storeId ? `?storeId=${storeId}` : ''}`, false)
       .then(setBanners)
       .catch(() => setBanners([]));
   }, [storeId]);
@@ -78,7 +79,7 @@ export function HeroCarousel() {
               key={b.id}
               style={[styles.slide, styles.textSlide, { width: slideWidth, backgroundColor: b.bgColor ?? colors.primary }]}
             >
-              <Text style={styles.textTitle} numberOfLines={2}>{b.title}</Text>
+              <Text style={styles.textTitle} numberOfLines={3}>{b.title}</Text>
               {b.subtitle && (
                 <Text style={styles.textSubtitle} numberOfLines={2}>{b.subtitle}</Text>
               )}
@@ -97,13 +98,13 @@ export function HeroCarousel() {
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { marginHorizontal: 16, marginTop: 14, alignItems: 'center' },
-  slide: { aspectRatio: 16 / 9, borderRadius: radius.lg, backgroundColor: colors.primaryLight },
+const styles = createStyles(() => ({
+  wrap: { marginHorizontal: 12, marginTop: 12, alignItems: 'center' },
+  slide: { aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: colors.primaryLight },
   textSlide: { justifyContent: 'center', paddingHorizontal: 20 },
-  textTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  textSubtitle: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 4 },
+  textTitle: { color: '#fff', fontSize: 28, lineHeight: 33, fontWeight: '800' },
+  textSubtitle: { color: 'rgba(255,255,255,0.85)', fontSize: 15, marginTop: 8 },
   dotsRow: { flexDirection: 'row', gap: 5, marginTop: 8 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
   dotActive: { backgroundColor: colors.primary, width: 16 },
-});
+}));

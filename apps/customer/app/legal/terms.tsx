@@ -1,7 +1,9 @@
 import React from 'react';
 import { LegalDocument } from '../../components/LegalDocument';
+import { useTheme } from '../../constants/theme';
 
 export default function TermsScreen() {
+  useTheme();
   return (
     <LegalDocument
         updatedLabel="Last updated: 19 October 2026"

@@ -1,69 +1,120 @@
 import React from 'react';
-import { View, Text, ColorValue } from 'react-native';
-import { Tabs } from 'expo-router';
+import { View, Text, Pressable } from 'react-native';
+import { Redirect, Tabs } from 'expo-router';
+import { hasSeenWelcome } from '../../lib/session';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../../constants/theme';
+import { colors, useTheme } from '../../constants/theme';
 import { useCart } from '../../lib/cart-context';
+import { formatPaise } from '../../lib/format';
 
-function CartIcon({
-  color,
-  size,
-  focused,
-}: {
-  color: ColorValue;
-  size: number;
-  focused: boolean;
-}) {
-  const { itemCount } = useCart();
+type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
+
+// Floating dark "dock": the tab pill, plus a separate green cart button
+// beside it showing the running total. It's kept in normal layout flow
+// (padding, not position: absolute) so screens and the CartBar above it
+// never have to know the dock's height.
+// Only these routes get a dock button (orders is hidden, cart has its own).
+const DOCK_TABS = ['index', 'categories', 'account'];
+
+function Dock({ state, descriptors, navigation }: TabBarProps) {
+  useTheme();
+  const insets = useSafeAreaInsets();
+  const { itemCount, subtotal } = useCart();
+  const cartRoute = state.routes.find((r) => r.name === 'cart');
+  const cartFocused = state.routes[state.index]?.name === 'cart';
+
+  const press = (route: (typeof state.routes)[number], focused: boolean) => {
+    const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (!focused && !e.defaultPrevented) navigation.navigate(route.name, route.params);
+  };
+
+  const shadowStyle = {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    elevation: 10,
+  } as const;
+
   return (
-    <View>
-      <Ionicons name={focused ? 'cart' : 'cart-outline'} color={color} size={size} />
-      {itemCount > 0 && (
-        <View
-          style={{
-            position: 'absolute',
-            top: -4,
-            right: -8,
-            backgroundColor: colors.accent,
-            borderRadius: 8,
-            minWidth: 16,
-            height: 16,
-            paddingHorizontal: 3,
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingHorizontal: 12,
+        paddingTop: 6,
+        paddingBottom: Math.max(insets.bottom, 8),
+        backgroundColor: colors.bg,
+      }}
+    >
+      <View
+        style={[
+          {
+            flex: 1,
+            flexDirection: 'row',
+            justifyContent: 'space-around',
             alignItems: 'center',
-            justifyContent: 'center',
-          }}
+            backgroundColor: colors.dock,
+            borderRadius: 999,
+            height: 60,
+          },
+          shadowStyle,
+        ]}
+      >
+        {state.routes.map((route, i) => {
+          const { options } = descriptors[route.key];
+          // Hidden tabs (href: null) and the cart, which has its own button.
+          if (!DOCK_TABS.includes(route.name)) return null;
+          const focused = state.index === i;
+          const color = focused ? colors.dockActive : 'rgba(238,242,235,0.7)';
+          return (
+            <Pressable
+              key={route.key}
+              onPress={() => press(route, focused)}
+              style={{ alignItems: 'center', gap: 2, paddingHorizontal: 12 }}
+            >
+              {options.tabBarIcon?.({ focused, color, size: 22 })}
+              <Text style={{ color, fontSize: 10, fontWeight: '600' }}>{options.title}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {cartRoute && (
+        <Pressable
+          onPress={() => press(cartRoute, cartFocused)}
+          style={[
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              backgroundColor: cartFocused ? colors.primaryContainer : colors.primary,
+              borderRadius: 999,
+              height: 60,
+              paddingHorizontal: 18,
+            },
+            shadowStyle,
+          ]}
         >
-          <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>{itemCount}</Text>
-        </View>
+          <Ionicons name="bag" size={20} color="#fff" />
+          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>
+            {itemCount > 0 ? formatPaise(subtotal) : 'Cart'}
+          </Text>
+        </Pressable>
       )}
     </View>
   );
 }
 
 export default function TabsLayout() {
-  // A hardcoded paddingBottom here used to sit the tab bar's icons/labels
-  // right under the home indicator (iPhone) or gesture bar (Android) —
-  // fine on some devices, clipped on others, since that safe area's size
-  // isn't fixed. Growing the bar by the device's own inset keeps it clear
-  // on every device instead of guessing one number for all of them.
-  const insets = useSafeAreaInsets();
+  useTheme();
+  // First thing on every app launch: the "pick a category" opening screen.
+  if (!hasSeenWelcome()) return <Redirect href="/select-category" />;
+  // The Dock above pads itself by the device's bottom safe-area inset, so
+  // it clears the home indicator / gesture bar on every device.
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: colors.card,
-          borderTopColor: colors.border,
-          height: 60 + insets.bottom,
-          paddingBottom: 8 + insets.bottom,
-          paddingTop: 6,
-        },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-      }}
-    >
+    <Tabs tabBar={(props) => <Dock {...props} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen
         name="index"
         options={{
@@ -76,7 +127,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="categories"
         options={{
-          title: 'Categories',
+          title: 'Shop',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons name={focused ? 'grid' : 'grid-outline'} color={color} size={size} />
           ),
@@ -97,9 +148,6 @@ export default function TabsLayout() {
         name="cart"
         options={{
           title: 'Cart',
-          tabBarIcon: ({ color, size, focused }) => (
-            <CartIcon color={color} size={size} focused={focused} />
-          ),
         }}
       />
       <Tabs.Screen

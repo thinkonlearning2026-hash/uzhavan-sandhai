@@ -1,12 +1,13 @@
+import { CategoryTabs } from '../../components/CategoryTabs';
 import React, { useState } from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet, TextInput } from 'react-native';
+import { View, Text, FlatList, Pressable, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCart } from '../../lib/cart-context';
 import { useAuth } from '../../lib/auth-context';
 import { formatPaise, formatWeighedQty } from '../../lib/format';
-import { colors, radius, shadow } from '../../constants/theme';
+import { colors, radius, shadow, createStyles, useTheme } from '../../constants/theme';
 import { ImagePlaceholder } from '../../components/ImagePlaceholder';
 import { QtyStepper } from '../../components/QtyStepper';
 import { FreeDeliveryBanner } from '../../components/FreeDeliveryBanner';
@@ -14,6 +15,7 @@ import { WeightPickerModal } from '../../components/WeightPickerModal';
 import { useCartCoupon } from '../../lib/coupon-context';
 
 export default function CartScreen() {
+  useTheme();
   const { lines, subtotal, mrpTotal, setQty, removeItem, itemCount } = useCart();
   const { user } = useAuth();
   const router = useRouter();
@@ -36,13 +38,16 @@ export default function CartScreen() {
 
   if (itemCount === 0) {
     return (
-      <View style={styles.emptyWrap}>
+      <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 12, paddingHorizontal: 12 }}>
+        <CategoryTabs />
+        <View style={[styles.emptyWrap, { paddingHorizontal: 0 }]}>
         <Ionicons name="cart-outline" size={64} color={colors.border} />
         <Text style={styles.emptyTitle}>Your cart is empty</Text>
         <Text style={styles.emptySub}>Add fresh groceries to get started.</Text>
         <Pressable style={styles.shopBtn} onPress={() => router.push('/(tabs)')}>
           <Text style={styles.shopBtnText}>Start Shopping</Text>
         </Pressable>
+        </View>
       </View>
     );
   }
@@ -52,6 +57,9 @@ export default function CartScreen() {
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.headerTitle}>My Cart</Text>
         <Text style={styles.headerCount}>{itemCount} items</Text>
+      </View>
+      <View style={{ paddingHorizontal: 12, paddingTop: 10 }}>
+        <CategoryTabs />
       </View>
       <FlatList
         data={lines}
@@ -110,7 +118,7 @@ export default function CartScreen() {
         ListFooterComponent={
           <>
             <View style={styles.couponCard}>
-              <Ionicons name="pricetag-outline" size={18} color={colors.primary} />
+              <Ionicons name="pricetag-outline" size={18} color={colors.primaryText} />
               <TextInput
                 style={styles.couponInput}
                 placeholder="Have a coupon code?"
@@ -129,7 +137,7 @@ export default function CartScreen() {
               {savings > 0 && (
                 <View style={styles.billRow}>
                   <Text style={styles.billLabel}>Total Savings</Text>
-                  <Text style={[styles.billValue, { color: colors.primary }]}>
+                  <Text style={[styles.billValue, { color: colors.primaryText }]}>
                     −{formatPaise(savings)}
                   </Text>
                 </View>
@@ -167,7 +175,7 @@ export default function CartScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   header: { paddingHorizontal: 16, paddingTop: 12, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   headerTitle: { fontSize: 20, fontWeight: '800', color: colors.text },
   headerCount: { color: colors.textMuted, fontSize: 12 },
@@ -193,7 +201,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  changeBtnText: { color: colors.primary, fontWeight: '700', fontSize: 12 },
+  changeBtnText: { color: colors.primaryText, fontWeight: '700', fontSize: 12 },
   couponCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -251,4 +259,4 @@ const styles = StyleSheet.create({
   emptySub: { color: colors.textMuted, marginTop: 4 },
   shopBtn: { marginTop: 20, backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 24, paddingVertical: 12 },
   shopBtnText: { color: '#fff', fontWeight: '700' },
-});
+}));

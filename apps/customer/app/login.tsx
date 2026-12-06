@@ -4,7 +4,7 @@ import {
   Text,
   TextInput,
   Pressable,
-  StyleSheet,
+
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -15,11 +15,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAuth } from '../lib/auth-context';
 import { ApiError } from '../lib/api';
-import { colors, radius, shadow } from '../constants/theme';
+import { colors, radius, shadow, createStyles, useTheme } from '../constants/theme';
 
 const PHONE_REGEX = /^[6-9]\d{9}$/;
 
 export default function LoginScreen() {
+  useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
@@ -166,11 +167,11 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   wrap: { flex: 1, padding: 24, paddingTop: 40 },
   closeBtn: { alignSelf: 'flex-end' },
   logo: { width: 160, height: 80, marginTop: 20, alignSelf: 'center' },
-  brand: { fontSize: 26, fontWeight: '800', color: colors.primaryDark },
+  brand: { fontSize: 26, fontWeight: '800', color: colors.onPrimaryLight },
   tagline: { color: colors.textMuted, marginTop: 6, marginBottom: 30 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 20, ...shadow },
   label: { fontWeight: '700', color: colors.text, marginBottom: 12 },
@@ -206,5 +207,5 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   ctaText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  changeNumber: { color: colors.primary, textAlign: 'center', fontWeight: '600' },
-});
+  changeNumber: { color: colors.primaryText, textAlign: 'center', fontWeight: '600' },
+}));

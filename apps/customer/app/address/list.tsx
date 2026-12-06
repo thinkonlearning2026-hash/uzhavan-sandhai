@@ -1,14 +1,15 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator } from 'react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../../lib/api';
 import { Address } from '../../lib/types';
-import { colors, radius, shadow } from '../../constants/theme';
+import { colors, radius, shadow, createStyles, useTheme } from '../../constants/theme';
 import { useLocationContext } from '../../lib/location-context';
 import { confirmAction } from '../../lib/confirm';
 
 export default function AddressListScreen() {
+  useTheme();
   const router = useRouter();
   const { pick } = useLocalSearchParams<{ pick?: string }>();
   const { selectAddress, selectedAddress } = useLocationContext();
@@ -47,7 +48,7 @@ export default function AddressListScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {loading ? (
-        <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+        <ActivityIndicator style={{ marginTop: 40 }} color={colors.primaryText} />
       ) : (
         <FlatList
           data={addresses}
@@ -66,7 +67,7 @@ export default function AddressListScreen() {
                 <Ionicons
                   name={item.label?.toLowerCase().includes('work') ? 'business' : 'home'}
                   size={20}
-                  color={colors.primary}
+                  color={colors.primaryText}
                 />
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <View style={styles.rowBetween}>
@@ -103,7 +104,7 @@ export default function AddressListScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createStyles(() => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -119,7 +120,7 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontWeight: '700', color: colors.text },
   defaultBadge: { backgroundColor: colors.primaryLight, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 },
-  defaultBadgeText: { fontSize: 9, fontWeight: '700', color: colors.primaryDark },
+  defaultBadgeText: { fontSize: 9, fontWeight: '700', color: colors.onPrimaryLight },
   lines: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
   empty: { textAlign: 'center', color: colors.textMuted, marginTop: 40 },
   footer: { padding: 16, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card },
@@ -133,4 +134,4 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   addBtnText: { color: '#fff', fontWeight: '700' },
-});
+}));
