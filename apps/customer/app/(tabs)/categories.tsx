@@ -14,9 +14,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api } from '../../lib/api';
 import { Category, Product } from '../../lib/types';
-import { colors, radius } from '../../constants/theme';
+import { colors, radius, fonts } from '../../constants/theme';
 import { ProductCard } from '../../components/ProductCard';
 import { CartBar } from '../../components/CartBar';
+import { HeroCarousel } from '../../components/HeroCarousel';
 import { useLocationContext } from '../../lib/location-context';
 
 // The category rail is a fixed, always-visible column (same as every
@@ -156,6 +157,7 @@ export default function CategoriesScreen() {
           // also collapses the rail, same as tapping any other blank part
           // of the grid.
         >
+          {!query && <HeroCarousel />}
           {!query && selectedCategory && (
             <View style={styles.bannerBox}>
               <Text style={styles.bannerBadge}>100% FARM FRESH</Text>
@@ -192,7 +194,7 @@ export default function CategoriesScreen() {
 
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
-  title: { fontSize: 20, fontWeight: '800', color: colors.primaryDark, marginBottom: 10 },
+  title: { fontSize: 20, fontFamily: fonts.display, color: colors.primaryDark, marginBottom: 10 },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -206,7 +208,7 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, color: colors.text },
   sidebar: {
-    backgroundColor: '#EFEFF8',
+    backgroundColor: colors.primaryLight,
   },
   sideItem: {
     paddingVertical: 14,
@@ -227,8 +229,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: 14,
   },
-  bannerBadge: { color: colors.primaryLight, fontSize: 10, fontWeight: '700' },
-  bannerTitle: { color: '#fff', fontSize: 18, fontWeight: '800', marginTop: 4 },
-  bannerSub: { color: '#D1FAE5', fontSize: 11, marginTop: 2 },
+  bannerBadge: { color: colors.leafContainer, fontSize: 10, fontWeight: '700' },
+  bannerTitle: { color: '#fff', fontSize: 18, fontFamily: fonts.display, marginTop: 4 },
+  bannerSub: { color: 'rgba(255,255,255,0.75)', fontSize: 11, marginTop: 2 },
   empty: { textAlign: 'center', marginTop: 40, color: colors.textMuted },
 });

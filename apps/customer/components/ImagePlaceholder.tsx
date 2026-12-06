@@ -7,7 +7,7 @@ import { colors, radius } from '../constants/theme';
 // leafy placeholder both for products with no photo yet and for one whose
 // photo URL fails to load (e.g. a flaky connection) — a broken image icon
 // would look like an app bug to the customer, this doesn't.
-const PALETTE = ['#DCFCE7', '#FEF3C7', '#FFEDD5', '#E0F2FE', '#FCE7F3'];
+const PALETTE = ['#E3EFE6', '#EFF6D9', '#FBF2DD', '#DCEFE1', '#F0EAD2'];
 
 function hashToIndex(seed: string, mod: number) {
   let h = 0;

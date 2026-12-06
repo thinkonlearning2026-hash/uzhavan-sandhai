@@ -25,8 +25,8 @@ export function TrackingMap({
       style={styles.map}
       region={{ latitude: midLat, longitude: midLng, latitudeDelta: latDelta, longitudeDelta: lngDelta }}
     >
-      <Marker coordinate={{ latitude: rider.lat, longitude: rider.lng }} title="Delivery partner" pinColor="#16A34A" />
-      <Marker coordinate={{ latitude: destination.lat, longitude: destination.lng }} title="Your address" pinColor="#F97316" />
+      <Marker coordinate={{ latitude: rider.lat, longitude: rider.lng }} title="Delivery partner" pinColor="#3B6A02" />
+      <Marker coordinate={{ latitude: destination.lat, longitude: destination.lng }} title="Your address" pinColor="#C4A861" />
     </MapView>
   );
 }

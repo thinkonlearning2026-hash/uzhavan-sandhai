@@ -1,18 +1,30 @@
 export const colors = {
-  primary: '#16A34A',
-  primaryDark: '#15803D',
-  primaryLight: '#DCFCE7',
-  accent: '#F97316',
-  accentLight: '#FFEDD5',
-  bg: '#F7F8F6',
+  primary: '#003617',
+  primaryDark: '#001F0D',
+  primaryLight: '#E3EFE6',
+  leaf: '#3B6A02',
+  leafContainer: '#B8F07F',
+  leafOnContainer: '#3F6E08',
+  accent: '#725C1C',
+  accentLight: '#FBF2DD',
+  gold: '#C4A861',
+  bg: '#F8FAF4',
   card: '#FFFFFF',
-  text: '#1F2A24',
-  textMuted: '#6B7A71',
-  border: '#E6E9E4',
+  text: '#191C19',
+  textMuted: '#5B6B5E',
+  border: '#E9E8DC',
   danger: '#DC2626',
-  success: '#16A34A',
-  badgeBg: '#FEF3C7',
-  badgeText: '#92400E',
+  success: '#3B6A02',
+  badgeBg: '#FBF2DD',
+  badgeText: '#725C1C',
+};
+
+export const fonts = {
+  display: 'Alatsi_400Regular',
+  body: 'InstrumentSans_400Regular',
+  bodyMedium: 'InstrumentSans_500Medium',
+  bodySemiBold: 'InstrumentSans_600SemiBold',
+  bodyBold: 'InstrumentSans_700Bold',
 };
 
 export const radius = {
