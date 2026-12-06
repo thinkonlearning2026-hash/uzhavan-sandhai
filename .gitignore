@@ -18,3 +18,7 @@ apps/api/uploads/*
 # Each one is its own full checkout on its own branch; keep them out of
 # the main repo's status/diffs.
 .worktrees/
+
+# Design references, source photos and personal notes (not part of the build).
+reference/
+template/

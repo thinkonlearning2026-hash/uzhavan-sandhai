@@ -9,6 +9,7 @@ import { CatalogModule } from './catalog/catalog.module';
 import { StoresModule } from './stores/stores.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { AddressesModule } from './addresses/addresses.module';
+import { WishlistModule } from './wishlist/wishlist.module';
 import { OrdersModule } from './orders/orders.module';
 import { PaymentsModule } from './payments/payments.module';
 import { CouponsModule } from './coupons/coupons.module';
@@ -38,6 +39,7 @@ import { BroadcastsModule } from './broadcasts/broadcasts.module';
     StoresModule,
     InventoryModule,
     AddressesModule,
+    WishlistModule,
     OrdersModule,
     PaymentsModule,
     CouponsModule,

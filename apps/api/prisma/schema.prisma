@@ -113,6 +113,8 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  wishlist WishlistItem[]
+
   addresses    Address[]
   orders       Order[]   @relation("CustomerOrders")
   cashierOrders Order[]  @relation("CashierOrders")
@@ -202,11 +204,20 @@ model HeroBanner {
   title    String?
   subtitle String?
   bgColor  String? // hex, e.g. "#16A34A" — only meaningful for a text slide
+  // Where on the home screen this shows: "HERO" is the big rotating
+  // carousel, "TILE" is a small promo card mixed into the picks grid.
+  placement String  @default("HERO")
+  // Small uppercase label above a tile's title (e.g. "FLASH DROP").
+  tag       String?
+  // Optional tap target: CATEGORY (linkValue = category id), PRODUCT
+  // (linkValue = product slug) or SEARCH (linkValue = search text).
+  linkType  String?
+  linkValue String?
   sortOrder Int      @default(0)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
 
-  @@index([storeId, sortOrder])
+  @@index([storeId, placement, sortOrder])
 }
 
 enum BroadcastAudience {
@@ -284,6 +295,7 @@ model Product {
   variants   ProductVariant[]
   inventory  StoreInventory[]
   orderItems OrderItem[]
+  wishlisted WishlistItem[]
 
   @@index([categoryId])
 }
@@ -544,4 +556,18 @@ model Shift {
   createdAt    DateTime  @default(now())
 
   @@index([storeId, closedAt])
+}
+
+// A product a customer has hearted to find again later. One row per
+// (customer, product) — hearting twice is a no-op, not a duplicate.
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
 }

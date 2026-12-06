@@ -69,6 +69,56 @@ export class CatalogController {
     return products;
   }
 
+  // Storefront "Fast selling" shelf: the products customers have bought
+  // the most (by quantity, excluding cancelled orders) in the last 30
+  // days, as full catalog products. On a young store with little sales
+  // history it is topped up with other active products so the shelf is
+  // never empty — real sellers always come first.
+  @Get('fast-selling')
+  async getFastSelling(@Query('storeId') storeId?: string, @Query('limit') limitRaw?: string) {
+    const limit = Math.min(Math.max(parseInt(limitRaw ?? '', 10) || 6, 1), 24);
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const top = await this.prisma.orderItem.groupBy({
+      by: ['productId'],
+      where: {
+        order: {
+          ...(storeId ? { storeId } : {}),
+          placedAt: { gte: since },
+          status: { not: 'CANCELLED' },
+        },
+      },
+      _sum: { qty: true },
+      orderBy: { _sum: { qty: 'desc' } },
+      take: limit * 2, // headroom: some may be deactivated since
+    });
+
+    const include = {
+      variants: { where: { isActive: true } },
+      ...(storeId ? { inventory: { where: { storeId } } } : {}),
+    };
+    const ids = top.map((t) => t.productId);
+    const found = await this.prisma.product.findMany({
+      where: { id: { in: ids }, isActive: true },
+      include,
+    });
+    const rank = new Map(ids.map((id, i) => [id, i]));
+    const result = found
+      .filter((p) => p.variants.length > 0)
+      .sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0))
+      .slice(0, limit);
+
+    if (result.length < limit) {
+      const filler = await this.prisma.product.findMany({
+        where: { isActive: true, id: { notIn: result.map((p) => p.id) }, variants: { some: { isActive: true } } },
+        include,
+        orderBy: { name: 'asc' },
+        take: limit - result.length,
+      });
+      result.push(...filler);
+    }
+    return result;
+  }
+
   // POS quick-access grid: the store's best-selling variants over the
   // last 30 days, as ready-to-bill variant+product pairs — not just
   // names, so the cashier can tap straight to "add" with no search step.

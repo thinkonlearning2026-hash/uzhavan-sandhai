@@ -13,11 +13,17 @@ export class BannersController {
   // the one store that exists rather than requiring every caller to
   // look it up first just for this.
   @Get('active')
-  async active(@Query('storeId') storeId?: string) {
+  async active(@Query('storeId') storeId?: string, @Query('placement') placement?: string) {
     const resolvedStoreId = storeId || (await this.prisma.store.findFirst())?.id;
     if (!resolvedStoreId) return [];
     return this.prisma.heroBanner.findMany({
-      where: { storeId: resolvedStoreId, isActive: true },
+      // Defaults to the hero carousel so older app builds that don't
+      // know about tiles keep getting exactly what they used to.
+      where: {
+        storeId: resolvedStoreId,
+        isActive: true,
+        placement: placement === 'TILE' ? 'TILE' : 'HERO',
+      },
       orderBy: { sortOrder: 'asc' },
     });
   }
@@ -26,9 +32,9 @@ export class BannersController {
   // re-enabled instead of only ever adding new ones.
   @Auth('ADMIN')
   @Get()
-  list(@Query('storeId') storeId: string) {
+  list(@Query('storeId') storeId: string, @Query('placement') placement?: string) {
     return this.prisma.heroBanner.findMany({
-      where: { storeId },
+      where: { storeId, ...(placement && { placement }) },
       orderBy: { sortOrder: 'asc' },
     });
   }
@@ -41,7 +47,11 @@ export class BannersController {
     }
     const sortOrder =
       dto.sortOrder ??
-      ((await this.prisma.heroBanner.count({ where: { storeId: dto.storeId } })) + 1) * 10;
+      ((await this.prisma.heroBanner.count({
+        where: { storeId: dto.storeId, placement: dto.placement ?? 'HERO' },
+      })) +
+        1) *
+        10;
     return this.prisma.heroBanner.create({
       data: {
         storeId: dto.storeId,
@@ -49,6 +59,10 @@ export class BannersController {
         title: dto.title,
         subtitle: dto.subtitle,
         bgColor: dto.bgColor,
+        placement: dto.placement ?? 'HERO',
+        tag: dto.tag,
+        linkType: dto.linkType,
+        linkValue: dto.linkValue,
         sortOrder,
       },
     });

@@ -1,5 +1,8 @@
-import { IsBoolean, IsInt, IsOptional, IsString, Matches } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches } from 'class-validator';
 import { Type } from 'class-transformer';
+
+export const BANNER_PLACEMENTS = ['HERO', 'TILE'] as const;
+export const BANNER_LINK_TYPES = ['CATEGORY', 'PRODUCT', 'SEARCH'] as const;
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
@@ -27,6 +30,22 @@ export class CreateBannerDto {
   bgColor?: string;
 
   @IsOptional()
+  @IsIn(BANNER_PLACEMENTS)
+  placement?: (typeof BANNER_PLACEMENTS)[number];
+
+  @IsOptional()
+  @IsString()
+  tag?: string;
+
+  @IsOptional()
+  @IsIn(BANNER_LINK_TYPES)
+  linkType?: (typeof BANNER_LINK_TYPES)[number];
+
+  @IsOptional()
+  @IsString()
+  linkValue?: string;
+
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   sortOrder?: number;
@@ -51,6 +70,18 @@ export class UpdateBannerDto {
   @IsOptional()
   @Matches(HEX_COLOR, { message: 'bgColor must be a hex color like #16A34A' })
   bgColor?: string | null;
+
+  @IsOptional()
+  @IsString()
+  tag?: string | null;
+
+  @IsOptional()
+  @IsIn(BANNER_LINK_TYPES)
+  linkType?: (typeof BANNER_LINK_TYPES)[number] | null;
+
+  @IsOptional()
+  @IsString()
+  linkValue?: string | null;
 
   @IsOptional()
   @Type(() => Number)
