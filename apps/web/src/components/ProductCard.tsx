@@ -6,6 +6,7 @@ import { discountPercent, formatPaise, formatQty } from '../lib/format';
 import { useCart } from '../context/CartContext';
 import { ProductImage } from './ProductImage';
 import { QtyStepper } from './QtyStepper';
+import { HeartButton } from './HeartButton';
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem, getQty, setQty } = useCart();
@@ -31,6 +32,7 @@ export function ProductCard({ product }: { product: Product }) {
             </span>
           )}
           <ProductImage imageUrl={product.imageUrl} name={product.name} className="w-full h-full" />
+          <HeartButton product={product} className="absolute top-1.5 right-1.5 z-10 w-8 h-8" />
         </div>
         <span className="text-[11px] font-semibold text-primary flex items-center gap-1">
           <Zap size={11} strokeWidth={3} /> 10 mins
@@ -75,9 +77,9 @@ export function ProductCard({ product }: { product: Product }) {
         ) : (
           <button
             onClick={() => addItem(product, variant, 1)}
-            className="h-8 px-3 rounded-full border-[1.5px] border-primary text-primary text-xs font-extrabold bg-white active:scale-95 transition-transform hover:bg-primary hover:text-white"
+            className="h-8 px-3.5 rounded-full bg-primary text-white text-xs font-bold active:scale-95 transition-transform hover:bg-primary-container"
           >
-            ADD
+            Add
           </button>
         )}
       </div>

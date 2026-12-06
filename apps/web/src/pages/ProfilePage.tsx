@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { Heart, Moon, Monitor, Sun } from 'lucide-react';
+import { useTheme, ThemeChoice } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useAddresses } from '../context/AddressContext';
 import { AddressModal } from '../components/AddressModal';
@@ -77,6 +80,18 @@ export function ProfilePage() {
         </form>
       </section>
 
+      <Link
+        to="/wishlist"
+        className="bg-white rounded-2xl shadow-card p-4 mb-5 flex items-center justify-between hover:shadow-soft transition-shadow"
+      >
+        <span className="flex items-center gap-2 font-bold text-gray-900">
+          <Heart size={18} className="text-primary" /> My wishlist
+        </span>
+        <span className="text-primary text-sm font-bold">View →</span>
+      </Link>
+
+      <AppearanceSection />
+
       <section className="bg-white rounded-2xl shadow-card p-5 mb-5">
         <div className="flex justify-between items-center mb-3">
           <h2 className="font-bold text-gray-900">Saved Addresses</h2>
@@ -132,5 +147,37 @@ export function ProfilePage() {
 
       <AddressModal open={showAddressModal} onClose={() => setShowAddressModal(false)} />
     </div>
+  );
+}
+
+function AppearanceSection() {
+  const { choice, setChoice } = useTheme();
+  const options: { value: ThemeChoice; label: string; Icon: typeof Sun }[] = [
+    { value: 'light', label: 'Light', Icon: Sun },
+    { value: 'dark', label: 'Dark', Icon: Moon },
+    { value: 'system', label: 'System', Icon: Monitor },
+  ];
+  return (
+    <section className="bg-white rounded-2xl shadow-card p-5 mb-5">
+      <h2 className="font-bold text-gray-900 mb-3">Appearance</h2>
+      <div className="grid grid-cols-3 gap-2">
+        {options.map(({ value, label, Icon }) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setChoice(value)}
+            aria-pressed={choice === value}
+            className={`flex flex-col items-center gap-1 py-3 rounded-xl border-2 text-sm font-semibold transition-colors ${
+              choice === value
+                ? 'border-primary bg-primary-light/40 text-primary'
+                : 'border-gray-100 text-gray-600'
+            }`}
+          >
+            <Icon size={18} />
+            {label}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

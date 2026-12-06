@@ -35,7 +35,7 @@ export function OrdersListPage() {
         </div>
         <h1 className="font-display font-bold text-xl text-gray-900 mb-2">No orders yet</h1>
         <p className="text-gray-500 mb-6">Your placed orders will show up here.</p>
-        <Link to="/" className="inline-block px-6 py-3 rounded-xl bg-primary text-white font-bold">
+        <Link to="/shop" className="inline-block px-6 py-3 rounded-xl bg-primary text-white font-bold">
           Start shopping
         </Link>
       </div>

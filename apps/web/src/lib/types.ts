@@ -134,3 +134,25 @@ export interface ServiceableResult {
   distanceKm?: number;
   store?: { id: string; name: string; address: string };
 }
+
+// Small promo cards for the home picks grid — managed in Admin → Home
+// Banners → "Home tiles". Same table as the hero slides.
+export interface HomeTile {
+  id: string;
+  imageUrl: string | null;
+  title: string | null;
+  subtitle: string | null;
+  bgColor: string | null;
+  tag: string | null;
+  linkType: 'CATEGORY' | 'PRODUCT' | 'SEARCH' | null;
+  linkValue: string | null;
+}
+
+export interface ActiveCoupon {
+  id: string;
+  code: string;
+  percentOff: number | null;
+  flatOff: number | null;
+  maxDiscount: number | null;
+  minOrder: number;
+}

@@ -42,7 +42,7 @@ export function HeroCarousel({ fallback }: { fallback: React.ReactNode }) {
   const b = banners[index];
 
   return (
-    <section className="relative mb-6 h-44 overflow-hidden rounded-2xl shadow-soft lg:h-56">
+    <section className="relative mb-2 h-60 overflow-hidden rounded-2xl shadow-soft sm:h-72 lg:h-96">
       {b.imageUrl ? (
         <img src={`${SERVER_ORIGIN}${b.imageUrl}`} alt="" className="h-full w-full object-cover" />
       ) : (
@@ -50,10 +50,10 @@ export function HeroCarousel({ fallback }: { fallback: React.ReactNode }) {
           className="flex h-full flex-col justify-center px-6 lg:px-8"
           style={{ backgroundColor: b.bgColor ?? '#16A34A' }}
         >
-          <h2 className="font-display text-2xl font-extrabold leading-tight text-white lg:text-3xl">
+          <h2 className="font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
             {b.title}
           </h2>
-          {b.subtitle && <p className="mt-2 text-sm text-white/80">{b.subtitle}</p>}
+          {b.subtitle && <p className="mt-3 text-base text-white/85 lg:text-lg">{b.subtitle}</p>}
         </div>
       )}
 
