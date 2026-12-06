@@ -146,13 +146,12 @@ const styles = StyleSheet.create({
   price: { fontSize: 14, fontWeight: '700', color: colors.text },
   mrp: { fontSize: 10, color: colors.textMuted, textDecorationLine: 'line-through' },
   addBtn: {
-    borderWidth: 1,
-    borderColor: colors.primary,
+    backgroundColor: colors.primary,
     borderRadius: radius.pill,
     paddingHorizontal: 14,
     paddingVertical: 6,
   },
-  addBtnText: { color: colors.primary, fontWeight: '700', fontSize: 12 },
+  addBtnText: { color: '#fff', fontWeight: '700', fontSize: 12 },
   weightBtn: {
     backgroundColor: colors.primary,
     borderRadius: radius.pill,

@@ -2,6 +2,7 @@ export const colors = {
   primary: '#003617',
   primaryDark: '#001F0D',
   primaryLight: '#E3EFE6',
+  primaryContainer: '#1B4D2B',
   leaf: '#3B6A02',
   leafContainer: '#B8F07F',
   leafOnContainer: '#3F6E08',

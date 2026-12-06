@@ -7,28 +7,19 @@ import {
   StyleSheet,
   FlatList,
   ActivityIndicator,
-  useWindowDimensions,
+  Image,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { api } from '../../lib/api';
+import { api, SERVER_ORIGIN } from '../../lib/api';
 import { Category, Product } from '../../lib/types';
 import { colors, radius, fonts } from '../../constants/theme';
 import { ProductCard } from '../../components/ProductCard';
 import { CartBar } from '../../components/CartBar';
 import { HeroCarousel } from '../../components/HeroCarousel';
 import { useLocationContext } from '../../lib/location-context';
-
-// The category rail is a fixed, always-visible column (same as every
-// Blinkit/Zepto-style app), not a drawer that opens/closes — but it can
-// shrink to icons-only to free up width for the grid. Product cards need
-// to size themselves around whichever width is currently in effect, or
-// the second column runs off the edge on narrower phones.
-const SIDEBAR_WIDTH_EXPANDED = 92;
-const SIDEBAR_WIDTH_COLLAPSED = 56;
-const GRID_PADDING = 10;
-const COLUMN_GAP = 10;
+import { useCart } from '../../lib/cart-context';
 
 const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   vegetables: 'leaf',
@@ -36,23 +27,20 @@ const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   'leafy-greens': 'flower',
 };
 
+type Filter = 'all' | 'offers';
+
 export default function CategoriesScreen() {
   const params = useLocalSearchParams<{ categoryId?: string; q?: string }>();
   const router = useRouter();
   const { storeId } = useLocationContext();
-  const { width: screenWidth } = useWindowDimensions();
+  const { itemCount } = useCart();
   const insets = useSafeAreaInsets();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const sidebarWidth = sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED;
-  const cardWidth = Math.max(
-    130,
-    (screenWidth - sidebarWidth - GRID_PADDING * 2 - COLUMN_GAP) / 2,
-  );
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(params.categoryId ?? null);
   const [query, setQuery] = useState(params.q ?? '');
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
     api.get<Category[]>('/catalog/categories', false).then((cats) => {
@@ -87,18 +75,48 @@ export default function CategoriesScreen() {
   }, [load]);
 
   const selectedCategory = categories.find((c) => c.id === selectedId);
+  const visible =
+    filter === 'all' ? products : products.filter((p) => p.variants.some((v) => v.mrp > v.price));
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <Text style={styles.title} allowFontScaling={false} numberOfLines={1}>
-          Ulavan Santhai
-        </Text>
+      {/* Folder-style category tabs, in their own deep-green band */}
+      <View style={[styles.tabsBand, { paddingTop: insets.top + 10 }]}>
+        <View style={styles.tabsRow}>
+          {categories.map((c) => {
+            const active = c.id === selectedId && !query;
+            return (
+              <Pressable
+                key={c.id}
+                style={[styles.tab, active ? styles.tabActive : styles.tabInactive]}
+                onPress={() => {
+                  setQuery('');
+                  setSelectedId(c.id);
+                  setFilter('all');
+                }}
+              >
+                <Ionicons
+                  name={CATEGORY_ICONS[c.slug] ?? 'pricetag'}
+                  size={14}
+                  color={active ? colors.primary : '#fff'}
+                />
+                <Text
+                  style={[styles.tabText, { color: active ? colors.primary : '#fff' }]}
+                  numberOfLines={1}
+                >
+                  {c.name}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={styles.searchRow}>
         <View style={styles.searchBox}>
-          <Ionicons name="search" size={18} color={colors.textMuted} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search 5000+ products..."
+            placeholder={`Search for ${selectedCategory?.name ?? 'groceries'}...`}
             placeholderTextColor={colors.textMuted}
             value={query}
             onChangeText={(t) => {
@@ -107,130 +125,225 @@ export default function CategoriesScreen() {
             }}
             returnKeyType="search"
           />
-          {query.length > 0 && (
-            <Pressable onPress={() => setQuery('')}>
-              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
-            </Pressable>
-          )}
+          <Ionicons name="search" size={18} color={colors.textMuted} />
         </View>
-      </View>
-
-      <View style={{ flex: 1, flexDirection: 'row' }}>
-        <View style={[styles.sidebar, { width: sidebarWidth }]}>
-          <FlatList
-            data={categories}
-            keyExtractor={(c) => c.id}
-            renderItem={({ item }) => {
-              const active = item.id === selectedId && !query;
-              return (
-                <Pressable
-                  style={[styles.sideItem, active && styles.sideItemActive]}
-                  onPress={() => {
-                    setQuery('');
-                    setSelectedId(item.id);
-                    setSidebarCollapsed(false);
-                  }}
-                >
-                  <Ionicons
-                    name={CATEGORY_ICONS[item.slug] ?? 'pricetag'}
-                    size={20}
-                    color={active ? colors.primary : colors.textMuted}
-                  />
-                  {!sidebarCollapsed && (
-                    <Text
-                      style={[styles.sideItemText, active && styles.sideItemTextActive]}
-                      numberOfLines={2}
-                    >
-                      {item.name}
-                    </Text>
-                  )}
-                </Pressable>
-              );
-            }}
-          />
-        </View>
-
-        <Pressable
-          style={{ flex: 1 }}
-          onPress={() => setSidebarCollapsed(true)}
-          // A tap that lands on a product card still adds it — this just
-          // also collapses the rail, same as tapping any other blank part
-          // of the grid.
-        >
-          {!query && <HeroCarousel />}
-          {!query && selectedCategory && (
-            <View style={styles.bannerBox}>
-              <Text style={styles.bannerBadge}>100% FARM FRESH</Text>
-              <Text style={styles.bannerTitle}>{selectedCategory.name}</Text>
-              <Text style={styles.bannerSub}>Sourced directly from local farms daily</Text>
+        <Pressable style={styles.iconBtn} onPress={() => router.push('/(tabs)/cart')}>
+          <Ionicons name="bag-outline" size={18} color={colors.text} />
+          {itemCount > 0 && (
+            <View style={styles.iconBadge}>
+              <Text style={styles.iconBadgeText}>{itemCount}</Text>
             </View>
-          )}
-          {loading ? (
-            <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
-          ) : (
-            <FlatList
-              data={products}
-              keyExtractor={(p) => p.id}
-              numColumns={2}
-              contentContainerStyle={{ padding: 10, paddingBottom: 120 }}
-              columnWrapperStyle={{ justifyContent: 'space-between' }}
-              onScrollBeginDrag={() => setSidebarCollapsed(true)}
-              ListEmptyComponent={
-                <Text style={styles.empty}>No products found{query ? ` for "${query}"` : ''}.</Text>
-              }
-              renderItem={({ item }) => (
-                <View style={{ marginBottom: 12 }}>
-                  <ProductCard product={item} width={cardWidth} style={{ marginRight: 0 }} />
-                </View>
-              )}
-            />
           )}
         </Pressable>
       </View>
+
+      {loading ? (
+        <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+      ) : (
+        <FlatList
+          data={visible}
+          keyExtractor={(p) => p.id}
+          numColumns={2}
+          contentContainerStyle={{ padding: 10, paddingBottom: 120 }}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
+          ListHeaderComponent={
+            <>
+              {!query && <HeroCarousel />}
+              {!query && selectedCategory && (
+                <View style={styles.spotlight}>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={styles.spotlightBadge}>Today's harvest</Text>
+                    <Text style={styles.spotlightTitle}>{selectedCategory.name}</Text>
+                    <Text style={styles.spotlightSub}>Sourced fresh from farms around Dindigul.</Text>
+                  </View>
+                  <View style={styles.spotlightImg}>
+                    {selectedCategory.imageUrl ? (
+                      <Image
+                        source={{ uri: `${SERVER_ORIGIN}${selectedCategory.imageUrl}` }}
+                        style={{ width: '100%', height: '100%', borderRadius: radius.md }}
+                      />
+                    ) : (
+                      <Ionicons
+                        name={CATEGORY_ICONS[selectedCategory.slug] ?? 'pricetag'}
+                        size={28}
+                        color={colors.primary}
+                      />
+                    )}
+                  </View>
+                </View>
+              )}
+              {!query && (
+                <View style={styles.chipsRow}>
+                  <Pressable
+                    style={[styles.chip, filter === 'all' && styles.chipActive]}
+                    onPress={() => setFilter('all')}
+                  >
+                    <Text style={[styles.chipText, filter === 'all' && styles.chipTextActive]}>
+                      All picks
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    style={[styles.chip, filter === 'offers' && styles.chipActive]}
+                    onPress={() => setFilter('offers')}
+                  >
+                    <Ionicons
+                      name="pricetag-outline"
+                      size={11}
+                      color={filter === 'offers' ? '#fff' : colors.textMuted}
+                    />
+                    <Text style={[styles.chipText, filter === 'offers' && styles.chipTextActive]}>
+                      On offer
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
+              <View style={styles.sectionHeadRow}>
+                <Text style={styles.sectionHead}>
+                  {query ? `Results for "${query}"` : 'Popular in this aisle'}
+                </Text>
+                {!query && (
+                  <Pressable style={styles.allCatsLink} onPress={() => router.push('/')}>
+                    <Text style={styles.allCatsText}>All Categories</Text>
+                    <Ionicons name="grid-outline" size={14} color={colors.primary} />
+                  </Pressable>
+                )}
+              </View>
+            </>
+          }
+          ListEmptyComponent={
+            <Text style={styles.empty}>
+              {query
+                ? `No products found for "${query}".`
+                : filter === 'offers'
+                  ? 'No offers in this aisle right now.'
+                  : 'Nothing here yet.'}
+            </Text>
+          }
+          renderItem={({ item }) => (
+            <View style={{ marginBottom: 12, width: '48%' }}>
+              <ProductCard product={item} width={170} style={{ marginRight: 0, width: '100%' }} />
+            </View>
+          )}
+        />
+      )}
       <CartBar />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
-  title: { fontSize: 20, fontFamily: fonts.display, color: colors.primaryDark, marginBottom: 10 },
-  searchBox: {
+  tabsBand: { backgroundColor: colors.primaryContainer, paddingHorizontal: 8, paddingBottom: 0 },
+  tabsRow: { flexDirection: 'row', gap: 4, alignItems: 'flex-end' },
+  tab: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: radius.pill,
+    gap: 5,
     paddingHorizontal: 14,
-    height: 44,
+    borderTopLeftRadius: radius.md,
+    borderTopRightRadius: radius.md,
+  },
+  tabActive: { backgroundColor: colors.bg, paddingVertical: 12 },
+  tabInactive: { backgroundColor: colors.primary, paddingVertical: 10 },
+  tabText: { fontFamily: fonts.bodySemiBold, fontSize: 12 },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: colors.bg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  searchBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 12,
+    height: 42,
+  },
+  searchInput: { flex: 1, color: colors.text, fontSize: 13 },
+  iconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: colors.primary,
+    borderRadius: 8,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBadgeText: { color: '#fff', fontSize: 9, fontFamily: fonts.bodyBold },
+  spotlight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    padding: 14,
+    marginBottom: 12,
+  },
+  spotlightBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.leafContainer,
+    color: colors.leafOnContainer,
+    fontSize: 10,
+    fontFamily: fonts.bodyBold,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  spotlightTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
+  spotlightSub: { fontSize: 11, color: colors.textMuted },
+  spotlightImg: {
+    width: 72,
+    height: 72,
+    borderRadius: radius.md,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  chipsRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  searchInput: { flex: 1, color: colors.text },
-  sidebar: {
-    backgroundColor: colors.primaryLight,
-  },
-  sideItem: {
-    paddingVertical: 14,
-    paddingHorizontal: 8,
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { fontSize: 11, fontFamily: fonts.bodyBold, color: colors.textMuted },
+  chipTextActive: { color: '#fff' },
+  sectionHeadRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'space-between',
+    marginBottom: 10,
   },
-  sideItemActive: {
-    backgroundColor: colors.bg,
-    borderLeftWidth: 3,
-    borderLeftColor: colors.primary,
-  },
-  sideItemText: { fontSize: 11, color: colors.textMuted, textAlign: 'center' },
-  sideItemTextActive: { color: colors.primary, fontWeight: '700' },
-  bannerBox: {
-    margin: 10,
-    backgroundColor: colors.primaryDark,
-    borderRadius: radius.lg,
-    padding: 14,
-  },
-  bannerBadge: { color: colors.leafContainer, fontSize: 10, fontWeight: '700' },
-  bannerTitle: { color: '#fff', fontSize: 18, fontFamily: fonts.display, marginTop: 4 },
-  bannerSub: { color: 'rgba(255,255,255,0.75)', fontSize: 11, marginTop: 2 },
+  sectionHead: { fontFamily: fonts.display, fontSize: 16, color: colors.text },
+  allCatsLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  allCatsText: { fontSize: 12, fontFamily: fonts.bodyBold, color: colors.primary },
   empty: { textAlign: 'center', marginTop: 40, color: colors.textMuted },
 });
