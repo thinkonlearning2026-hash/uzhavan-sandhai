@@ -29,7 +29,7 @@ const NAV_ITEMS = [
   { to: '/inventory', label: 'Inventory', Icon: Package },
   { to: '/riders', label: 'Riders', Icon: Bike },
   { to: '/coupons', label: 'Coupons', Icon: Tag },
-  { to: '/banners', label: 'Home Banner', Icon: Image },
+  { to: '/banners', label: 'Home Banners', Icon: Image },
   { to: '/notifications', label: 'Notifications', Icon: Bell },
   { to: '/reports', label: 'Reports', Icon: TrendingUp },
   { to: '/staff', label: 'Staff', Icon: Users },

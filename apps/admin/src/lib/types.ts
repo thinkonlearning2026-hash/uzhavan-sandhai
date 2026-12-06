@@ -236,6 +236,10 @@ export interface HeroBanner {
   title: string | null;
   subtitle: string | null;
   bgColor: string | null;
+  placement: 'HERO' | 'TILE';
+  tag: string | null;
+  linkType: 'CATEGORY' | 'PRODUCT' | 'SEARCH' | null;
+  linkValue: string | null;
   sortOrder: number;
   isActive: boolean;
   createdAt: string;
