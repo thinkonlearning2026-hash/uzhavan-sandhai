@@ -23,7 +23,7 @@ export function ProductImage({
 
   const initial = name.trim().charAt(0).toUpperCase();
   // Deterministic pastel tone from the product name so a listing feels varied.
-  const hues = [142, 95, 35, 200, 320, 15];
+  const hues = [142, 95, 45, 160, 35, 110];
   const hue = hues[name.charCodeAt(0) % hues.length];
 
   return (

@@ -33,8 +33,8 @@ export function ProductPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <p className="text-gray-500 mb-4">Product not found.</p>
-        <Link to="/" className="text-primary font-semibold">
-          ← Back to home
+        <Link to="/shop" className="text-primary font-semibold">
+          ← Back to shop
         </Link>
       </div>
     );

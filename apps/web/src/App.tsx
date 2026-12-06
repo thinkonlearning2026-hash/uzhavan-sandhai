@@ -2,8 +2,8 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { Header, BottomTabBar } from './components/Header';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
-import { HomePage } from './pages/HomePage';
-import { CategoriesPage } from './pages/CategoriesPage';
+import { SelectCategoryPage } from './pages/SelectCategoryPage';
+import { StorefrontPage } from './pages/StorefrontPage';
 import { BrowsePage } from './pages/BrowsePage';
 import { ProductPage } from './pages/ProductPage';
 import { CartPage } from './pages/CartPage';
@@ -14,12 +14,15 @@ import { ProfilePage } from './pages/ProfilePage';
 
 function App() {
   const location = useLocation();
-  const isLogin = location.pathname === '/login';
+  // The category picker is a chrome-free landing moment, same as login —
+  // neither shows the generic header/search bar or bottom tab bar.
+  const isChromeFree = location.pathname === '/login' || location.pathname === '/';
 
-  if (isLogin) {
+  if (isChromeFree) {
     return (
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<SelectCategoryPage />} />
       </Routes>
     );
   }
@@ -29,8 +32,7 @@ function App() {
       <Header />
       <main>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/shop" element={<StorefrontPage />} />
           <Route path="/search" element={<BrowsePage />} />
           <Route path="/product/:slug" element={<ProductPage />} />
           <Route path="/cart" element={<CartPage />} />

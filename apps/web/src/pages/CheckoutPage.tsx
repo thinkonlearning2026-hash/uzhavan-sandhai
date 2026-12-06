@@ -55,7 +55,7 @@ export function CheckoutPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
         <p className="text-gray-500 mb-4">Your cart is empty — add items before checking out.</p>
-        <button onClick={() => navigate('/')} className="text-primary font-semibold inline-flex items-center gap-1.5">
+        <button onClick={() => navigate('/shop')} className="text-primary font-semibold inline-flex items-center gap-1.5">
           <ArrowLeft size={16} /> Back to shopping
         </button>
       </div>

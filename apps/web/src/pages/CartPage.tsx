@@ -19,7 +19,7 @@ export function CartPage() {
         <h1 className="font-display font-bold text-xl text-gray-900 mb-2">Your cart is empty</h1>
         <p className="text-gray-500 mb-6">Add some fresh produce to get started.</p>
         <Link
-          to="/"
+          to="/shop"
           className="inline-block px-6 py-3 rounded-xl bg-primary text-white font-bold shadow-sm"
         >
           Start shopping

@@ -32,7 +32,7 @@ export function Header() {
 
   const navLinks = [
     { to: '/', label: 'Home' },
-    { to: '/categories', label: 'Categories' },
+    { to: '/shop', label: 'Shop' },
     { to: '/orders', label: 'Orders' },
   ];
 
@@ -158,7 +158,7 @@ export function BottomTabBar() {
 
   const tabs = [
     { to: '/', label: 'Home', Icon: Home },
-    { to: '/categories', label: 'Categories', Icon: LayoutGrid },
+    { to: '/shop', label: 'Shop', Icon: LayoutGrid },
     { to: '/cart', label: 'Cart', Icon: ShoppingCart, badge: count },
     { to: '/orders', label: 'Orders', Icon: Receipt },
     { to: isLoggedIn ? '/profile' : '/login', label: 'Account', Icon: User },
