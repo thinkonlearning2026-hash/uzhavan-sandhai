@@ -27,9 +27,14 @@ function App() {
     );
   }
 
+  // The storefront builds its own folder-tab header (to match the shop's
+  // design), so it skips the generic site header — but still keeps the
+  // bottom tab bar like every other page in this shell.
+  const isShop = location.pathname === '/shop';
+
   return (
     <div className="min-h-screen bg-offwhite">
-      <Header />
+      {!isShop && <Header />}
       <main>
         <Routes>
           <Route path="/shop" element={<StorefrontPage />} />

@@ -75,9 +75,9 @@ export function ProductCard({ product }: { product: Product }) {
         ) : (
           <button
             onClick={() => addItem(product, variant, 1)}
-            className="h-8 px-3 rounded-full border-[1.5px] border-primary text-primary text-xs font-extrabold bg-white active:scale-95 transition-transform hover:bg-primary hover:text-white"
+            className="h-8 px-3.5 rounded-full bg-primary text-white text-xs font-bold active:scale-95 transition-transform hover:bg-primary-container"
           >
-            ADD
+            Add
           </button>
         )}
       </div>

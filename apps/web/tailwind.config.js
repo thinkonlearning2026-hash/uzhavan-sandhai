@@ -8,6 +8,7 @@ export default {
           DEFAULT: '#003617',
           dark: '#001F0D',
           light: '#E3EFE6',
+          container: '#1B4D2B',
         },
         leaf: {
           DEFAULT: '#3B6A02',
