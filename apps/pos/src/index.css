@@ -24,9 +24,11 @@ body {
   }
   #receipt-print-area {
     position: absolute;
-    left: 0;
+    left: 2mm;
     top: 0;
-    width: 80mm;
+    /* 80mm paper only prints ~72mm edge to edge; anything wider gets
+       clipped on the right, so stay inside it. */
+    width: 72mm;
   }
   @page {
     size: 80mm auto;

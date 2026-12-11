@@ -150,12 +150,30 @@ ipcMain.handle('scale-connect', (event, { path: portPath, baudRate }) => {
       });
     });
 
-    const parser = port.pipe(new ReadlineParser({ delimiter: '\r\n' }));
-    parser.on('data', (line) => {
+    // Scales end their lines with \r\n, \r, \n, or nothing at all, so we
+    // split on any of them, and if a chunk sits there unterminated for a
+    // moment we try to parse it anyway.
+    const emit = (line) => {
       const kg = parseScaleWeightKg(line);
-      if (kg === null) return;
+      if (kg === null) return false;
       const stable = !/\bUS\b/.test(line); // "US" = unstable, on scales that send it
       win?.webContents.send('scale-weight', { kg: Math.abs(kg), stable });
+      return true;
+    };
+    let pending = '';
+    let flushTimer = null;
+    port.on('data', (buffer) => {
+      pending += buffer.toString('latin1');
+      const parts = pending.split(/\r\n|\r|\n/);
+      pending = parts.pop() ?? '';
+      parts.forEach((line) => line.trim() && emit(line));
+      if (pending.length > 256) pending = '';
+      clearTimeout(flushTimer);
+      if (pending.trim()) {
+        flushTimer = setTimeout(() => {
+          if (emit(pending)) pending = '';
+        }, 120);
+      }
     });
 
     port.on('error', (err) => {

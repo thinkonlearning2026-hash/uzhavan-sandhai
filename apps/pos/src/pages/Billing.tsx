@@ -99,6 +99,8 @@ export default function Billing() {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const customerPhoneRef = useRef<HTMLInputElement>(null);
+  const customerNameRef = useRef<HTMLInputElement>(null);
+  const customerAddressRef = useRef<HTMLTextAreaElement>(null);
   const debounceRef = useRef<number | undefined>(undefined);
   const customerLookupRef = useRef<number | undefined>(undefined);
 
@@ -692,6 +694,12 @@ export default function Billing() {
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
               placeholder="Mobile number"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  customerNameRef.current?.focus();
+                }
+              }}
               className={`mb-2 w-full rounded border-2 px-3 py-2 focus:outline-none ${
                 customerPhone && !phoneValid ? 'border-red-400' : 'border-slate-300 focus:border-brand'
               }`}
@@ -701,12 +709,26 @@ export default function Billing() {
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="Customer name"
+              ref={customerNameRef}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  customerAddressRef.current?.focus();
+                }
+              }}
               className="mb-2 w-full rounded border-2 border-slate-300 px-3 py-2 focus:border-brand focus:outline-none"
             />
             <textarea
               value={customerAddress}
               onChange={(e) => setCustomerAddress(e.target.value)}
               placeholder="Customer address"
+              ref={customerAddressRef}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  inputRef.current?.focus();
+                }
+              }}
               rows={2}
               className="w-full resize-none rounded border-2 border-slate-300 px-3 py-2 focus:border-brand focus:outline-none"
             />

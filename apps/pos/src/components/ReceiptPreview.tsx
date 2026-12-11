@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { formatMoney, formatQty } from '../lib/money';
 import { displayNameSnapshot } from '../lib/names';
 import type { Order } from '../lib/types';
@@ -27,13 +27,23 @@ export default function ReceiptPreview({ order, onClose }: Props) {
   // only ever set by Electron's preload) there's no way around that
   // dialog, so it falls back to it — same for Electron if silent
   // printing itself fails for any reason, e.g. no printer configured yet.
+  // Guarded so a double-tap of Enter (or a held key) can't print twice,
+  // and the preview closes itself once the print job has been sent so
+  // the cashier is straight back to the next bill.
+  const printing = useRef(false);
   async function printReceipt() {
-    if (window.pos?.printReceipt) {
-      const { printerName } = getPrinterSettings();
-      const result = await window.pos.printReceipt(printerName ?? undefined);
-      if (!result.success) window.print();
-    } else {
-      window.print();
+    if (printing.current) return;
+    printing.current = true;
+    try {
+      if (window.pos?.printReceipt) {
+        const { printerName } = getPrinterSettings();
+        const result = await window.pos.printReceipt(printerName ?? undefined);
+        if (!result.success) window.print();
+      } else {
+        window.print();
+      }
+    } finally {
+      onClose();
     }
   }
 
@@ -46,7 +56,7 @@ export default function ReceiptPreview({ order, onClose }: Props) {
         onClose();
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        printReceipt();
+        if (!e.repeat) printReceipt();
       }
     }
     window.addEventListener('keydown', onKeyDown);
@@ -82,7 +92,7 @@ export default function ReceiptPreview({ order, onClose }: Props) {
         <div className="flex items-center justify-between border-b-2 border-slate-200 px-5 py-3">
           <div>
             <div className="text-lg font-bold">Receipt Preview</div>
-            <div className="text-xs text-slate-500">80mm thermal format</div>
+            <div className="text-xs text-slate-500">80mm thermal paper</div>
           </div>
           <button
             onClick={onClose}
@@ -96,7 +106,7 @@ export default function ReceiptPreview({ order, onClose }: Props) {
         <div className="flex-1 overflow-auto bg-slate-100 p-4">
           <div
             id="receipt-print-area"
-            className="mx-auto w-[80mm] bg-white p-3 font-mono text-[11px] leading-snug text-black shadow"
+            className="mx-auto w-[72mm] bg-white px-2 pt-3 pb-16 font-mono text-[11px] leading-snug text-black shadow"
           >
             <div className="text-center">
               <div className="text-sm font-bold">{store?.name || 'Ulavan Santhai'}</div>
@@ -198,6 +208,7 @@ export default function ReceiptPreview({ order, onClose }: Props) {
 
             <div className="my-2 border-t border-dashed border-black" />
             <div className="text-center">Thank you for shopping with us!</div>
+            <div style={{ height: '20mm' }} />
           </div>
         </div>
 
