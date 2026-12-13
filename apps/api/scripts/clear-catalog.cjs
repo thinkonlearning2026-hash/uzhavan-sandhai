@@ -10,40 +10,40 @@
 // (isActive = false) instead, so it still disappears from the storefront
 // without touching order history.
 //
-// Safe to run more than once — already-deleted products just won't be
-// found again, and already-deactivated ones get deactivated again (a
-// no-op).
+// Inventory/stock-movement rows are cleared up front, outside of (and
+// before) the delete attempt — not wrapped in the same transaction, so a
+// blocked delete can never roll that cleanup back. Runs against every
+// product regardless of isActive, so it's safe (and useful) to run again
+// — it'll finish cleaning up anything an earlier run only deactivated.
 
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 async function main() {
   const products = await prisma.product.findMany({
-    where: { isActive: true },
-    select: { id: true, name: true },
+    select: { id: true, name: true, isActive: true },
     orderBy: { name: 'asc' },
   });
 
-  console.log(`Found ${products.length} active products.\n`);
+  console.log(`Found ${products.length} products.\n`);
 
   let deleted = 0;
   let deactivated = 0;
 
   for (const p of products) {
+    const inventories = await prisma.storeInventory.findMany({
+      where: { productId: p.id },
+      select: { id: true },
+    });
+    const inventoryIds = inventories.map((i) => i.id);
+    if (inventoryIds.length) {
+      await prisma.stockMovement.deleteMany({ where: { inventoryId: { in: inventoryIds } } });
+      await prisma.storeInventory.deleteMany({ where: { productId: p.id } });
+    }
+
     try {
-      await prisma.$transaction(async (tx) => {
-        const inventories = await tx.storeInventory.findMany({
-          where: { productId: p.id },
-          select: { id: true },
-        });
-        const inventoryIds = inventories.map((i) => i.id);
-        if (inventoryIds.length) {
-          await tx.stockMovement.deleteMany({ where: { inventoryId: { in: inventoryIds } } });
-          await tx.storeInventory.deleteMany({ where: { productId: p.id } });
-        }
-        // Cascades to this product's variants and any wishlist entries.
-        await tx.product.delete({ where: { id: p.id } });
-      });
+      // Cascades to this product's variants and any wishlist entries.
+      await prisma.product.delete({ where: { id: p.id } });
       deleted++;
       console.log(`DELETED      ${p.name}`);
     } catch (err) {
