@@ -58,7 +58,7 @@ const ITEMS = [
   { name: 'Poondu (Garlic)', unit: 'KG' },
   { name: 'Malai Poondu (Hill Garlic)', unit: 'KG' },
   { name: 'Cauliflower', unit: 'KG' },
-  { name: 'Thengai (Coconut)', unit: 'PIECE' },
+  { name: 'Thengai (Coconut)', unit: 'KG' },
   { name: 'Vazhaikkai (Raw Banana)', unit: 'KG' },
   { name: 'Vazhaithandu (Banana Stem)', unit: 'PIECE' },
   { name: 'Vazhaipoo (Banana Flower)', unit: 'PIECE' },
