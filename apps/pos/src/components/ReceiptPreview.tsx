@@ -1,17 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { formatMoney, formatQty } from '../lib/money';
-import { displayNameSnapshot } from '../lib/names';
+import { tamilItemName, tamilStoreName, TAMIL_PAYMENT_LABELS } from '../lib/tamil';
 import type { Order } from '../lib/types';
 import { useStore } from '../lib/store';
 import { getPrinterSettings } from '../lib/printerSettings';
-
-const PAYMENT_LABELS: Record<string, string> = {
-  CASH: 'Cash',
-  UPI_COUNTER: 'UPI',
-  CARD_COUNTER: 'Card',
-  RAZORPAY: 'Online (Razorpay)',
-  COD: 'Cash on Delivery',
-};
 
 interface Props {
   order: Order;
@@ -106,34 +98,35 @@ export default function ReceiptPreview({ order, onClose }: Props) {
         <div className="flex-1 overflow-auto bg-slate-100 p-4">
           <div
             id="receipt-print-area"
-            className="mx-auto w-[72mm] bg-white px-2 pt-3 pb-16 font-mono text-[11px] leading-snug text-black shadow"
+            style={{ fontFamily: "'Nirmala UI', Latha, 'Noto Sans Tamil', sans-serif" }}
+            className="mx-auto w-[66mm] bg-white px-1.5 pt-3 pb-16 text-[11px] leading-relaxed text-black shadow"
           >
-            <div className="text-center">
-              <div className="text-sm font-bold">{store?.name || 'Ulavan Santhai'}</div>
+            <div className="space-y-1 text-center">
+              <div className="text-sm font-bold">{tamilStoreName(store?.name)}</div>
               <div>{store?.address || 'Shop address placeholder'}</div>
               {store?.gstin && <div>GSTIN: {store.gstin}</div>}
               {store?.phone && <div>Ph: {store.phone}</div>}
             </div>
 
-            <div className="my-2 border-t border-dashed border-black" />
+            <div className="my-3 border-t border-dashed border-black" />
 
-            <div className="flex justify-between">
-              <span>Bill No:</span>
+            <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
+              <span>பில் எண்:</span>
               <span className="font-bold">{order.number}</span>
             </div>
-            <div className="flex justify-between">
-              <span>Date:</span>
+            <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
+              <span>தேதி:</span>
               <span>
                 {placedDate.toLocaleDateString('en-IN')} {placedDate.toLocaleTimeString('en-IN')}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span>Payment:</span>
-              <span>{PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</span>
+            <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
+              <span>பணம் செலுத்தும் முறை:</span>
+              <span>{TAMIL_PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</span>
             </div>
             {order.customer && (
-              <div className="flex justify-between">
-                <span>Customer:</span>
+              <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
+                <span>வாடிக்கையாளர்:</span>
                 <span>
                   {order.customer.name ? `${order.customer.name} · ` : ''}
                   {order.customer.phone}
@@ -141,73 +134,73 @@ export default function ReceiptPreview({ order, onClose }: Props) {
               </div>
             )}
             {order.customer?.address && (
-              <div className="flex justify-between">
-                <span>Address:</span>
+              <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
+                <span>முகவரி:</span>
                 <span className="text-right">{order.customer.address}</span>
               </div>
             )}
 
-            <div className="my-2 border-t border-dashed border-black" />
+            <div className="my-3 border-t border-dashed border-black" />
 
-            <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-1 font-bold">
-              <span>Item</span>
-              <span className="text-right">Qty</span>
-              <span className="text-right">Rate</span>
-              <span className="text-right">Amt</span>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-1.5 text-[10px] font-bold">
+              <span>பொருள்</span>
+              <span className="text-right">அளவு</span>
+              <span className="text-right">விலை</span>
+              <span className="text-right">தொகை</span>
             </div>
-            <div className="my-1 border-t border-dashed border-black" />
+            <div className="my-2 border-t border-dashed border-black" />
             {order.items.map((item) => (
-              <div key={item.id} className="grid grid-cols-[1fr_auto_auto_auto] gap-x-1">
-                <span className="truncate">{displayNameSnapshot(item.nameSnapshot)}</span>
-                <span className="text-right">{formatQty(item.qty)}</span>
-                <span className="text-right">{formatMoney(item.unitPrice)}</span>
-                <span className="text-right">{formatMoney(item.lineTotal)}</span>
+              <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-1.5 border-b border-dotted border-slate-400 py-1.5">
+                <span className="break-words">{tamilItemName(item.nameSnapshot)}</span>
+                <span className="text-right text-[10px]">{formatQty(item.qty)}</span>
+                <span className="text-right text-[10px]">{formatMoney(item.unitPrice)}</span>
+                <span className="text-right text-[10px]">{formatMoney(item.lineTotal)}</span>
               </div>
             ))}
 
-            <div className="my-2 border-t border-dashed border-black" />
+            <div className="my-3 border-t border-dashed border-black" />
 
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span>Rs. {formatMoney(order.subtotal)}</span>
+            <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
+              <span>துணைத்தொகை</span>
+              <span>ரூ. {formatMoney(order.subtotal)}</span>
             </div>
             {order.discount > 0 && (
-              <div className="flex justify-between">
-                <span>Discount</span>
-                <span>-Rs. {formatMoney(order.discount)}</span>
+              <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
+                <span>தள்ளுபடி</span>
+                <span>-ரூ. {formatMoney(order.discount)}</span>
               </div>
             )}
             {order.deliveryFee > 0 && (
-              <div className="flex justify-between">
-                <span>Delivery fee</span>
-                <span>Rs. {formatMoney(order.deliveryFee)}</span>
+              <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
+                <span>டெலிவரி கட்டணம்</span>
+                <span>ரூ. {formatMoney(order.deliveryFee)}</span>
               </div>
             )}
 
             {gstBreakup.length > 0 && gstBreakup.some((g) => g.rate > 0) && (
               <>
-                <div className="my-2 border-t border-dashed border-black" />
-                <div className="font-bold">GST breakup</div>
+                <div className="my-3 border-t border-dashed border-black" />
+                <div className="font-bold">ஜிஎஸ்டி விவரம்</div>
                 {gstBreakup.map((g) => (
-                  <div key={g.rate} className="flex justify-between">
+                  <div key={g.rate} className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
                     <span>
-                      {g.rate}% on Rs. {g.taxable.toFixed(2)}
+                      {g.rate}% — ரூ. {g.taxable.toFixed(2)} மீது
                     </span>
-                    <span>Rs. {g.tax.toFixed(2)}</span>
+                    <span>ரூ. {g.tax.toFixed(2)}</span>
                   </div>
                 ))}
               </>
             )}
 
-            <div className="my-2 border-t-2 border-black" />
+            <div className="my-3 border-t-2 border-black" />
 
-            <div className="flex justify-between text-sm font-bold">
-              <span>TOTAL</span>
-              <span>Rs. {formatMoney(order.total)}</span>
+            <div className="flex justify-between gap-2 text-sm font-bold">
+              <span>மொத்தம்</span>
+              <span>ரூ. {formatMoney(order.total)}</span>
             </div>
 
-            <div className="my-2 border-t border-dashed border-black" />
-            <div className="text-center">Thank you for shopping with us!</div>
+            <div className="my-3 border-t border-dashed border-black" />
+            <div className="text-center">நன்றி! மீண்டும் வருக!</div>
             <div style={{ height: '20mm' }} />
           </div>
         </div>

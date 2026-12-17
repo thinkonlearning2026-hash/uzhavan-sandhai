@@ -28,7 +28,7 @@ body {
     top: 0;
     /* 80mm paper only prints ~72mm edge to edge; anything wider gets
        clipped on the right, so stay inside it. */
-    width: 72mm;
+    width: 66mm;
   }
   @page {
     size: 80mm auto;
