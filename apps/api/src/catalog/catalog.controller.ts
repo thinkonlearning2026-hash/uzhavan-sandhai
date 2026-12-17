@@ -201,9 +201,16 @@ export class CatalogController {
 
   @Auth('ADMIN', 'STAFF')
   @Post('products')
-  createProduct(@Body() dto: ProductDto) {
+  async createProduct(@Body() dto: ProductDto) {
+    // A product can only be billed in a store that has a StoreInventory row
+    // for it, so create one (at zero stock) per store along with the product.
+    const stores = await this.prisma.store.findMany({ select: { id: true } });
     return this.prisma.product.create({
-      data: { ...dto, slug: slugify(dto.name) },
+      data: {
+        ...dto,
+        slug: slugify(dto.name),
+        inventory: { create: stores.map((s) => ({ storeId: s.id })) },
+      },
     });
   }
 
