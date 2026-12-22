@@ -229,6 +229,21 @@ export interface ReportSummary {
   salesByDay: { date: string; amount: number; orders: number }[];
 }
 
+export interface ProductSalesRow {
+  productId: string;
+  name: string;
+  unit: Unit;
+  qty: number;
+  amount: number;
+  orders: number;
+  daily: Record<string, number>;
+}
+
+export interface ProductSales {
+  range: { from: string; to: string };
+  products: ProductSalesRow[];
+}
+
 export interface HeroBanner {
   id: string;
   storeId: string;

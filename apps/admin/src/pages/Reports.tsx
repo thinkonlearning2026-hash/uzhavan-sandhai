@@ -10,7 +10,7 @@ import {
 } from 'recharts';
 import { api, apiErrorMessage } from '../lib/api';
 import { useMainStore } from '../lib/useStore';
-import { ReportSummary } from '../lib/types';
+import { ProductSales, ReportSummary } from '../lib/types';
 import { Card, EmptyState, ErrorBanner, Input, PageHeader, Spinner, Button } from '../components/ui';
 import { formatDateOnly, formatNumber, formatPaise } from '../lib/format';
 
@@ -51,6 +51,12 @@ function StatCard({ label, value, tone = 'brand' }: { label: string; value: stri
   );
 }
 
+function formatQty(qty: number, unit: string): string {
+  const n = Number.isInteger(qty) ? String(qty) : qty.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+  const label: Record<string, string> = { KG: 'kg', GRAM: 'g', PIECE: 'pc', BUNCH: 'bunch', LITRE: 'L', PACK: 'pack' };
+  return `${n} ${label[unit] ?? unit.toLowerCase()}`;
+}
+
 export default function Reports() {
   const { store } = useMainStore();
   const [preset, setPreset] = useState<Preset>('30d');
@@ -60,6 +66,7 @@ export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [productQuery, setProductQuery] = useState('');
+  const [productSales, setProductSales] = useState<ProductSales | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   function applyPreset(p: Preset) {
@@ -101,6 +108,20 @@ export default function Reports() {
     };
   }, [store?.id, from, to]);
 
+  useEffect(() => {
+    if (!store) return;
+    let active = true;
+    api
+      .get<ProductSales>('/reports/product-sales', {
+        params: { storeId: store.id, from: `${from}T00:00:00.000`, to: `${to}T23:59:59.999` },
+      })
+      .then((res) => active && setProductSales(res.data))
+      .catch((err) => active && setError(apiErrorMessage(err, 'Failed to load product sales')));
+    return () => {
+      active = false;
+    };
+  }, [store?.id, from, to]);
+
   const chartData = useMemo(
     () =>
       (summary?.salesByDay ?? []).map((d) => ({
@@ -111,11 +132,23 @@ export default function Reports() {
     [summary],
   );
 
+  // Every calendar day in the selected range, oldest first — one column each.
+  const days = useMemo(() => {
+    const out: string[] = [];
+    const d = new Date(`${from}T00:00:00`);
+    const end = new Date(`${to}T00:00:00`);
+    while (d <= end && out.length < 366) {
+      out.push(toInputDate(d));
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  }, [from, to]);
+
   const filteredTopProducts = useMemo(() => {
     const q = productQuery.trim().toLowerCase();
-    const products = summary?.topProducts ?? [];
+    const products = productSales?.products ?? [];
     return q ? products.filter((p) => p.name.toLowerCase().includes(q)) : products;
-  }, [summary, productQuery]);
+  }, [productSales, productQuery]);
 
   // Downloads the same date range currently selected above as a PDF —
   // needs a blob fetch (not a plain link) since the request has to carry
@@ -293,7 +326,7 @@ export default function Reports() {
 
           <Card className="mt-6 p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-gray-800">Top products</h2>
+              <h2 className="text-base font-semibold text-gray-800">Quantity sold per vegetable, day by day</h2>
               <div className="max-w-xs">
                 <Input
                   placeholder="Search products…"
@@ -302,29 +335,40 @@ export default function Reports() {
                 />
               </div>
             </div>
-            {summary.topProducts.length === 0 ? (
-              <EmptyState message="No products sold in this range." />
+            {!productSales || productSales.products.length === 0 ? (
+              <EmptyState message="No products found." />
             ) : filteredTopProducts.length === 0 ? (
               <EmptyState message="No products match your search." />
             ) : (
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-gray-100 text-xs uppercase text-gray-400">
-                    <th className="py-2 pr-4">Product</th>
-                    <th className="py-2 pr-4 text-right">Qty sold</th>
-                    <th className="py-2 text-right">Revenue</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredTopProducts.map((p) => (
-                    <tr key={p.name} className="border-b border-gray-50 last:border-0">
-                      <td className="py-2.5 pr-4 font-medium text-gray-800">{p.name}</td>
-                      <td className="py-2.5 pr-4 text-right text-gray-500">{formatNumber(p.qty)}</td>
-                      <td className="py-2.5 text-right font-medium text-gray-800">{formatPaise(p.amount)}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-100 text-xs uppercase text-gray-400">
+                      <th className="sticky left-0 bg-white py-2 pr-4">Vegetable</th>
+                      {days.map((d) => (
+                        <th key={d} className="whitespace-nowrap px-3 py-2 text-right">{formatDateOnly(d)}</th>
+                      ))}
+                      <th className="whitespace-nowrap py-2 pl-3 text-right">Total</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {filteredTopProducts.map((p) => (
+                      <tr key={p.productId} className="border-b border-gray-50 last:border-0">
+                        <td className="sticky left-0 whitespace-nowrap bg-white py-2.5 pr-4 font-medium text-gray-800">{p.name}</td>
+                        {days.map((d) => (
+                          <td
+                            key={d}
+                            className={`whitespace-nowrap px-3 py-2.5 text-right ${p.daily[d] ? 'font-medium text-brand-700' : 'text-gray-300'}`}
+                          >
+                            {p.daily[d] ? formatQty(p.daily[d], p.unit) : '–'}
+                          </td>
+                        ))}
+                        <td className="whitespace-nowrap py-2.5 pl-3 text-right font-semibold text-gray-800">{formatQty(p.qty, p.unit)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </Card>
         </>

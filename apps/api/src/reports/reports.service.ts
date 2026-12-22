@@ -131,6 +131,81 @@ export class ReportsService {
     };
   }
 
+  // How much of every product was sold in a date range (normally one day),
+  // measured in the product's base unit (kg for vegetables) via
+  // OrderItem.baseQty — so "2 x 500g" and "1 x 1kg" add up to the same
+  // 1.5 kg. Every active product is listed, including ones that sold
+  // nothing, so the admin sees the full picture for the day.
+  async productSales(user: AuthUser, storeId: string | undefined, fromStr?: string, toStr?: string) {
+    const id = this.resolveStore(user, storeId);
+    const to = toStr ? new Date(toStr) : new Date();
+    const from = fromStr ? new Date(fromStr) : new Date(to.getTime() - 24 * 60 * 60 * 1000);
+
+    const [products, items] = await Promise.all([
+      this.prisma.product.findMany({
+        where: { isActive: true },
+        select: { id: true, name: true, variants: { select: { unit: true }, take: 1 } },
+      }),
+      this.prisma.orderItem.findMany({
+        where: {
+          order: { storeId: id, placedAt: { gte: from, lte: to }, status: { not: 'CANCELLED' } },
+        },
+        select: {
+          productId: true,
+          nameSnapshot: true,
+          baseQty: true,
+          lineTotal: true,
+          orderId: true,
+          order: { select: { placedAt: true } },
+          variant: { select: { unit: true } },
+        },
+      }),
+    ]);
+
+    type Row = { productId: string; name: string; unit: string; qty: number; amount: number; orders: Set<string>; daily: Map<string, number> };
+    const rows = new Map<string, Row>();
+    for (const p of products) {
+      rows.set(p.id, {
+        productId: p.id,
+        name: p.name,
+        unit: p.variants[0]?.unit ?? 'KG',
+        qty: 0,
+        amount: 0,
+        orders: new Set(),
+        daily: new Map(),
+      });
+    }
+    for (const item of items) {
+      const row =
+        rows.get(item.productId) ??
+        { productId: item.productId, name: item.nameSnapshot, unit: item.variant.unit, qty: 0, amount: 0, orders: new Set<string>(), daily: new Map<string, number>() };
+      row.qty += item.baseQty.toNumber();
+      row.amount += item.lineTotal;
+      row.orders.add(item.orderId);
+      // Bucket by the server's local calendar day, the same zone the
+      // from/to range strings are interpreted in.
+      const d = item.order.placedAt;
+      const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      row.daily.set(day, (row.daily.get(day) ?? 0) + item.baseQty.toNumber());
+      rows.set(item.productId, row);
+    }
+
+    return {
+      range: { from: from.toISOString(), to: to.toISOString() },
+      products: [...rows.values()]
+        .map((r) => ({
+          productId: r.productId,
+          name: r.name,
+          unit: r.unit,
+          qty: Math.round(r.qty * 1000) / 1000,
+          amount: r.amount,
+          orders: r.orders.size,
+          daily: Object.fromEntries([...r.daily.entries()].map(([k, v]) => [k, Math.round(v * 1000) / 1000])),
+        }))
+        .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name)),
+    };
+  }
+
   // Per-staff sales activity over a date range — "counter activity": how
   // many orders each staff member rang up and for how much. Only POS orders
   // carry a cashierId (online orders have no cashier), so this is scoped to

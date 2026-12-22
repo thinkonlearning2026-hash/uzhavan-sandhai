@@ -33,6 +33,18 @@ export class ReportsController {
     return this.reports.byStaff(user, storeId, from, to);
   }
 
+  // Weight (base-unit quantity) sold per product — used for the daily
+  // "how many kg of each vegetable" view in the admin app.
+  @Get('product-sales')
+  productSales(
+    @CurrentUser() user: AuthUser,
+    @Query('storeId') storeId?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.reports.productSales(user, storeId, from, to);
+  }
+
   // Downloadable daily (or any date-range) sales summary as a PDF, laid
   // out like a tax invoice — for filing or handing to an accountant.
   @Get('invoice-pdf')
