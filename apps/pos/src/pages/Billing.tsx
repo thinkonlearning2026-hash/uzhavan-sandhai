@@ -84,6 +84,9 @@ export default function Billing() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
+  // Cash handed over by the customer (rupees, as typed) — only used to work
+  // out the change to give back; the server never sees it.
+  const [cashGiven, setCashGiven] = useState('');
 
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerName, setCustomerName] = useState('');
@@ -99,6 +102,7 @@ export default function Billing() {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const customerPhoneRef = useRef<HTMLInputElement>(null);
+  const cashGivenRef = useRef<HTMLInputElement>(null);
   const customerNameRef = useRef<HTMLInputElement>(null);
   const customerAddressRef = useRef<HTMLTextAreaElement>(null);
   const debounceRef = useRef<number | undefined>(undefined);
@@ -196,6 +200,11 @@ export default function Billing() {
           e.preventDefault();
           inputRef.current?.focus();
           break;
+        case 'F3':
+          e.preventDefault();
+          cashGivenRef.current?.focus();
+          cashGivenRef.current?.select();
+          break;
         case 'F4':
           e.preventDefault();
           clearBill();
@@ -284,6 +293,7 @@ export default function Billing() {
   }
 
   function clearBill() {
+    setCashGiven('');
     setLines([]);
     setError(null);
     setCustomerPhone('');
@@ -304,6 +314,7 @@ export default function Billing() {
       payment,
     };
     setParkedBills((prev) => [...prev, parked]);
+    setCashGiven('');
     setLines([]);
     setCustomerPhone('');
     setCustomerName('');
@@ -336,29 +347,10 @@ export default function Billing() {
 
   const subtotal = useMemo(() => lines.reduce((sum, l) => sum + lineAmount(l), 0), [lines]);
 
-  const gstGroups = useMemo(() => {
-    const byRate = new Map<string, { rate: number; taxable: number; tax: number }>();
-    for (const line of lines) {
-      const rate =
-        typeof line.variant.gstPercent === 'string'
-          ? parseFloat(line.variant.gstPercent)
-          : line.variant.gstPercent;
-      const amount = lineAmount(line);
-      const taxable = amount / (1 + rate / 100);
-      const tax = amount - taxable;
-      const key = rate.toString();
-      const existing = byRate.get(key);
-      if (existing) {
-        existing.taxable += taxable;
-        existing.tax += tax;
-      } else {
-        byRate.set(key, { rate, taxable, tax });
-      }
-    }
-    return Array.from(byRate.values()).sort((a, b) => a.rate - b.rate);
-  }, [lines]);
-
-  const totalGst = gstGroups.reduce((s, g) => s + g.tax, 0);
+  const givenPaise = cashGiven.trim() === '' ? null : Math.round(parseFloat(cashGiven) * 100);
+  const cashEntered = payment === 'CASH' && givenPaise !== null && Number.isFinite(givenPaise);
+  const changePaise = cashEntered ? givenPaise! - subtotal : 0;
+  const cashShort = cashEntered && changePaise < 0;
 
   const unweighedLine = lines.find((l) => l.weightKg !== undefined && l.weightKg <= 0);
 
@@ -386,6 +378,10 @@ export default function Billing() {
       setError('Enter the customer’s address before saving the bill.');
       return;
     }
+    if (cashShort) {
+      setError(`Cash given is Rs. ${formatMoney(-changePaise)} short of the total.`);
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -397,6 +393,7 @@ export default function Billing() {
         customerName: customerName.trim(),
         customerAddress: customerAddress.trim(),
       });
+      setCashGiven('');
       setCompletedOrder(res.order);
       setLines([]);
       setCustomerPhone('');
@@ -564,7 +561,6 @@ export default function Billing() {
                   <th className="px-3 py-2">Item</th>
                   <th className="px-3 py-2">Qty</th>
                   <th className="px-3 py-2">Rate (Rs.)</th>
-                  <th className="px-3 py-2">GST %</th>
                   <th className="px-3 py-2 text-right">Amount (Rs.)</th>
                   <th className="px-3 py-2"></th>
                 </tr>
@@ -572,7 +568,7 @@ export default function Billing() {
               <tbody>
                 {lines.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-3 py-10 text-center text-slate-400">
+                    <td colSpan={5} className="px-3 py-10 text-center text-slate-400">
                       No items yet. Scan or search above to start a bill.
                     </td>
                   </tr>
@@ -647,12 +643,6 @@ export default function Billing() {
                         ? `${formatMoney(perKgRate(line.variant))}/kg`
                         : formatMoney(line.variant.price)}
                     </td>
-                    <td className="px-3 py-2 font-mono">
-                      {typeof line.variant.gstPercent === 'string'
-                        ? line.variant.gstPercent
-                        : line.variant.gstPercent}
-                      %
-                    </td>
                     <td className="px-3 py-2 text-right font-mono font-semibold">
                       {formatMoney(lineAmount(line))}
                     </td>
@@ -674,7 +664,9 @@ export default function Billing() {
         </div>
 
         {/* Right: totals + payment */}
-        <div className="flex w-96 shrink-0 flex-col rounded border-2 border-slate-200 bg-slate-50 p-4">
+        <div className="flex w-96 shrink-0 flex-col overflow-hidden rounded border-2 border-slate-200 bg-slate-50 p-4">
+          {/* Scrolls when the content is taller than the screen; the Save button below stays pinned. */}
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
           <div className="mb-4 rounded border-2 border-slate-200 bg-white p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700">
@@ -734,33 +726,6 @@ export default function Billing() {
             />
           </div>
 
-          <div className="space-y-1 text-base">
-            <div className="flex justify-between">
-              <span className="text-slate-600">Items</span>
-              <span className="font-semibold">{lines.length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-600">Subtotal</span>
-              <span className="font-mono font-semibold">Rs. {formatMoney(subtotal)}</span>
-            </div>
-            {gstGroups
-              .filter((g) => g.rate > 0)
-              .map((g) => (
-                <div key={g.rate} className="flex justify-between text-sm text-slate-500">
-                  <span>GST {g.rate}% (incl.)</span>
-                  <span className="font-mono">Rs. {formatMoney(g.tax)}</span>
-                </div>
-              ))}
-            {totalGst > 0 && (
-              <div className="flex justify-between text-sm text-slate-500">
-                <span>Total GST (incl.)</span>
-                <span className="font-mono">Rs. {formatMoney(totalGst)}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="my-3 border-t-2 border-dashed border-slate-300" />
-
           <div className="flex justify-between text-2xl font-bold text-brand-dark">
             <span>Grand Total</span>
             <span className="font-mono">Rs. {formatMoney(subtotal)}</span>
@@ -787,16 +752,74 @@ export default function Billing() {
             ))}
           </div>
 
+          {payment === 'CASH' && lines.length > 0 && (
+            <div className="mb-4 rounded border-2 border-slate-200 bg-white p-3">
+              <label className="mb-1 block text-sm font-semibold text-slate-700">
+                Cash given by customer (Rs.) <span className="font-normal text-slate-400">[F3]</span>
+              </label>
+              <input
+                ref={cashGivenRef}
+                onKeyDown={(e) => {
+                  // Enter = done typing: leave the box (the change stays on
+                  // screen). F3 or a click brings the cursor back to edit it.
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                  }
+                }}
+                type="number"
+                min={0}
+                step="any"
+                inputMode="decimal"
+                value={cashGiven}
+                onChange={(e) => setCashGiven(e.target.value)}
+                placeholder="0.00"
+                className="w-full rounded border-2 border-slate-300 px-3 py-2 text-right font-mono text-lg focus:border-brand focus:outline-none"
+              />
+              <div className="mt-2 flex flex-wrap gap-1">
+                <button
+                  type="button"
+                  onClick={() => setCashGiven((subtotal / 100).toFixed(2))}
+                  className="rounded border border-slate-300 px-2 py-1 text-xs font-semibold hover:bg-slate-100"
+                >
+                  Exact
+                </button>
+                {[50, 100, 200, 500, 2000].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setCashGiven(String(n))}
+                    className="rounded border border-slate-300 px-2 py-1 text-xs font-semibold hover:bg-slate-100"
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+              {cashEntered && (
+                <div
+                  className={`mt-3 flex items-center justify-between rounded px-3 py-2 text-lg font-bold ${
+                    cashShort ? 'bg-red-50 text-red-700' : 'bg-brand-light text-brand-dark'
+                  }`}
+                >
+                  <span>{cashShort ? 'Still to collect' : 'Return to customer'}</span>
+                  <span className="font-mono">Rs. {formatMoney(Math.abs(changePaise))}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          </div>
+
           {error && (
-            <div className="mb-3 rounded border-2 border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-700">
+            <div className="mt-3 mb-0 rounded border-2 border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-700">
               {error}
             </div>
           )}
 
           <button
             onClick={handleSaveAndPrint}
-            disabled={lines.length === 0 || saving || !!unweighedLine || !customerValid}
-            className="mt-auto w-full rounded bg-brand py-4 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+            disabled={lines.length === 0 || saving || !!unweighedLine || !customerValid || cashShort}
+            className="mt-3 w-full shrink-0 rounded bg-brand py-4 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-50"
           >
             {saving ? 'Saving...' : `Save & Print — Rs. ${formatMoney(subtotal)} [F10]`}
           </button>

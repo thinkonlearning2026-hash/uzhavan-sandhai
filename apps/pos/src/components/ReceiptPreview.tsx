@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { formatMoney, formatQty } from '../lib/money';
 import { tamilItemName, tamilStoreName, TAMIL_PAYMENT_LABELS } from '../lib/tamil';
 import type { Order } from '../lib/types';
 import { useStore } from '../lib/store';
 import { getPrinterSettings } from '../lib/printerSettings';
+
+// Shown at the top of every bill.
+const SHOP_PHONE = '9385214112';
+const SHOP_ADDRESS = 'சொசைட்டி தெரு, திண்டுக்கல்';
 
 interface Props {
   order: Order;
@@ -55,27 +59,6 @@ export default function ReceiptPreview({ order, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
-  const gstBreakup = useMemo(() => {
-    const byRate = new Map<string, { rate: number; taxable: number; tax: number }>();
-    for (const item of order.items) {
-      const rate = typeof item.gstPercent === 'string' ? parseFloat(item.gstPercent) : item.gstPercent;
-      const key = rate.toString();
-      // lineTotal is treated as tax-inclusive in this v1 (server computes it
-      // straight from variant.price * qty, with tax recorded separately as
-      // 0) — we show it as a reference breakdown only.
-      const taxable = item.lineTotal / (1 + rate / 100);
-      const tax = item.lineTotal - taxable;
-      const existing = byRate.get(key);
-      if (existing) {
-        existing.taxable += taxable;
-        existing.tax += tax;
-      } else {
-        byRate.set(key, { rate, taxable, tax });
-      }
-    }
-    return Array.from(byRate.values()).sort((a, b) => a.rate - b.rate);
-  }, [order.items]);
-
   const placedDate = new Date(order.placedAt);
 
   return (
@@ -103,9 +86,8 @@ export default function ReceiptPreview({ order, onClose }: Props) {
           >
             <div className="space-y-1 text-center">
               <div className="text-sm font-bold">{tamilStoreName(store?.name)}</div>
-              <div>{store?.address || 'Shop address placeholder'}</div>
-              {store?.gstin && <div>GSTIN: {store.gstin}</div>}
-              {store?.phone && <div>Ph: {store.phone}</div>}
+              <div>{SHOP_PHONE}</div>
+              <div className="whitespace-nowrap">{SHOP_ADDRESS}</div>
             </div>
 
             <div className="my-3 border-t border-dashed border-black" />
@@ -160,10 +142,6 @@ export default function ReceiptPreview({ order, onClose }: Props) {
 
             <div className="my-3 border-t border-dashed border-black" />
 
-            <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
-              <span>துணைத்தொகை</span>
-              <span>ரூ. {formatMoney(order.subtotal)}</span>
-            </div>
             {order.discount > 0 && (
               <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
                 <span>தள்ளுபடி</span>
@@ -175,21 +153,6 @@ export default function ReceiptPreview({ order, onClose }: Props) {
                 <span>டெலிவரி கட்டணம்</span>
                 <span>ரூ. {formatMoney(order.deliveryFee)}</span>
               </div>
-            )}
-
-            {gstBreakup.length > 0 && gstBreakup.some((g) => g.rate > 0) && (
-              <>
-                <div className="my-3 border-t border-dashed border-black" />
-                <div className="font-bold">ஜிஎஸ்டி விவரம்</div>
-                {gstBreakup.map((g) => (
-                  <div key={g.rate} className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
-                    <span>
-                      {g.rate}% — ரூ. {g.taxable.toFixed(2)} மீது
-                    </span>
-                    <span>ரூ. {g.tax.toFixed(2)}</span>
-                  </div>
-                ))}
-              </>
             )}
 
             <div className="my-3 border-t-2 border-black" />
