@@ -4,16 +4,22 @@ import {
   Text,
   ScrollView,
   Pressable,
-
+  Linking,
   ActivityIndicator,
   RefreshControl,
   Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Constants from 'expo-constants';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { api } from '../../lib/api';
-import { Order } from '../../lib/types';
+import { api, ApiError } from '../../lib/api';
+import { ErrorState } from '../../components/ErrorState';
+import { useCart } from '../../lib/cart-context';
+import { useLocationContext } from '../../lib/location-context';
+import { markWelcomeSeen } from '../../lib/session';
+import { confirmAction } from '../../lib/confirm';
+import { Order, Product } from '../../lib/types';
 import { formatPaise, STATUS_LABELS, STATUS_ORDER } from '../../lib/format';
 import { colors, radius, shadow, createStyles, useTheme } from '../../constants/theme';
 import { TrackingMap } from '../../components/TrackingMap';
@@ -26,6 +32,9 @@ interface Tracking {
 }
 
 const TRACKING_POLL_MS = 15000;
+const STATUS_POLL_MS = 20000;
+const CAN_SHOW_MAP =
+  Platform.OS === 'ios' || (Platform.OS === 'android' && !!Constants.expoConfig?.extra?.hasMapsKey);
 
 export default function OrderTrackingScreen() {
   useTheme();
@@ -35,6 +44,11 @@ export default function OrderTrackingScreen() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const { addItem } = useCart();
+  const { storeId } = useLocationContext();
+  const [loadError, setLoadError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState('');
   const [tracking, setTracking] = useState<Tracking | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -42,8 +56,9 @@ export default function OrderTrackingScreen() {
     try {
       const o = await api.get<Order>(`/orders/${id}`);
       setOrder(o);
+      setLoadError('');
     } catch (err) {
-      console.warn(err);
+      setLoadError(err instanceof ApiError ? err.message : 'Could not load this order.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -67,6 +82,72 @@ export default function OrderTrackingScreen() {
     }, [load]),
   );
 
+  // Follow the order while it's still moving, so the page doesn't sit on
+  // an old status until someone thinks to pull down.
+  const moving = !!order && order.status !== 'DELIVERED' && order.status !== 'CANCELLED';
+  useFocusEffect(
+    useCallback(() => {
+      if (!moving) return;
+      const timer = setInterval(load, STATUS_POLL_MS);
+      return () => clearInterval(timer);
+    }, [moving, load]),
+  );
+
+  const cancelOrder = () => {
+    confirmAction('Cancel order', 'Do you want to cancel this order?', 'Cancel order', async () => {
+      setBusy(true);
+      setActionError('');
+      try {
+        await api.post(`/orders/${id}/cancel`);
+      } catch (err) {
+        setActionError(err instanceof ApiError ? err.message : 'Could not cancel the order.');
+      }
+      await load();
+      setBusy(false);
+    });
+  };
+
+  // Puts the same items back in the cart at today's prices.
+  const orderAgain = async () => {
+    if (!order?.items) return;
+    setBusy(true);
+    setActionError('');
+    try {
+      const products = await api.get<Product[]>(`/catalog/products${storeId ? `?storeId=${storeId}` : ''}`, false);
+      let added = 0;
+      for (const item of order.items) {
+        const product = products.find((p) => p.variants.some((v) => v.id === item.variantId));
+        const variant = product?.variants.find((v) => v.id === item.variantId);
+        if (!product || !variant) continue;
+        added += 1;
+        addItem(
+          {
+            variantId: variant.id,
+            productId: product.id,
+            productName: product.name,
+            variantLabel: variant.label,
+            unitPrice: variant.price,
+            mrp: variant.mrp,
+            imageUrl: product.imageUrl,
+            isWeighed: variant.isWeighed,
+            unitQty: variant.unitQty,
+          },
+          Number(item.qty),
+        );
+      }
+      if (added === 0) setActionError('These items are not sold any more.');
+      else {
+        // Opened straight from a notification, the welcome page would come first.
+        markWelcomeSeen();
+        router.push('/(tabs)/cart');
+      }
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Could not add the items.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   // Only worth polling while there's actually a rider en route — avoids
   // pointless requests for every other order status.
   useEffect(() => {
@@ -86,7 +167,18 @@ export default function OrderTrackingScreen() {
     load();
   };
 
-  if (loading || !order) {
+  if (!loading && !order) {
+    return (
+      <View style={styles.center}>
+        <ErrorState message={loadError || 'Could not load this order.'} onRetry={load} />
+        <Pressable onPress={() => router.replace('/(tabs)/orders')}>
+          <Text style={styles.helpText}>Back to my orders</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (!order) {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={colors.primaryText} />
@@ -154,13 +246,13 @@ export default function OrderTrackingScreen() {
         <View style={styles.trackingCard}>
           {tracking?.available && tracking.rider ? (
             <>
-              {Platform.OS !== 'web' && order.address?.lat != null && order.address?.lng != null && (
+              {CAN_SHOW_MAP && order.address?.lat != null && order.address?.lng != null && (
                 <TrackingMap
                   rider={{ lat: tracking.rider.lat, lng: tracking.rider.lng }}
                   destination={{ lat: order.address.lat, lng: order.address.lng }}
                 />
               )}
-              <View style={[styles.trackingRow, Platform.OS !== 'web' && { marginTop: 12 }]}>
+              <View style={[styles.trackingRow, CAN_SHOW_MAP && { marginTop: 12 }]}>
                 <View style={styles.trackingPulseOuter}>
                   <View style={styles.trackingPulseInner} />
                 </View>
@@ -174,7 +266,7 @@ export default function OrderTrackingScreen() {
         </View>
       )}
 
-      {order.paymentMethod === 'COD' && order.delivery?.otp && !isCancelled && order.status !== 'DELIVERED' && (
+      {order.delivery?.otp && !isCancelled && order.status !== 'DELIVERED' && (
         <View style={styles.otpCard}>
           <Ionicons name="shield-checkmark" size={20} color={colors.onPrimaryLight} />
           <View style={{ marginLeft: 10, flex: 1 }}>
@@ -226,7 +318,7 @@ export default function OrderTrackingScreen() {
         </Text>
         {order.items?.map((item) => (
           <View key={item.id} style={styles.itemRow}>
-            <Text style={styles.itemName} numberOfLines={1}>
+            <Text style={styles.itemName} numberOfLines={2}>
               {item.nameSnapshot} · Qty {item.qty}
             </Text>
             <Text style={styles.itemPrice}>{formatPaise(item.lineTotal)}</Text>
@@ -254,6 +346,27 @@ export default function OrderTrackingScreen() {
         </View>
         <Text style={styles.paymentStatus}>Payment status: {order.paymentStatus}</Text>
       </View>
+
+      <View style={styles.actions}>
+        {!!actionError && <Text style={styles.actionError}>{actionError}</Text>}
+        {order.source === 'ONLINE' && (
+          <Pressable style={styles.againBtn} onPress={orderAgain} disabled={busy}>
+            <Text style={styles.againText}>Order again</Text>
+          </Pressable>
+        )}
+        {order.source === 'ONLINE' &&
+          order.paymentMethod === 'COD' &&
+          (order.status === 'PLACED' || order.status === 'CONFIRMED') && (
+            <Pressable style={styles.cancelBtn} onPress={cancelOrder} disabled={busy}>
+              <Text style={styles.cancelText}>Cancel order</Text>
+            </Pressable>
+          )}
+        {order.store?.phone && (
+          <Pressable onPress={() => Linking.openURL(`tel:${order.store!.phone}`)}>
+            <Text style={styles.helpText}>Need help? Call the shop on {order.store.phone}</Text>
+          </Pressable>
+        )}
+      </View>
     </ScrollView>
   );
 }
@@ -271,6 +384,13 @@ const styles = createStyles(() => ({
   },
   topHeaderSub: { color: '#D1FAE5', fontSize: 10, fontWeight: '700' },
   topHeaderTitle: { color: '#fff', fontWeight: '800', fontSize: 16 },
+  actions: { marginHorizontal: 16, marginTop: 16, gap: 10 },
+  actionError: { color: colors.danger, fontSize: 13, textAlign: 'center' },
+  againBtn: { backgroundColor: colors.primary, borderRadius: radius.pill, padding: 14, alignItems: 'center' },
+  againText: { color: '#fff', fontWeight: '700' },
+  cancelBtn: { borderWidth: 1, borderColor: colors.danger, borderRadius: radius.pill, padding: 13, alignItems: 'center' },
+  cancelText: { color: colors.danger, fontWeight: '700' },
+  helpText: { color: colors.primaryText, fontWeight: '600', fontSize: 13, textAlign: 'center', padding: 8 },
   heroBanner: { backgroundColor: colors.primaryDark, paddingHorizontal: 16, paddingBottom: 20 },
   heroTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
   heroAddrRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },

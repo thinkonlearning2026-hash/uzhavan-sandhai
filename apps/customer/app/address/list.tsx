@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, FlatList, Pressable, ActivityIndicator } from 'react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { api } from '../../lib/api';
+import { api, ApiError } from '../../lib/api';
 import { Address } from '../../lib/types';
 import { colors, radius, shadow, createStyles, useTheme } from '../../constants/theme';
 import { useLocationContext } from '../../lib/location-context';
@@ -12,16 +12,17 @@ export default function AddressListScreen() {
   useTheme();
   const router = useRouter();
   const { pick } = useLocalSearchParams<{ pick?: string }>();
-  const { selectAddress, selectedAddress } = useLocationContext();
+  const { selectAddress, selectedAddress, useDefaultLocation } = useLocationContext();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const load = useCallback(() => {
     setLoading(true);
     api
       .get<Address[]>('/addresses')
       .then(setAddresses)
-      .catch((err) => console.warn(err))
+      .catch((err) => setError(err instanceof ApiError ? err.message : 'Could not load your addresses.'))
       .finally(() => setLoading(false));
   }, []);
 
@@ -33,8 +34,14 @@ export default function AddressListScreen() {
 
   const remove = (id: string) => {
     confirmAction('Remove address', 'Are you sure you want to delete this address?', 'Delete', async () => {
-      await api.delete(`/addresses/${id}`);
-      load();
+      setError('');
+      try {
+        await api.delete(`/addresses/${id}`);
+        if (selectedAddress?.id === id) await useDefaultLocation();
+        load();
+      } catch (err) {
+        setError(err instanceof ApiError ? err.message : 'Could not delete the address.');
+      }
     });
   };
 
@@ -54,6 +61,7 @@ export default function AddressListScreen() {
           data={addresses}
           keyExtractor={(a) => a.id}
           contentContainerStyle={{ padding: 16 }}
+          ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : null}
           ListEmptyComponent={
             <Text style={styles.empty}>You haven't saved any addresses yet.</Text>
           }
@@ -85,7 +93,15 @@ export default function AddressListScreen() {
                     {item.city} - {item.pincode}
                   </Text>
                 </View>
-                <Pressable onPress={() => remove(item.id)} hitSlop={8}>
+                <Pressable
+                  onPress={() => router.push({ pathname: '/address/new', params: { id: item.id } })}
+                  hitSlop={8}
+                  style={{ marginRight: 16 }}
+                  accessibilityLabel="Edit address"
+                >
+                  <Ionicons name="create-outline" size={18} color={colors.textMuted} />
+                </Pressable>
+                <Pressable onPress={() => remove(item.id)} hitSlop={8} accessibilityLabel="Delete address">
                   <Ionicons name="trash-outline" size={18} color={colors.textMuted} />
                 </Pressable>
               </Pressable>
@@ -105,6 +121,7 @@ export default function AddressListScreen() {
 }
 
 const styles = createStyles(() => ({
+  error: { color: colors.danger, fontSize: 13, marginBottom: 12 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

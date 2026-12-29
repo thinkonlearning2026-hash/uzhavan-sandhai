@@ -137,7 +137,8 @@ export interface Order {
   address?: Address | null;
   status: OrderStatus;
   subtotal: number;
-  discount: number;
+  discount: number; // includes negotiatedDiscount
+  negotiatedDiscount: number;
   deliveryFee: number;
   tax: number;
   total: number;

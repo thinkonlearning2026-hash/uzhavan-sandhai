@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   Switch,
   ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { api, ApiError } from '../../lib/api';
@@ -22,7 +22,12 @@ type LocationStatus = 'idle' | 'detecting' | 'detected' | 'denied' | 'error';
 export default function NewAddressScreen() {
   useTheme();
   const router = useRouter();
-  const { selectAddress } = useLocationContext();
+  // With an id this edits that address; without one it adds a new one.
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { selectAddress, selectedAddress } = useLocationContext();
+  const [original, setOriginal] = useState<Address | null>(null);
+  // Set once we've warned that the typed address couldn't be found on the map.
+  const [pinWarned, setPinWarned] = useState(false);
   const [label, setLabel] = useState('Home');
   const [line1, setLine1] = useState('');
   const [line2, setLine2] = useState('');
@@ -35,6 +40,27 @@ export default function NewAddressScreen() {
   const [isDefault, setIsDefault] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!id) return;
+    api
+      .get<Address[]>('/addresses')
+      .then((all) => {
+        const a = all.find((x) => x.id === id);
+        if (!a) return setError('This address no longer exists.');
+        setOriginal(a);
+        setLabel(a.label ?? 'Home');
+        setLine1(a.line1);
+        setLine2(a.line2 ?? '');
+        setLandmark(a.landmark ?? '');
+        setCity(a.city);
+        setPincode(a.pincode);
+        setLat(a.lat ?? DEFAULT_LAT);
+        setLng(a.lng ?? DEFAULT_LNG);
+        setIsDefault(a.isDefault);
+      })
+      .catch((err) => setError(err instanceof ApiError ? err.message : 'Could not load the address.'));
+  }, [id]);
 
   // Pins the exact GPS spot (far more reliable than a typed address alone)
   // and reverse-geocodes it to prefill city/area/pincode — the customer
@@ -82,6 +108,11 @@ export default function NewAddressScreen() {
       setError('House/flat number, city and pincode are required.');
       return;
     }
+    if (!/^[1-9]\d{5}$/.test(pincode.trim())) {
+      setError('Enter a valid 6-digit pincode.');
+      return;
+    }
+    if (id && !original) return;
     setLoading(true);
     try {
       // lat/lng only came from real GPS if "Use my current location" was
@@ -95,31 +126,51 @@ export default function NewAddressScreen() {
       // that genuinely can't be resolved.
       let finalLat = lat;
       let finalLng = lng;
-      if (locationStatus !== 'detected') {
+      // Editing only the door number or landmark keeps the pin already saved.
+      const samePlace =
+        !!original &&
+        original.lat != null &&
+        (original.line2 ?? '') === line2.trim() &&
+        original.city === city.trim() &&
+        original.pincode === pincode.trim();
+      if (locationStatus !== 'detected' && !samePlace) {
+        let found = false;
         try {
           const query = [line2, landmark, city, pincode].filter(Boolean).join(', ');
           const [hit] = await Location.geocodeAsync(query);
           if (hit) {
             finalLat = hit.latitude;
             finalLng = hit.longitude;
+            found = true;
           }
         } catch {
-          // Keep the default — still better than failing the save outright.
+          // Handled below, the same as an address that wasn't found.
+        }
+        if (!found && !pinWarned) {
+          setPinWarned(true);
+          setError(
+            "We couldn't find this address on the map, so the rider may not find you easily. If you are there now, tap \"Use my current location\". Otherwise tap save again and the rider will call you.",
+          );
+          return;
         }
       }
 
-      const created = await api.post<Address>('/addresses', {
-        label: label.trim() || undefined,
+      const body = {
+        label: label.trim(),
         line1: line1.trim(),
-        line2: line2.trim() || undefined,
-        landmark: landmark.trim() || undefined,
+        // Sent even when empty, so clearing a field while editing sticks.
+        line2: line2.trim(),
+        landmark: landmark.trim(),
         city: city.trim(),
         pincode: pincode.trim(),
         lat: finalLat,
         lng: finalLng,
         isDefault,
-      });
-      await selectAddress(created);
+      };
+      const saved = original
+        ? await api.patch<Address>(`/addresses/${original.id}`, body)
+        : await api.post<Address>('/addresses', body);
+      if (!original || selectedAddress?.id === original.id) await selectAddress(saved);
       router.canGoBack() ? router.back() : router.replace('/(tabs)');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not save address.');
@@ -129,7 +180,8 @@ export default function NewAddressScreen() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+      {id && <Stack.Screen options={{ title: 'Edit Address' }} />}
       <View style={styles.card}>
         <Text style={styles.sectionLabel}>LABEL</Text>
         <View style={styles.chipsRow}>

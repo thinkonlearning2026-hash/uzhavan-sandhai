@@ -375,7 +375,12 @@ export default function Orders() {
                 {selected.discount > 0 && (
                   <div className="flex justify-between text-gray-500">
                     <span>Discount</span>
-                    <span>-{formatPaise(selected.discount)}</span>
+                    <span>-{formatPaise(selected.discount, true)}</span>
+                  </div>
+                )}
+                {selected.negotiatedDiscount > 0 && (
+                  <div className="text-right text-xs text-gray-500">
+                    {formatPaise(selected.negotiatedDiscount, true)} of it bargained at the counter
                   </div>
                 )}
                 <div className="flex justify-between text-gray-500">

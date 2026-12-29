@@ -1,3 +1,4 @@
+import { LoginError } from './firebase-login';
 import axios, { AxiosError } from 'axios';
 
 export const API_BASE =
@@ -46,5 +47,6 @@ export function apiErrorMessage(err: unknown, fallback = 'Something went wrong')
     }
     if (err.message) return err.message;
   }
+  if (err instanceof LoginError) return err.message;
   return fallback;
 }

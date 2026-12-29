@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -47,6 +48,8 @@ export class AddressesController {
     @Body() dto: UpdateAddressDto,
   ) {
     await this.ownAddressOrThrow(user, id);
+    // "Set as default" alone is harmless; moving the address is not.
+    if (Object.entries(dto).some(([key, value]) => key !== 'isDefault' && value !== undefined)) await this.notInUseOrThrow(id);
     if (dto.isDefault) {
       await this.prisma.address.updateMany({
         where: { userId: user.id },
@@ -59,8 +62,22 @@ export class AddressesController {
   @Delete(':id')
   async remove(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     await this.ownAddressOrThrow(user, id);
+    await this.notInUseOrThrow(id);
     await this.prisma.address.delete({ where: { id } });
     return { deleted: true };
+  }
+
+  // The rider reads the address from here, so it can't change or vanish
+  // while an order is on its way to it.
+  private async notInUseOrThrow(id: string) {
+    const active = await this.prisma.order.count({
+      where: { addressId: id, status: { notIn: ['DELIVERED', 'CANCELLED'] } },
+    });
+    if (active > 0) {
+      throw new BadRequestException(
+        'An order is on its way to this address. You can change it after the delivery.',
+      );
+    }
   }
 
   private async ownAddressOrThrow(user: AuthUser, id: string) {

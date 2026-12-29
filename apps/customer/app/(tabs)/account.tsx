@@ -4,27 +4,31 @@ import {
   Text,
   TextInput,
   Pressable,
-
+  ScrollView,
+  Linking,
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../lib/auth-context';
+import { useLocationContext } from '../../lib/location-context';
 import { ApiError } from '../../lib/api';
 import { colors, fonts, radius, shadow, createStyles, useTheme, ThemeMode } from '../../constants/theme';
 import { confirmAction } from '../../lib/confirm';
 
 export default function AccountScreen() {
   useTheme();
-  const { user, logout, updateMe } = useAuth();
+  const { user, logout, updateMe, deleteAccount } = useAuth();
   const router = useRouter();
+  const { storePhone } = useLocationContext();
   const insets = useSafeAreaInsets();
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [deleteError, setDeleteError] = useState('');
 
   if (!user) {
     return (
@@ -51,12 +55,38 @@ export default function AccountScreen() {
     }
   };
 
+  const startEditing = () => {
+    setName(user.name ?? '');
+    setEmail(user.email ?? '');
+    setError('');
+    setEditing(true);
+  };
+
+  const confirmDelete = () => {
+    confirmAction(
+      'Delete account',
+      'This removes your name, phone number, saved addresses and wishlist. It cannot be undone.',
+      'Delete',
+      async () => {
+        setDeleteError('');
+        try {
+          await deleteAccount();
+        } catch (err) {
+          setDeleteError(err instanceof ApiError ? err.message : 'Could not delete your account.');
+        }
+      },
+    );
+  };
+
   const confirmLogout = () => {
     confirmAction('Log out', 'Are you sure you want to log out?', 'Log out', logout);
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      contentContainerStyle={{ paddingBottom: 120 }}
+    >
       <View style={[styles.header, { paddingTop: insets.top + 20 }]}>
         <View style={styles.avatar}>
           <Ionicons name="person" size={30} color={colors.primaryText} />
@@ -71,7 +101,7 @@ export default function AccountScreen() {
         <View style={styles.cardHeaderRow}>
           <Text style={styles.cardTitle}>Profile</Text>
           {!editing && (
-            <Pressable onPress={() => setEditing(true)}>
+            <Pressable onPress={startEditing}>
               <Text style={styles.editLink}>Edit</Text>
             </Pressable>
           )}
@@ -135,11 +165,25 @@ export default function AccountScreen() {
         <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
       </Pressable>
 
+      {storePhone && (
+        <Pressable style={styles.menuRow} onPress={() => Linking.openURL(`tel:${storePhone}`)}>
+          <Ionicons name="call-outline" size={20} color={colors.text} />
+          <Text style={styles.menuLabel}>Call the shop ({storePhone})</Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        </Pressable>
+      )}
+
       <Pressable style={styles.logoutRow} onPress={confirmLogout}>
         <Ionicons name="log-out-outline" size={20} color={colors.danger} />
         <Text style={styles.logoutLabel}>Log Out</Text>
       </Pressable>
-    </View>
+      {user.role === 'CUSTOMER' && (
+        <Pressable style={styles.deleteRow} onPress={confirmDelete}>
+          <Text style={styles.deleteLabel}>Delete my account</Text>
+        </Pressable>
+      )}
+      {!!deleteError && <Text style={[styles.error, { textAlign: 'center' }]}>{deleteError}</Text>}
+    </ScrollView>
   );
 }
 
@@ -226,6 +270,8 @@ const styles = createStyles(() => ({
   menuLabel: { flex: 1, color: colors.text, fontWeight: '600' },
   logoutRow: { flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: 'center', marginTop: 24, padding: 14 },
   logoutLabel: { color: colors.danger, fontWeight: '700' },
+  deleteRow: { alignItems: 'center', padding: 10 },
+  deleteLabel: { color: colors.textMuted, fontSize: 13, textDecorationLine: 'underline' },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, padding: 24 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 14, marginBottom: 20 },
   loginBtn: { backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: 32, paddingVertical: 12 },

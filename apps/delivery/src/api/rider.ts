@@ -1,13 +1,26 @@
 import { api } from './client';
+import { confirmFirebaseCode, sendFirebaseCode } from '../lib/firebase-login';
 import type { Delivery, User } from '../types/api';
 
-export function requestOtp(phone: string) {
+let viaFirebase = false;
+
+export async function requestOtp(phone: string): Promise<{ devCode?: string }> {
+  const { firebase } = await api.get<{ firebase: object | null }>('/auth/login-method');
+  viaFirebase = !!firebase;
+  if (firebase) {
+    await sendFirebaseCode(phone);
+    return {};
+  }
   // devCode is only ever present outside production (no real SMS provider
   // is wired in yet) — see AuthService.requestOtp.
   return api.post<{ sent: true; devCode?: string }>('/auth/otp/request', { phone });
 }
 
-export function verifyOtp(phone: string, code: string) {
+export async function verifyOtp(phone: string, code: string) {
+  if (viaFirebase) {
+    const idToken = await confirmFirebaseCode(phone, code);
+    return api.post<{ token: string; user: User }>('/auth/firebase', { idToken });
+  }
   return api.post<{ token: string; user: User }>('/auth/otp/verify', { phone, code });
 }
 
@@ -35,6 +48,17 @@ export function getMyDeliveries() {
 
 export function getMyHistory() {
   return api.get<Delivery[]>('/riders/me/history');
+}
+
+// Deliveries finished today and what was collected at the door, in paise.
+export interface TodaySummary {
+  delivered: number;
+  cash: number;
+  upi: number;
+}
+
+export function getMyToday() {
+  return api.get<TodaySummary>('/riders/me/today');
 }
 
 export function registerPushToken(pushToken: string) {

@@ -16,6 +16,7 @@ interface FormState {
   isOpen: boolean;
   freeDeliveryAboveAmount: string; // rupees in the UI
   flatDeliveryFee: string; // rupees in the UI
+  maxNegotiationPercent: string; // blank = no limit
 }
 
 function toForm(store: Store): FormState {
@@ -32,6 +33,7 @@ function toForm(store: Store): FormState {
     freeDeliveryAboveAmount:
       store.freeDeliveryAboveAmount != null ? String(store.freeDeliveryAboveAmount / 100) : '',
     flatDeliveryFee: store.flatDeliveryFee != null ? String(store.flatDeliveryFee / 100) : '',
+    maxNegotiationPercent: store.maxNegotiationPercent != null ? String(store.maxNegotiationPercent) : '',
   };
 }
 
@@ -93,6 +95,11 @@ export default function Settings() {
       setError('Address is required');
       return;
     }
+    const limit = form.maxNegotiationPercent.trim();
+    if (limit && !(Number.isInteger(Number(limit)) && Number(limit) >= 0 && Number(limit) <= 100)) {
+      setError('The bargaining limit must be a whole number from 0 to 100');
+      return;
+    }
     setSaving(true);
     setError(null);
     setSaved(false);
@@ -111,6 +118,7 @@ export default function Settings() {
           ? Math.round(Number(form.freeDeliveryAboveAmount) * 100)
           : 0,
         flatDeliveryFee: form.flatDeliveryFee ? Math.round(Number(form.flatDeliveryFee) * 100) : 0,
+        maxNegotiationPercent: limit ? Number(limit) : null,
       });
       setMainStore(res.data);
       setForm(toForm(res.data));
@@ -246,6 +254,26 @@ export default function Settings() {
               placeholder="e.g. 30"
               value={form.flatDeliveryFee}
               onChange={(e) => update('flatDeliveryFee', e.target.value)}
+            />
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          <h2 className="mb-1 text-base font-semibold text-gray-800">Bargaining at the counter</h2>
+          <p className="mb-4 text-xs text-gray-500">
+            The most a cashier can take off a bill in the POS app. Leave it empty for no limit. Admins
+            are never limited.
+          </p>
+          <div className="max-w-xs">
+            <Input
+              label="Largest reduction (%)"
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              placeholder="No limit"
+              value={form.maxNegotiationPercent}
+              onChange={(e) => update('maxNegotiationPercent', e.target.value)}
             />
           </div>
         </Card>

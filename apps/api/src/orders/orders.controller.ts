@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { Auth, AuthUser } from '../common/roles';
 import { CurrentUser } from '../common/current-user.decorator';
@@ -6,6 +6,7 @@ import {
   AssignRiderDto,
   CreateOnlineOrderDto,
   CreatePosOrderDto,
+  QuoteDto,
   UpdateOrderStatusDto,
 } from './dto';
 
@@ -18,6 +19,20 @@ export class OrdersController {
   @Post('orders')
   createOnline(@CurrentUser() user: AuthUser, @Body() dto: CreateOnlineOrderDto) {
     return this.orders.createOnline(user, dto);
+  }
+
+  // Public, like the catalogue: a shopper sees the total before logging in.
+  @Post('orders/quote')
+  @HttpCode(200)
+  quote(@Body() dto: QuoteDto) {
+    return this.orders.quote(dto);
+  }
+
+  @Auth()
+  @Post('orders/:id/cancel')
+  @HttpCode(200)
+  cancelOwn(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.orders.cancelOwn(user, id);
   }
 
   // Billed at the counter: admin, store staff, or a dedicated billing account.

@@ -10,10 +10,28 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { istDay, istRange } from '../common/ist';
 import { PrismaService } from '../prisma/prisma.service';
 import { Auth, AuthUser } from '../common/roles';
 import { CurrentUser } from '../common/current-user.decorator';
 import { CreateRiderDto, RegisterPushTokenDto, RiderOnlineDto } from './dto';
+
+// What a rider sees of a delivery. Never the OTP: the customer reads it out
+// at the door, and that is the proof the order was handed over.
+const RIDER_VIEW = {
+  omit: { otp: true },
+  include: {
+    order: {
+      include: {
+        items: true,
+        address: true,
+        customer: { select: { name: true, phone: true } },
+        store: { select: { name: true, phone: true } },
+      },
+    },
+  },
+} satisfies Prisma.DeliveryDefaultArgs;
 
 @Controller('riders')
 export class RidersController {
@@ -111,15 +129,7 @@ export class RidersController {
     const rider = await this.prisma.rider.findUniqueOrThrow({ where: { userId: user.id } });
     return this.prisma.delivery.findMany({
       where: { riderId: rider.id, order: { status: { in: ['PACKED', 'OUT_FOR_DELIVERY'] } } },
-      include: {
-        order: {
-          include: {
-            items: true,
-            address: true,
-            customer: { select: { name: true, phone: true } },
-          },
-        },
-      },
+      ...RIDER_VIEW,
     });
   }
 
@@ -132,18 +142,32 @@ export class RidersController {
     const rider = await this.prisma.rider.findUniqueOrThrow({ where: { userId: user.id } });
     return this.prisma.delivery.findMany({
       where: { riderId: rider.id, order: { status: { in: ['DELIVERED', 'CANCELLED'] } } },
-      include: {
-        order: {
-          include: {
-            items: true,
-            address: true,
-            customer: { select: { name: true, phone: true } },
-          },
-        },
-      },
+      ...RIDER_VIEW,
       orderBy: { deliveredAt: 'desc' },
       take: 50,
     });
+  }
+
+  // Today's work, and the cash the rider has to hand over to the shop.
+  @Auth('RIDER')
+  @Get('me/today')
+  async myToday(@CurrentUser() user: AuthUser) {
+    const rider = await this.prisma.rider.findUniqueOrThrow({ where: { userId: user.id } });
+    const day = istDay(new Date());
+    const done = await this.prisma.delivery.findMany({
+      where: {
+        riderId: rider.id,
+        deliveredAt: istRange(day, day),
+        order: { status: 'DELIVERED' },
+      },
+      select: {
+        order: { select: { payments: { where: { status: 'PAID' }, select: { method: true, amount: true } } } },
+      },
+    });
+    const payments = done.flatMap((d) => d.order.payments);
+    const collected = (method: string) =>
+      payments.filter((p) => p.method === method).reduce((sum, p) => sum + p.amount, 0);
+    return { delivered: done.length, cash: collected('CASH'), upi: collected('UPI_COD') };
   }
 
   // A single rider's full history for the admin's "tap a rider" detail

@@ -3,9 +3,12 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
+  IsInt,
   IsNumber,
   IsOptional,
   IsString,
+  Max,
+  Min,
   ValidateNested,
 } from 'class-validator';
 
@@ -114,6 +117,13 @@ export class UpdateStoreDto {
   @Type(() => Number)
   @IsNumber()
   flatDeliveryFee?: number;
+
+  // Most a cashier may take off a counter bill (percent); null = no limit.
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  maxNegotiationPercent?: number | null;
 
   // The traced delivery-area boundary. Send null to clear it (falls back
   // to the radius circle); when present it must have enough points to

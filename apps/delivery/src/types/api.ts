@@ -63,6 +63,7 @@ export interface Order {
   items: OrderItem[];
   address: Address | null;
   customer: { name: string | null; phone: string } | null;
+  store?: { name: string; phone: string | null };
 }
 
 export interface Delivery {
@@ -73,9 +74,7 @@ export interface Delivery {
   pickedUpAt: string | null;
   deliveredAt: string | null;
   fee: number;
-  // `otp` is present on the raw API response (Prisma returns all scalar
-  // fields by default) but the rider app must never read or display it —
-  // the customer reads the code aloud at the door. Intentionally omitted
-  // from this type so nothing in the UI can accidentally bind to it.
+  // The API never sends the delivery OTP to riders: the customer reads it
+  // aloud at the door, and that proves the handover.
   order: Order;
 }

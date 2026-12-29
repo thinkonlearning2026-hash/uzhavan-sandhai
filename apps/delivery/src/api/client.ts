@@ -7,10 +7,14 @@ import Constants from 'expo-constants';
 // - A physical device / emulator running through Expo Go can't resolve the
 //   dev machine's `localhost` — it needs the LAN IP. Expo already knows
 //   that IP (it's how Metro's bundler URL is built), so we reuse it.
+// - An installed app talks to the live shop server.
 // - `EXPO_PUBLIC_API_BASE_URL` always wins if set (apps/delivery/.env).
+const LIVE_API = 'https://api.ulavansanthai.shop/api';
+
 function resolveApiBaseUrl(): string {
   const override = process.env.EXPO_PUBLIC_API_BASE_URL;
   if (override) return override;
+  if (!__DEV__) return LIVE_API;
 
   const hostUri =
     Constants.expoConfig?.hostUri ??
@@ -38,6 +42,12 @@ export class ApiError extends Error {
 
 let authToken: string | null = null;
 
+// Set by AuthProvider: called when the server says this login has ended.
+let onSessionEnded: (() => void) | null = null;
+export function setSessionEndedHandler(handler: (() => void) | null) {
+  onSessionEnded = handler;
+}
+
 export function setAuthToken(token: string | null) {
   authToken = token;
 }
@@ -60,14 +70,21 @@ async function request<T>(
   } catch (err) {
     throw new ApiError(
       0,
-      `Could not reach the server at ${API_BASE_URL}. Check your connection and that the API is running.`,
+      'No connection. Check your internet and try again.',
     );
   }
 
   const text = await res.text();
-  const data = text ? JSON.parse(text) : undefined;
+  let data: any;
+  try {
+    data = text ? JSON.parse(text) : undefined;
+  } catch {
+    // An error page from the web server, not an answer from the API.
+    throw new ApiError(res.status || 502, 'The shop is not reachable right now. Try again shortly.');
+  }
 
   if (!res.ok) {
+    if (res.status === 401 && headers.Authorization) onSessionEnded?.();
     const message = Array.isArray(data?.message)
       ? data.message.join(', ')
       : (data?.message ?? `Request failed (${res.status})`);

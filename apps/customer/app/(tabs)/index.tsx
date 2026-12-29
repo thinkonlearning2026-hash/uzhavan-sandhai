@@ -62,7 +62,8 @@ export default function HomeScreen() {
   useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { storeId, addressLabel, addressSubLabel } = useLocationContext();
+  const { storeId, addressLabel, addressSubLabel, selectedAddress, serviceable, loading: locationLoading } =
+    useLocationContext();
   const { user } = useAuth();
   const { itemCount } = useCart();
   const { items: wishItems } = useWishlist();
@@ -243,7 +244,7 @@ export default function HomeScreen() {
           <View style={styles.searchBox}>
             <TextInput
               style={styles.searchInput}
-              placeholder='Search "coriander", "fresh milk", "atta"..'
+              placeholder='Search "coriander", "milk"...'
               placeholderTextColor={colors.textMuted}
               value={search}
               onChangeText={setSearch}
@@ -281,6 +282,13 @@ export default function HomeScreen() {
         onScroll={onScroll}
         scrollEventThrottle={16}
       >
+        {selectedAddress && !serviceable && !locationLoading && (
+          <Pressable style={styles.areaNotice} onPress={() => router.push('/address/list')}>
+            <Text style={styles.areaNoticeText}>
+              We don't deliver to this address yet. Tap to choose another one.
+            </Text>
+          </Pressable>
+        )}
         <HeroCarousel />
 
         {offer && coupon && (
@@ -365,6 +373,8 @@ export default function HomeScreen() {
 }
 
 const styles = createStyles(() => ({
+  areaNotice: { backgroundColor: colors.badgeBg, borderRadius: radius.md, margin: SIDE, marginBottom: 0, padding: 12 },
+  areaNoticeText: { color: colors.badgeText, fontSize: 13, fontWeight: '600' },
   header: {
     paddingHorizontal: SIDE,
     paddingBottom: 12,

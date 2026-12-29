@@ -13,6 +13,12 @@ export class VerifyOtpDto extends RequestOtpDto {
   code: string;
 }
 
+export class FirebaseLoginDto {
+  @IsString()
+  @Length(1, 8192)
+  idToken: string;
+}
+
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()

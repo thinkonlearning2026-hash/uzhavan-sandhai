@@ -148,6 +148,11 @@ export default function BillsHistory() {
                   </td>
                   <td className="px-3 py-3 text-right font-mono font-semibold">
                     {formatMoney(o.total)}
+                    {!!o.negotiatedDiscount && (
+                      <div className="text-xs font-normal text-amber-700">
+                        reduced by {formatMoney(o.negotiatedDiscount)}
+                      </div>
+                    )}
                   </td>
                   <td className="px-3 py-3 text-right text-sm font-semibold text-brand-dark">
                     {openLoading === o.id ? 'Loading...' : 'Reprint ->'}

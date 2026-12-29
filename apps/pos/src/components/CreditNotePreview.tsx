@@ -93,7 +93,7 @@ export default function CreditNotePreview({ ret, originalOrderNumber, onClose }:
               <div key={item.id} className="grid grid-cols-[1fr_auto_auto_auto] gap-x-1">
                 <span className="truncate">{displayNameSnapshot(item.orderItem.nameSnapshot)}</span>
                 <span className="text-right">{formatQty(item.qty)}</span>
-                <span className="text-right">{formatMoney(item.orderItem.unitPrice)}</span>
+                <span className="text-right">{formatMoney(Math.round(item.lineAmount / Number(item.qty)))}</span>
                 <span className="text-right">{formatMoney(item.lineAmount)}</span>
               </div>
             ))}

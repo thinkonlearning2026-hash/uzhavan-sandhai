@@ -1,8 +1,8 @@
-import { BadRequestException, Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Auth, AuthUser } from '../common/roles';
 import { CurrentUser } from '../common/current-user.decorator';
-import { AdjustDto } from './dto';
+import { AdjustDto, LowStockDto } from './dto';
 
 // Resolves which store an inventory action applies to: staff are locked to
 // their own store, admins may act on any store but must say which one.
@@ -50,6 +50,16 @@ export class InventoryController {
     }
 
     return rows;
+  }
+
+  @Patch('low-stock')
+  setLowStock(@Body() dto: LowStockDto, @CurrentUser() user: AuthUser) {
+    const storeId = resolveStore(user, dto.storeId);
+    return this.prisma.storeInventory.upsert({
+      where: { storeId_productId: { storeId, productId: dto.productId } },
+      update: { lowStockAt: dto.lowStockAt },
+      create: { storeId, productId: dto.productId, lowStockAt: dto.lowStockAt },
+    });
   }
 
   @Post('adjust')

@@ -1,5 +1,7 @@
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, ReactNode, useCallback } from 'react';
+import type { FirebaseOptions } from 'firebase/app';
 import { api, getToken, setToken } from '../lib/api';
+import { confirmFirebaseCode, sendFirebaseCode } from '../lib/firebase-login';
 import { User } from '../lib/types';
 
 interface AuthContextValue {
@@ -43,17 +45,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const viaFirebase = useRef(false);
+
   async function requestOtp(phone: string) {
+    const { firebase } = await api.get<{ firebase: FirebaseOptions | null }>('/auth/login-method');
+    viaFirebase.current = !!firebase;
+    if (firebase) {
+      await sendFirebaseCode(firebase, phone);
+      return {};
+    }
     const res = await api.post<{ sent: true; devCode?: string }>('/auth/otp/request', { phone }, false);
     return { devCode: res.devCode };
   }
 
   async function verifyOtp(phone: string, code: string) {
-    const res = await api.post<{ token: string; user: User }>(
-      '/auth/otp/verify',
-      { phone, code },
-      false,
-    );
+    const res = viaFirebase.current
+      ? await api.post<{ token: string; user: User }>(
+          '/auth/firebase',
+          { idToken: await confirmFirebaseCode(phone, code) },
+          false,
+        )
+      : await api.post<{ token: string; user: User }>('/auth/otp/verify', { phone, code }, false);
     setToken(res.token);
     setUser(res.user);
     return res.user;

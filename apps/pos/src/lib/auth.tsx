@@ -7,7 +7,8 @@ interface AuthContextValue {
   token: string | null;
   // Returns the dev-mode OTP code when there's no real SMS provider wired
   // in (never set in production) — see AuthService.requestOtp.
-  requestOtp: (phone: string) => Promise<{ devCode?: string }>;
+  // askAdmin means no code is sent: the admin makes one on the Staff page.
+  requestOtp: (phone: string) => Promise<{ devCode?: string; askAdmin?: boolean }>;
   verifyOtp: (phone: string, code: string) => Promise<void>;
   logout: () => void;
 }
@@ -23,6 +24,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       token,
       requestOtp: async (phone: string) => {
+        const { firebase } = await api.get<{ firebase: object | null }>('/auth/login-method');
+        if (firebase) return { askAdmin: true };
         const res = await api.post<{ sent: true; devCode?: string }>('/auth/otp/request', { phone });
         return { devCode: res.devCode };
       },

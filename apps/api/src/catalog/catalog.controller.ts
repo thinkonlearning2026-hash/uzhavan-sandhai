@@ -150,10 +150,13 @@ export class CatalogController {
   }
 
   @Get('products/:slug')
-  async getProduct(@Param('slug') slug: string) {
+  async getProduct(@Param('slug') slug: string, @Query('storeId') storeId?: string) {
     const product = await this.prisma.product.findUnique({
       where: { slug },
-      include: { variants: { where: { isActive: true } } },
+      include: {
+        variants: { where: { isActive: true } },
+        ...(storeId && { inventory: { where: { storeId } } }),
+      },
     });
 
     if (!product || !product.isActive) {
@@ -236,9 +239,13 @@ export class CatalogController {
   @Auth('ADMIN', 'STAFF')
   @Delete('products/:id')
   async deleteProduct(@Param('id') id: string) {
-    const orderCount = await this.prisma.orderItem.count({ where: { productId: id } });
+    const [orderCount, purchaseCount, wastageCount] = await Promise.all([
+      this.prisma.orderItem.count({ where: { productId: id } }),
+      this.prisma.purchase.count({ where: { productId: id } }),
+      this.prisma.wastage.count({ where: { productId: id } }),
+    ]);
 
-    if (orderCount > 0) {
+    if (orderCount + purchaseCount + wastageCount > 0) {
       const product = await this.prisma.product.update({
         where: { id },
         data: { isActive: false },

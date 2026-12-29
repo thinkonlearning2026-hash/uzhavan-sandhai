@@ -194,9 +194,60 @@ VITE_API_URL=https://api.yourdomain.com/api npm run build --workspace=@veg/web
 cp -r apps/web/dist/* /var/www/web/
 ```
 
+## Phone apps
+
+Installed copies of the customer and rider apps talk to
+`https://api.ulavansanthai.shop/api` (`LIVE_API` in `apps/customer/lib/api.ts`
+and `apps/delivery/src/api/client.ts`). Update the server **before** handing
+out new versions of the apps: the cart total, cancelling and account deletion
+need the new server.
+
+- **For the Play Store:** run `npx eas-cli build -p android --profile production`
+  inside `apps/customer` or `apps/delivery`.
+- **To build an APK on a Windows PC:** copy the repo to a short folder such as
+  `C:\ub` first. From the normal folder the build stops with `mkdir ... No such
+  file or directory`, because Windows limits how long file paths can be. Use
+  JDK 17. Then, inside the app's folder: `npx expo prebuild -p android`,
+  followed by `gradlew assembleRelease` in the new `android` folder.
+
+## Login codes by SMS (Firebase)
+
+Firebase texts and checks the codes for the website, the admin and both phone
+apps. It is off until the server has its settings, and login works as before
+until then.
+
+1. In the [Firebase console](https://console.firebase.google.com), upgrade the
+   project to the Blaze plan and set a budget alert. SMS is not free.
+2. Authentication → Sign-in method: turn on **Phone**. While there, add one
+   phone number for testing, with a fixed code. Google's app reviewers need it.
+3. Authentication → Settings: under SMS region policy allow **India** only, and
+   under Authorized domains add the website and admin domains.
+4. Project settings → General: add Android apps `com.ulavansanthai.customer`
+   and `com.ulavansanthai.delivery`, and one Web app.
+5. Give each Android app the SHA-1 and SHA-256 of the key that signs it, or no
+   codes arrive on phones. Play Store installs are signed by Google with a
+   different key, so add that one too (Play Console → App signing).
+6. Download `google-services.json` **after** step 5, put it in both
+   `apps/customer` and `apps/delivery`, and build the apps again.
+7. Update the server, admin and website, and install the new apps and POS
+   (0.3.0 or later). Older apps can't log in once Firebase is on. People who
+   are already logged in stay logged in.
+8. Last, fill in the four `FIREBASE_` values in `.env.production` from the Web
+   app's config and start the API again:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+   ```
+
+Try one login on the website before logging out of the admin. If it fails,
+clear `FIREBASE_PROJECT_ID` and run the same command to go back.
+
+**POS:** no SMS. The admin opens Staff → POS login code and reads it to the
+cashier. It works once, for 15 minutes.
+
 ## Known gaps (not blockers, but worth knowing)
 
-- **SMS OTP isn't wired to a real provider yet** — logins won't receive a real text message until that's added (see `apps/api/src/auth/auth.service.ts`).
+- **Login codes by SMS** need the Firebase setup below. Until then, set `SHOW_OTP_IN_RESPONSE` with care: while it is `true`, anyone can log in as any number.
 - **Razorpay** is intentionally left blank — cash/COD/counter payments work fine without it.
 - **Push notifications** need a Firebase project (Android) and Apple Developer account (iOS) plus an EAS build — separate from this VPS deployment.
 - Uploaded photos are stored on the VPS's local disk (via the `uploads` Docker volume) — back it up along with the database if you ever care about those images surviving a VPS rebuild.

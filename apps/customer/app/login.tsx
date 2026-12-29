@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -34,6 +34,14 @@ export default function LoginScreen() {
   // see AuthService.requestOtp.
   const [devCode, setDevCode] = useState<string | null>(null);
 
+  // The server allows one code every 30 seconds.
+  const [wait, setWait] = useState(0);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
   const sendOtp = async () => {
     setError('');
     if (!PHONE_REGEX.test(phone)) {
@@ -44,6 +52,7 @@ export default function LoginScreen() {
     try {
       const { devCode: dc } = await requestOtp(phone);
       setStep('otp');
+      setWait(30);
       if (dc) {
         setDevCode(dc);
         setCode(dc);
@@ -150,8 +159,15 @@ export default function LoginScreen() {
                   <Text style={styles.ctaText}>Verify &amp; Continue</Text>
                 )}
               </Pressable>
+              <Pressable onPress={sendOtp} disabled={wait > 0 || loading} style={{ marginTop: 14 }}>
+                <Text style={[styles.changeNumber, wait > 0 && { opacity: 0.5 }]}>
+                  {wait > 0 ? `Resend code in ${wait}s` : 'Resend code'}
+                </Text>
+              </Pressable>
               <Pressable
                 onPress={() => {
+                  setCode('');
+                  setError('');
                   setStep('phone');
                   setDevCode(null);
                 }}

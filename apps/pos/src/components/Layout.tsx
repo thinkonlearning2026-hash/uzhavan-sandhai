@@ -3,11 +3,11 @@ import { useAuth } from '../lib/auth';
 import { useStore } from '../lib/store';
 
 const NAV_ITEMS = [
-  { to: '/billing', label: 'Billing', key: 'F1' },
-  { to: '/bills', label: 'Bills History', key: 'F2' },
-  { to: '/returns', label: 'Returns', key: 'F3' },
-  { to: '/shift', label: 'My Shift', key: 'F4' },
-  { to: '/settings', label: 'Settings', key: 'F5' },
+  { to: '/billing', label: 'Billing' },
+  { to: '/bills', label: 'Bills History' },
+  { to: '/returns', label: 'Returns' },
+  { to: '/shift', label: 'My Shift' },
+  { to: '/settings', label: 'Settings' },
 ];
 
 export default function Layout() {
@@ -36,8 +36,7 @@ export default function Layout() {
                 }`
               }
             >
-              <span>{item.label}</span>
-              <span className="text-xs font-normal opacity-70">[{item.key}]</span>
+              {item.label}
             </NavLink>
           ))}
         </nav>

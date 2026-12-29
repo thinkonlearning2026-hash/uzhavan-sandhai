@@ -19,6 +19,7 @@ import { ReturnsModule } from './returns/returns.module';
 import { ShiftsModule } from './shifts/shifts.module';
 import { StaffModule } from './staff/staff.module';
 import { ReportsModule } from './reports/reports.module';
+import { SalesModule } from './sales/sales.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { BannersModule } from './banners/banners.module';
 import { BroadcastsModule } from './broadcasts/broadcasts.module';
@@ -49,6 +50,7 @@ import { BroadcastsModule } from './broadcasts/broadcasts.module';
     ShiftsModule,
     StaffModule,
     ReportsModule,
+    SalesModule,
     UploadsModule,
     BannersModule,
     BroadcastsModule,

@@ -17,6 +17,8 @@ export default function Login() {
   // Only ever set outside production, when there's no real SMS provider —
   // see AuthService.requestOtp.
   const [devCode, setDevCode] = useState<string | null>(null);
+  // With SMS login on, the counter uses a code the admin gives out instead.
+  const [fromAdmin, setFromAdmin] = useState(false);
 
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
@@ -27,7 +29,8 @@ export default function Login() {
     }
     setBusy(true);
     try {
-      const { devCode: dc } = await requestOtp(phone);
+      const { devCode: dc, askAdmin } = await requestOtp(phone);
+      setFromAdmin(!!askAdmin);
       setStep('otp');
       if (dc) {
         setDevCode(dc);
@@ -86,11 +89,8 @@ export default function Login() {
               disabled={busy}
               className="w-full rounded bg-brand py-3 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-60"
             >
-              {busy ? 'Sending OTP...' : 'Send OTP'}
+              {busy ? 'Please wait...' : 'Continue'}
             </button>
-            <p className="text-center text-xs text-slate-400">
-              Dev: use 9999999999. No SMS is connected — the code will be shown on the next screen.
-            </p>
           </form>
         )}
 
@@ -98,8 +98,14 @@ export default function Login() {
           <form onSubmit={handleVerifyOtp} className="space-y-4">
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-700">
-                Enter the 6-digit OTP sent to {phone}
+                {fromAdmin ? `Enter the login code for ${phone}` : `Enter the 6-digit OTP sent to ${phone}`}
               </label>
+              {fromAdmin && (
+                <p className="mb-2 rounded bg-brand/10 px-3 py-2 text-xs font-semibold text-brand-dark">
+                  Ask the admin for it: Admin → Staff → POS login code. It works once, for 15
+                  minutes.
+                </p>
+              )}
               {devCode && (
                 <p className="mb-2 rounded bg-brand/10 px-3 py-2 text-xs font-semibold text-brand-dark">
                   No SMS service connected yet — your code ({devCode}) has been filled in below.

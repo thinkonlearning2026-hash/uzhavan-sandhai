@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useRef, useState, useCallback } from 'react';
+import type { FirebaseOptions } from 'firebase/app';
 import { api } from './api';
+import { confirmFirebaseCode, sendFirebaseCode } from './firebase-login';
 
 export type Role = 'CUSTOMER' | 'ADMIN' | 'STAFF' | 'RIDER' | 'BILLING';
 
@@ -32,13 +34,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return raw ? JSON.parse(raw) : null;
   });
 
+  const viaFirebase = useRef(false);
+
   const requestOtp = useCallback(async (phone: string) => {
+    const method = await api.get<{ firebase: FirebaseOptions | null }>('/auth/login-method');
+    viaFirebase.current = !!method.data.firebase;
+    if (method.data.firebase) {
+      await sendFirebaseCode(method.data.firebase, phone);
+      return {};
+    }
     const res = await api.post<{ sent: true; devCode?: string }>('/auth/otp/request', { phone });
     return { devCode: res.data.devCode };
   }, []);
 
   const verifyOtp = useCallback(async (phone: string, code: string) => {
-    const res = await api.post('/auth/otp/verify', { phone, code });
+    const res = viaFirebase.current
+      ? await api.post('/auth/firebase', { idToken: await confirmFirebaseCode(phone, code) })
+      : await api.post('/auth/otp/verify', { phone, code });
     const { token: t, user: u } = res.data;
     localStorage.setItem('fb_admin_token', t);
     localStorage.setItem('fb_admin_user', JSON.stringify(u));

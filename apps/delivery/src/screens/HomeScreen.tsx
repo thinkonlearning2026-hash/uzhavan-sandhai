@@ -16,7 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../components/Card';
 import { Badge } from '../components/Badge';
 import { useAuth } from '../context/AuthContext';
-import { getMyDeliveries, getMyRiderStatus, setOnline } from '../api/rider';
+import { getMyDeliveries, getMyRiderStatus, getMyToday, setOnline, type TodaySummary } from '../api/rider';
+import { startTracking, stopTracking } from '../lib/tracking';
 import { ApiError } from '../api/client';
 import type { Delivery } from '../types/api';
 import type { HomeStackParamList } from '../types/navigation';
@@ -24,7 +25,6 @@ import { colors, spacing, typography } from '../theme/theme';
 import { formatMoney } from '../utils/format';
 
 const POLL_INTERVAL_MS = 20000;
-const LOCATION_PING_INTERVAL_MS = 25000;
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'HomeList'>;
 
@@ -36,10 +36,13 @@ export default function HomeScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [today, setToday] = useState<TodaySummary | null>(null);
+  const [noLocation, setNoLocation] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const loadDeliveries = useCallback(async (opts?: { silent?: boolean }) => {
     if (!opts?.silent) setError(null);
+    getMyToday().then(setToday).catch(() => {});
     try {
       const data = await getMyDeliveries();
       setDeliveries(data);
@@ -90,6 +93,7 @@ export default function HomeScreen({ navigation }: Props) {
     setTogglingOnline(true);
     try {
       const { lat, lng } = next ? await getFix() : {};
+      if (!next) await stopTracking().catch(() => {});
       await setOnline({ online: next, lat, lng });
       setIsOnline(next);
       if (next) loadDeliveries();
@@ -101,18 +105,12 @@ export default function HomeScreen({ navigation }: Props) {
   };
 
   // Keep the rider's position fresh while they're online, so a customer
-  // watching their delivery sees roughly where the rider actually is right
-  // now instead of wherever they were when they first tapped "online" this
-  // morning. Silent — a failed ping just means the next one tries again.
+  // watching their delivery sees where the rider actually is. See tracking.ts.
   useEffect(() => {
     if (!online) return;
-    const ping = async () => {
-      const { lat, lng } = await getFix();
-      if (lat == null || lng == null) return;
-      setOnline({ online: true, lat, lng }).catch(() => {});
-    };
-    const interval = setInterval(ping, LOCATION_PING_INTERVAL_MS);
-    return () => clearInterval(interval);
+    startTracking()
+      .then((allowed) => setNoLocation(!allowed))
+      .catch(() => setNoLocation(true));
   }, [online]);
 
   const onRefresh = () => {
@@ -155,7 +153,21 @@ export default function HomeScreen({ navigation }: Props) {
             ? "You'll receive deliveries assigned to you below."
             : 'Go online to start receiving deliveries.'}
         </Text>
+        {online && noLocation && (
+          <Text style={styles.locationWarning}>
+            Location is off, so customers can't see you coming. Allow location for this app in your
+            phone's settings.
+          </Text>
+        )}
       </Card>
+
+      {today && (
+        <View style={styles.todayRow}>
+          <TodayBox label="Delivered today" value={String(today.delivered)} />
+          <TodayBox label="Cash to hand over" value={formatMoney(today.cash)} />
+          <TodayBox label="Paid by UPI" value={formatMoney(today.upi)} />
+        </View>
+      )}
 
       <Text style={[typography.h3, styles.sectionTitle]}>Your deliveries</Text>
 
@@ -195,7 +207,11 @@ export default function HomeScreen({ navigation }: Props) {
               </Text>
               <View style={styles.deliveryFooter}>
                 <Text style={styles.itemCount}>{item.order.items.length} items</Text>
-                <Text style={typography.bodyBold}>{formatMoney(item.order.total)}</Text>
+                <Text style={typography.bodyBold}>
+                  {item.order.paymentMethod === 'COD'
+                    ? `Collect ${formatMoney(item.order.total)}`
+                    : 'Already paid'}
+                </Text>
               </View>
             </Card>
           </Pressable>
@@ -205,7 +221,23 @@ export default function HomeScreen({ navigation }: Props) {
   );
 }
 
+function TodayBox({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.todayBox}>
+      <Text style={styles.todayValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      <Text style={styles.todayLabel}>{label}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  locationWarning: { color: colors.danger, fontSize: 13, marginTop: spacing.sm },
+  todayRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
+  todayBox: { flex: 1, backgroundColor: colors.card, borderRadius: 14, padding: 10, alignItems: 'center' },
+  todayValue: { fontSize: 18, fontWeight: '800', color: colors.text },
+  todayLabel: { fontSize: 11, color: colors.textMuted, textAlign: 'center', marginTop: 2 },
   screen: { flex: 1, backgroundColor: colors.bg, padding: spacing.lg },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: spacing.md },
   brandIcon: { width: 26, height: 26, borderRadius: 6 },

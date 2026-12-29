@@ -1,5 +1,5 @@
 import { CategoryTabs } from '../../components/CategoryTabs';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, Pressable, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,9 @@ import { ImagePlaceholder } from '../../components/ImagePlaceholder';
 import { QtyStepper } from '../../components/QtyStepper';
 import { FreeDeliveryBanner } from '../../components/FreeDeliveryBanner';
 import { WeightPickerModal } from '../../components/WeightPickerModal';
+import { BillSummary } from '../../components/BillSummary';
+import { useLocationContext } from '../../lib/location-context';
+import { useQuote } from '../../lib/use-quote';
 import { useCartCoupon } from '../../lib/coupon-context';
 
 export default function CartScreen() {
@@ -22,13 +25,19 @@ export default function CartScreen() {
   const insets = useSafeAreaInsets();
   const { couponCode, setCouponCode } = useCartCoupon();
   const [codeDraft, setCodeDraft] = useState(couponCode);
+  const { storeId, serviceable, loading: locationLoading } = useLocationContext();
+  const { quote, error: quoteError, refresh } = useQuote(storeId, couponCode);
+  const unavailable = new Set(quote?.items.filter((i) => !i.available).map((i) => i.variantId));
+  // A placed order uses the coupon up, so empty the box along with it.
+  useEffect(() => setCodeDraft(couponCode), [couponCode]);
+  const draft = codeDraft.trim().toUpperCase();
   const [editingVariantId, setEditingVariantId] = useState<string | null>(null);
   const editingLine = lines.find((l) => l.variantId === editingVariantId) ?? null;
 
   const savings = mrpTotal - subtotal;
 
   const goCheckout = () => {
-    setCouponCode(codeDraft.trim().toUpperCase());
+    setCouponCode(draft);
     if (!user) {
       router.push({ pathname: '/login', params: { returnTo: '/checkout' } });
     } else {
@@ -81,6 +90,9 @@ export default function CartScreen() {
               <Text style={styles.lineVariant}>
                 {item.isWeighed ? formatWeighedQty(item.qty, item.unitQty) : item.variantLabel}
               </Text>
+              {unavailable.has(item.variantId) && (
+                <Text style={styles.lineProblem}>Not enough stock. Reduce or remove it.</Text>
+              )}
               <View style={styles.linePriceRow}>
                 <Text style={styles.linePrice}>
                   {item.isWeighed
@@ -126,25 +138,35 @@ export default function CartScreen() {
                 autoCapitalize="characters"
                 value={codeDraft}
                 onChangeText={setCodeDraft}
+                onSubmitEditing={() => setCouponCode(draft)}
               />
+              {draft !== '' && draft === couponCode ? (
+                <Pressable onPress={() => setCouponCode('')} hitSlop={8}>
+                  <Text style={styles.changeBtnText}>Remove</Text>
+                </Pressable>
+              ) : (
+                <Pressable onPress={() => setCouponCode(draft)} disabled={!draft} hitSlop={8}>
+                  <Text style={[styles.changeBtnText, !draft && { opacity: 0.4 }]}>Apply</Text>
+                </Pressable>
+              )}
             </View>
+            {couponCode !== '' && quote && (
+              <Text style={[styles.couponNote, quote.couponError ? { color: colors.danger } : null]}>
+                {quote.couponError ?? `${couponCode} applied. You save ${formatPaise(quote.discount)}.`}
+              </Text>
+            )}
             <View style={styles.billCard}>
               <Text style={styles.billTitle}>Bill Details</Text>
-              <View style={styles.billRow}>
-                <Text style={styles.billLabel}>Item Total</Text>
-                <Text style={styles.billValue}>{formatPaise(subtotal)}</Text>
-              </View>
-              {savings > 0 && (
-                <View style={styles.billRow}>
-                  <Text style={styles.billLabel}>Total Savings</Text>
-                  <Text style={[styles.billValue, { color: colors.primaryText }]}>
-                    −{formatPaise(savings)}
-                  </Text>
-                </View>
+              {!locationLoading && !serviceable ? (
+                <Text style={styles.billNote}>
+                  We don't deliver to the selected address. Choose another one at checkout.
+                </Text>
+              ) : (
+                <BillSummary quote={quote} subtotal={subtotal} error={quoteError} onRetry={refresh} />
               )}
-              <Text style={styles.billNote}>
-                Delivery fee and any coupon discount are calculated at checkout.
-              </Text>
+              {savings > 0 && (
+                <Text style={styles.billNote}>You save {formatPaise(savings)} on MRP.</Text>
+              )}
             </View>
           </>
         }
@@ -152,8 +174,8 @@ export default function CartScreen() {
 
       <View style={styles.footer}>
         <View>
-          <Text style={styles.footerPrice}>{formatPaise(subtotal)}</Text>
-          <Text style={styles.footerSub}>+ delivery &amp; taxes at checkout</Text>
+          <Text style={styles.footerPrice}>{formatPaise(quote?.total ?? subtotal)}</Text>
+          <Text style={styles.footerSub}>{quote ? 'Including delivery' : 'Before delivery fee'}</Text>
         </View>
         <Pressable style={styles.checkoutBtn} onPress={goCheckout}>
           <Text style={styles.checkoutBtnText}>Proceed to Checkout</Text>
@@ -216,6 +238,8 @@ const styles = createStyles(() => ({
     borderStyle: 'dashed',
   },
   couponInput: { flex: 1, color: colors.text },
+  couponNote: { color: colors.primaryText, fontSize: 12, marginTop: 8, marginLeft: 4 },
+  lineProblem: { color: colors.danger, fontSize: 11, marginTop: 2 },
   billCard: {
     backgroundColor: colors.card,
     borderRadius: radius.md,
@@ -224,9 +248,6 @@ const styles = createStyles(() => ({
     ...shadow,
   },
   billTitle: { fontWeight: '700', color: colors.text, marginBottom: 8 },
-  billRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  billLabel: { color: colors.textMuted, fontSize: 13 },
-  billValue: { color: colors.text, fontSize: 13, fontWeight: '600' },
   billNote: { color: colors.textMuted, fontSize: 11, marginTop: 4 },
   footer: {
     position: 'absolute',

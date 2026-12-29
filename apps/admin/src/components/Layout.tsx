@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   Bell,
   Bike,
+  Calculator,
   ChevronDown,
   Image,
   IndianRupee,
@@ -22,6 +23,7 @@ import { selectStore, useMainStore, useStores } from '../lib/useStore';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', Icon: LayoutDashboard, end: true },
+  { to: '/sales', label: 'Sales Management', Icon: Calculator },
   { to: '/orders', label: 'Orders', Icon: Receipt },
   { to: '/products', label: 'Products', Icon: ShoppingBasket },
   { to: '/daily-prices', label: 'Daily Prices', Icon: IndianRupee },
@@ -87,7 +89,7 @@ export default function Layout() {
           </div>
         </div>
 
-        <nav className="mt-2 flex-1 space-y-1 px-3">
+        <nav className="mt-2 flex-1 space-y-1 overflow-y-auto px-3">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}

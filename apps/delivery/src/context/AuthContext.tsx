@@ -1,11 +1,14 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { setAuthToken } from '../api/client';
-import { getMe, updateMe, verifyOtp } from '../api/rider';
+import { ApiError, setAuthToken, setSessionEndedHandler } from '../api/client';
+import { getMe, registerPushToken, setOnline, updateMe, verifyOtp } from '../api/rider';
+import { stopTracking, TOKEN_KEY } from '../lib/tracking';
 import { registerForPushNotifications } from '../lib/push';
 import type { User } from '../types/api';
 
-const TOKEN_KEY = 'fb_rider_token';
+// The last known profile, so opening the app without a connection doesn't
+// log the rider out mid-delivery.
+const USER_KEY = 'fb_rider_user';
 
 interface AuthContextValue {
   user: User | null;
@@ -24,20 +27,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Clears this phone's login without asking the server anything.
+  const endSession = async () => {
+    await stopTracking().catch(() => {});
+    await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
+    setAuthToken(null);
+    setToken(null);
+    setUser(null);
+  };
+
+  useEffect(() => {
+    setSessionEndedHandler(() => {
+      endSession();
+    });
+    return () => setSessionEndedHandler(null);
+  }, []);
+
+  useEffect(() => {
+    if (user) AsyncStorage.setItem(USER_KEY, JSON.stringify(user)).catch(() => {});
+  }, [user]);
+
   useEffect(() => {
     (async () => {
       try {
         const stored = await AsyncStorage.getItem(TOKEN_KEY);
         if (stored) {
           setAuthToken(stored);
-          const me = await getMe();
           setToken(stored);
-          setUser(me);
+          setUser(await getMe());
         }
-      } catch {
-        // Stored token is stale/invalid — fall back to the login screen.
-        await AsyncStorage.removeItem(TOKEN_KEY);
-        setAuthToken(null);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          await endSession();
+        } else {
+          const saved = await AsyncStorage.getItem(USER_KEY);
+          if (saved) setUser(JSON.parse(saved));
+        }
       } finally {
         setLoading(false);
       }
@@ -48,7 +73,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // way, once we know who's logged in, register this device for push
   // notifications so a new-delivery assignment can actually reach them.
   useEffect(() => {
-    if (user) registerForPushNotifications();
+    if (user?.role === 'RIDER') registerForPushNotifications();
   }, [user?.id]);
 
   const loginWithOtp = async (phone: string, code: string) => {
@@ -61,10 +86,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    await AsyncStorage.removeItem(TOKEN_KEY);
-    setAuthToken(null);
-    setToken(null);
-    setUser(null);
+    // Go offline first, or new orders keep being given to someone who has
+    // gone home. Logging out still works without a connection.
+    await stopTracking().catch(() => {});
+    if (user?.role === 'RIDER') {
+      await Promise.allSettled([setOnline({ online: false }), registerPushToken('')]);
+    }
+    await endSession();
   };
 
   const refreshMe = async () => {

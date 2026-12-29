@@ -143,6 +143,12 @@ export default function ReceiptPreview({ order, onClose }: Props) {
             <div className="my-3 border-t border-dashed border-black" />
 
             {order.discount > 0 && (
+              <div className="flex justify-between gap-2">
+                <span>பில் தொகை</span>
+                <span>ரூ. {formatMoney(order.subtotal)}</span>
+              </div>
+            )}
+            {order.discount > 0 && (
               <div className="flex justify-between gap-2 [&>span:last-child]:min-w-0 [&>span:last-child]:break-words [&>span:last-child]:text-right">
                 <span>தள்ளுபடி</span>
                 <span>-ரூ. {formatMoney(order.discount)}</span>

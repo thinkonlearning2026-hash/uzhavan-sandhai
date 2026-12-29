@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api, apiErrorMessage } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { useMainStore } from '../lib/useStore';
 import { StaffMember, StaffRole } from '../lib/types';
 import {
@@ -28,6 +29,9 @@ type ActivityRange = 'today' | 'week';
 
 export default function Staff() {
   const { store } = useMainStore();
+  const { user } = useAuth();
+  const [posCode, setPosCode] = useState<{ phone: string; code: string } | null>(null);
+  const [makingCode, setMakingCode] = useState(false);
   const [staff, setStaff] = useState<StaffMember[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -117,6 +121,19 @@ export default function Staff() {
     }
   }
 
+  async function makePosCode(id: string) {
+    setMakingCode(true);
+    setError(null);
+    try {
+      const res = await api.post<{ phone: string; code: string }>(`/staff/${id}/login-code`);
+      setPosCode(res.data);
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to make a login code'));
+    } finally {
+      setMakingCode(false);
+    }
+  }
+
   async function toggleActive(member: StaffMember) {
     setTogglingId(member.id);
     setError(null);
@@ -135,7 +152,16 @@ export default function Staff() {
       <PageHeader
         title="Staff"
         subtitle="Counter and back-office accounts for this store"
-        actions={<Button onClick={() => setFormOpen(true)}>+ Add Staff</Button>}
+        actions={
+          <div className="flex gap-2">
+            {user && (
+              <Button variant="secondary" disabled={makingCode} onClick={() => makePosCode(user.id)}>
+                My POS login code
+              </Button>
+            )}
+            <Button onClick={() => setFormOpen(true)}>+ Add Staff</Button>
+          </div>
+        }
       />
 
       {error && (
@@ -247,7 +273,17 @@ export default function Staff() {
                         {m.isActive ? 'Active' : 'Inactive'}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                      {m.isActive && (
+                        <Button
+                          variant="secondary"
+                          className="mr-2 px-3 py-1.5 text-xs"
+                          disabled={makingCode}
+                          onClick={() => makePosCode(m.id)}
+                        >
+                          POS login code
+                        </Button>
+                      )}
                       <Button
                         variant="secondary"
                         className="px-3 py-1.5 text-xs"
@@ -264,6 +300,18 @@ export default function Staff() {
           </div>
         )}
       </Card>
+
+      <Modal open={!!posCode} onClose={() => setPosCode(null)} title="POS login code">
+        <p className="text-sm text-gray-600">
+          In the POS, enter the phone number <b>{posCode?.phone}</b> and then this code:
+        </p>
+        <p className="my-5 text-center text-4xl font-bold tracking-[0.3em] text-gray-900">
+          {posCode?.code}
+        </p>
+        <p className="text-xs text-gray-500">
+          It works once, for 15 minutes. Give it only to this person. They stay logged in for 30 days.
+        </p>
+      </Modal>
 
       <Modal open={formOpen} onClose={() => setFormOpen(false)} title="Add Staff">
         <div className="space-y-4">

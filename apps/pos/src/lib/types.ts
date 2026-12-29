@@ -96,7 +96,8 @@ export interface Order {
   addressId: string | null;
   status: OrderStatus;
   subtotal: number;
-  discount: number;
+  discount: number; // includes negotiatedDiscount
+  negotiatedDiscount?: number; // absent from servers older than v0.2
   deliveryFee: number;
   tax: number;
   total: number;
@@ -120,6 +121,8 @@ export interface CreatePosOrderResponse {
 // that line has already been returned, so the UI can cap the qty input.
 export interface ReturnableOrderItem extends OrderItem {
   alreadyReturnedQty: number;
+  // What was really paid for the line, after any bill discount.
+  netAmount?: number;
 }
 
 // The shape returned by GET /returns/lookup/:number: an Order whose items

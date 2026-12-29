@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/roles';
+import { netLineAmounts } from '../common/net-lines';
 import { CreateReturnDto } from './dto';
 
 @Injectable()
@@ -35,6 +36,9 @@ export class ReturnsService {
             );
           }
 
+          // Refund what was actually paid for each line, i.e. after any
+          // coupon or negotiated discount — not its shelf price.
+          const netAmounts = netLineAmounts(order);
           let refundAmount = 0;
           const itemsToCreate: Prisma.ReturnItemCreateWithoutReturnInput[] = [];
 
@@ -51,8 +55,14 @@ export class ReturnsService {
               );
             }
 
-            const lineAmount = Math.round(orderItem.unitPrice * line.qty);
+            // Worked out cumulatively, so returning a line in several goes
+            // adds up to exactly what was paid for it.
+            const paid = netAmounts.get(orderItem.id) ?? 0;
+            const lineAmount =
+              Math.round((paid * Math.min(returnedSoFar + line.qty, soldQty)) / soldQty) -
+              Math.round((paid * returnedSoFar) / soldQty);
             refundAmount += lineAmount;
+            alreadyReturned.set(orderItem.id, returnedSoFar + line.qty);
 
             itemsToCreate.push({
               orderItem: { connect: { id: orderItem.id } },
@@ -162,11 +172,13 @@ export class ReturnsService {
       returnedByItem.set(ri.orderItemId, (returnedByItem.get(ri.orderItemId) ?? 0) + ri.qty.toNumber());
     }
 
+    const netAmounts = netLineAmounts(order);
     return {
       ...order,
       items: order.items.map((item) => ({
         ...item,
         alreadyReturnedQty: returnedByItem.get(item.id) ?? 0,
+        netAmount: netAmounts.get(item.id) ?? item.lineTotal,
       })),
     };
   }

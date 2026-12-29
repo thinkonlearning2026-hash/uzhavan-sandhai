@@ -147,6 +147,7 @@ export interface Order {
   items?: OrderItemRow[];
   delivery?: Delivery | null;
   address?: Address | null;
+  store?: { name: string; phone: string | null };
 }
 
 export interface CartLine {

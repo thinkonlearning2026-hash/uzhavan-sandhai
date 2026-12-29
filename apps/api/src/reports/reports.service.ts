@@ -1,6 +1,8 @@
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/roles';
+import { istDay } from '../common/ist';
+import { netLineAmounts } from '../common/net-lines';
 
 @Injectable()
 export class ReportsService {
@@ -35,14 +37,16 @@ export class ReportsService {
     const productTotals = new Map<string, { qty: number; amount: number }>();
     let gstCollected = 0;
     for (const order of orders) {
+      const net = netLineAmounts(order);
       for (const item of order.items) {
+        const paid = net.get(item.id) ?? 0;
         const qty = item.qty.toNumber();
         const gstPercent = item.gstPercent.toNumber();
-        gstCollected += item.lineTotal - item.lineTotal / (1 + gstPercent / 100);
+        gstCollected += paid - paid / (1 + gstPercent / 100);
 
         const existing = productTotals.get(item.nameSnapshot) ?? { qty: 0, amount: 0 };
         existing.qty += qty;
-        existing.amount += item.lineTotal;
+        existing.amount += paid;
         productTotals.set(item.nameSnapshot, existing);
       }
     }
@@ -53,7 +57,7 @@ export class ReportsService {
 
     const byDay = new Map<string, { amount: number; orders: number }>();
     for (const order of orders) {
-      const day = order.placedAt.toISOString().slice(0, 10);
+      const day = istDay(order.placedAt);
       const existing = byDay.get(day) ?? { amount: 0, orders: 0 };
       existing.amount += order.total;
       existing.orders += 1;
@@ -102,10 +106,12 @@ export class ReportsService {
 
     const byGstRate = new Map<string, { taxable: number; tax: number }>();
     for (const order of orders) {
+      const net = netLineAmounts(order);
       for (const item of order.items) {
+        const paid = net.get(item.id) ?? 0;
         const rate = item.gstPercent.toNumber();
-        const taxable = item.lineTotal / (1 + rate / 100);
-        const tax = item.lineTotal - taxable;
+        const taxable = paid / (1 + rate / 100);
+        const tax = paid - taxable;
         const key = rate.toString();
         const existing = byGstRate.get(key) ?? { taxable: 0, tax: 0 };
         existing.taxable += taxable;
@@ -182,10 +188,7 @@ export class ReportsService {
       row.qty += item.baseQty.toNumber();
       row.amount += item.lineTotal;
       row.orders.add(item.orderId);
-      // Bucket by the server's local calendar day, the same zone the
-      // from/to range strings are interpreted in.
-      const d = item.order.placedAt;
-      const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const day = istDay(item.order.placedAt);
       row.daily.set(day, (row.daily.get(day) ?? 0) + item.baseQty.toNumber());
       rows.set(item.productId, row);
     }

@@ -13,6 +13,7 @@ import Riders from './pages/Riders';
 import Coupons from './pages/Coupons';
 import Banners from './pages/Banners';
 import Notifications from './pages/Notifications';
+import SalesManagement from './pages/SalesManagement';
 import Reports from './pages/Reports';
 import Staff from './pages/Staff';
 import Stores from './pages/Stores';
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="coupons" element={<Coupons />} />
         <Route path="banners" element={<Banners />} />
         <Route path="notifications" element={<Notifications />} />
+        <Route path="sales" element={<SalesManagement />} />
         <Route path="reports" element={<Reports />} />
         <Route path="staff" element={<Staff />} />
         <Route path="stores" element={<Stores />} />

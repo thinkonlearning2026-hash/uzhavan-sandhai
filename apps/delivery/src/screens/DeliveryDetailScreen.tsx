@@ -152,8 +152,8 @@ export default function DeliveryDetailScreen({ route, navigation }: Props) {
         <Text style={typography.h3}>Order items ({order.items.length})</Text>
         {order.items.map((item) => (
           <View key={item.id} style={styles.itemRow}>
-            <Text style={styles.itemName} numberOfLines={1}>
-              {item.nameSnapshot} x{formatQty(item.qty)}
+            <Text style={styles.itemName}>
+              {formatQty(item.qty)} × {item.nameSnapshot}
             </Text>
             <Text style={typography.bodyBold}>{formatMoney(item.lineTotal)}</Text>
           </View>
@@ -162,11 +162,20 @@ export default function DeliveryDetailScreen({ route, navigation }: Props) {
           <Text style={typography.h3}>Total</Text>
           <Text style={typography.h3}>{formatMoney(order.total)}</Text>
         </View>
-        <Badge
-          label={order.paymentMethod === 'COD' ? 'Cash on delivery' : order.paymentMethod}
-          tone="muted"
-        />
       </Card>
+
+      <View style={[styles.collect, !isCod && styles.collectPaid]}>
+        <Text style={styles.collectLabel}>{isCod ? 'Collect from customer' : 'Already paid online'}</Text>
+        <Text style={styles.collectAmount}>{isCod ? formatMoney(order.total) : 'Collect nothing'}</Text>
+      </View>
+
+      {order.store?.phone && (
+        <Button
+          title="Call the shop"
+          variant="outline"
+          onPress={() => Linking.openURL(`tel:${order.store!.phone}`)}
+        />
+      )}
 
       {error && <Text style={styles.error}>{error}</Text>}
 
@@ -233,6 +242,10 @@ export default function DeliveryDetailScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  collect: { backgroundColor: colors.accentLight, borderRadius: radius.md, padding: spacing.md, alignItems: 'center' },
+  collectPaid: { backgroundColor: colors.primaryLight },
+  collectLabel: { ...typography.small, color: colors.text },
+  collectAmount: { ...typography.h1 },
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xl },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

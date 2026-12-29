@@ -90,9 +90,6 @@ export function LoginPage() {
             >
               {loading ? 'Sending…' : 'Send OTP'}
             </button>
-            <p className="text-xs text-gray-400 text-center mt-1">
-              No SMS service is connected in this dev build — the code will be shown on the next screen.
-            </p>
           </form>
         ) : (
           <form onSubmit={handleVerify} className="flex flex-col gap-3">

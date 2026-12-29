@@ -10,7 +10,7 @@ export default function PrivacyScreen() {
   useTheme();
   return (
     <LegalDocument
-        updatedLabel="Last updated: 19 October 2026"
+        updatedLabel="Last updated: 25 December 2026"
         sections={[
           {
             heading: '1. What we collect',
@@ -26,7 +26,7 @@ export default function PrivacyScreen() {
           },
           {
             heading: '4. Who we share it with',
-            body: 'Delivery riders see your name, phone number and address so they can complete your delivery. Payment details for online payments are handled by our payment gateway provider, not stored by us.',
+            body: 'Delivery riders see your name, phone number and address so they can complete your delivery. Google (Firebase) receives your phone number to send your login code by SMS. Payment details for online payments are handled by our payment gateway provider, not stored by us.',
           },
           {
             heading: '5. Data storage and security',
@@ -34,7 +34,7 @@ export default function PrivacyScreen() {
           },
           {
             heading: '6. Your choices',
-            body: 'You can update your name and email in the app, remove saved addresses, and request deletion of your account and data by contacting the store directly.',
+            body: 'You can update your name and email in the app, remove saved addresses, and delete your account from the Account page. Past bills are kept for the shop’s accounts, without your name or phone number.',
           },
           {
             heading: '7. Children',
@@ -46,7 +46,7 @@ export default function PrivacyScreen() {
           },
           {
             heading: '9. Contact us',
-            body: 'For any privacy questions or to request your data be deleted, reach us at the store contact number shown in the app, or visit Ulavan Santhai, Dindigul in person.',
+            body: 'For any privacy questions, reach us at the store contact number shown in the app, or visit Ulavan Santhai, Dindigul in person.',
           },
       ]}
     />

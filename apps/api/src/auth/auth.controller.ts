@@ -1,16 +1,31 @@
-import { Body, Controller, Get, Patch, Post, Req } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Patch, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
+import { FirebaseService } from './firebase.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { Auth, AuthUser } from '../common/roles';
-import { RequestOtpDto, VerifyOtpDto, UpdateProfileDto, RegisterPushTokenDto } from './dto';
+import { FirebaseLoginDto, RequestOtpDto, VerifyOtpDto, UpdateProfileDto, RegisterPushTokenDto } from './dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private authService: AuthService,
+    private firebase: FirebaseService,
     private prisma: PrismaService,
   ) {}
+
+  // Tells a login page how to log people in: through Firebase when it is set
+  // up on this server, otherwise with our own codes.
+  @Get('login-method')
+  loginMethod() {
+    return { firebase: this.firebase.webConfig() };
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('firebase')
+  firebaseLogin(@Body() dto: FirebaseLoginDto) {
+    return this.authService.loginWithFirebase(dto.idToken);
+  }
 
   // Per-phone cooldown lives in AuthService; this is the per-IP cap on top
   // of it, so one IP can't spam OTP creation across many different phone
@@ -42,6 +57,43 @@ export class AuthController {
       where: { id: req.user.id },
       data: dto,
     });
+  }
+
+  // Lets a customer delete their account from inside the app, which both app
+  // stores require. Their bills stay, because the shop's accounts need them,
+  // but nothing on them points to a person any more, and the phone number
+  // is free to sign up again. Staff accounts are managed by the admin.
+  @Auth('CUSTOMER')
+  @Delete('me')
+  async deleteMe(@Req() req: { user: AuthUser }) {
+    const id = req.user.id;
+    await this.prisma.$transaction(async (tx) => {
+      const active = await tx.order.count({
+        where: { customerId: id, status: { notIn: ['DELIVERED', 'CANCELLED'] } },
+      });
+      if (active > 0) {
+        throw new BadRequestException(
+          'You have an order in progress. You can delete your account once it is delivered or cancelled.',
+        );
+      }
+      const { phone } = await tx.user.findUniqueOrThrow({ where: { id } });
+      await tx.address.deleteMany({ where: { userId: id } });
+      await tx.wishlistItem.deleteMany({ where: { userId: id } });
+      await tx.otpCode.deleteMany({ where: { phone } });
+      await tx.user.update({
+        where: { id },
+        data: {
+          phone: `deleted-${id}`,
+          name: 'Deleted customer',
+          email: null,
+          address: null,
+          pushToken: null,
+          isActive: false,
+          tokenVersion: { increment: 1 },
+        },
+      });
+    });
+    return { deleted: true };
   }
 
   // Saves this device's Expo push token so order-status updates can reach

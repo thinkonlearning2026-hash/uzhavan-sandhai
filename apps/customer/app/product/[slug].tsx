@@ -12,12 +12,15 @@ import { HeartButton } from '../../components/HeartButton';
 import { QtyStepper } from '../../components/QtyStepper';
 import { WeightPickerModal } from '../../components/WeightPickerModal';
 import { useCart } from '../../lib/cart-context';
+import { useLocationContext } from '../../lib/location-context';
+import { isOutOfStock } from '../../lib/stock';
 
 export default function ProductDetailScreen() {
   useTheme();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const insets = useSafeAreaInsets();
   const { addItem, setQty, getQty } = useCart();
+  const { storeId } = useLocationContext();
   const [product, setProduct] = useState<Product | null>(null);
   const [selected, setSelected] = useState<ProductVariant | null>(null);
   const [loading, setLoading] = useState(true);
@@ -26,18 +29,18 @@ export default function ProductDetailScreen() {
   useEffect(() => {
     let active = true;
     api
-      .get<Product>(`/catalog/products/${slug}`, false)
+      .get<Product>(`/catalog/products/${slug}${storeId ? `?storeId=${storeId}` : ''}`, false)
       .then((p) => {
         if (!active) return;
         setProduct(p);
-        setSelected(p.variants[0] ?? null);
+        setSelected((cur) => p.variants.find((v) => v.id === cur?.id) ?? p.variants[0] ?? null);
       })
       .catch((err) => console.warn(err))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, storeId]);
 
   if (loading) {
     return (
@@ -57,6 +60,7 @@ export default function ProductDetailScreen() {
 
   const pct = discountPercent(selected.mrp, selected.price);
   const qty = getQty(selected.id);
+  const soldOut = qty === 0 && isOutOfStock(product, selected.unitQty, selected.isWeighed);
 
   const addLine = {
     variantId: selected.id,
@@ -150,7 +154,9 @@ export default function ProductDetailScreen() {
               : `${formatPaise(selected.price * Math.max(qty, 1))} (${selected.label})`}
           </Text>
         </View>
-        {selected.isWeighed ? (
+        {soldOut ? (
+          <Text style={{ color: colors.textMuted, fontWeight: '700' }}>Sold out</Text>
+        ) : selected.isWeighed ? (
           <Pressable style={styles.basketBtn} onPress={() => setPickerOpen(true)}>
             <Ionicons name="bag-add-outline" size={16} color="#fff" />
             <Text style={styles.basketBtnText}>

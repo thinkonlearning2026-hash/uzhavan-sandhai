@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CartLine } from './types';
 
@@ -14,6 +14,8 @@ interface CartContextValue {
   removeItem: (variantId: string) => void;
   clear: () => void;
   getQty: (variantId: string) => number;
+  // Brings saved lines up to today's prices.
+  updatePrices: (prices: { variantId: string; unitPrice: number; mrp: number }[]) => void;
   ready: boolean;
 }
 
@@ -59,6 +61,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const updatePrices: CartContextValue['updatePrices'] = useCallback((prices) => {
+    const byId = new Map(prices.map((p) => [p.variantId, p]));
+    setLines((prev) => {
+      let changed = false;
+      const next = prev.map((l) => {
+        const p = byId.get(l.variantId);
+        if (!p || (p.unitPrice === l.unitPrice && p.mrp === l.mrp)) return l;
+        changed = true;
+        return { ...l, unitPrice: p.unitPrice, mrp: p.mrp };
+      });
+      return changed ? next : prev;
+    });
+  }, []);
+
   const removeItem = (variantId: string) => {
     setLines((prev) => prev.filter((l) => l.variantId !== variantId));
   };
@@ -67,16 +83,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const getQty = (variantId: string) => lines.find((l) => l.variantId === variantId)?.qty ?? 0;
 
-  const itemCount = useMemo(() => lines.reduce((sum, l) => sum + l.qty, 0), [lines]);
+  // A weighed line is one item however heavy: its qty is a fraction of a kg.
+  const itemCount = useMemo(() => lines.reduce((sum, l) => sum + (l.isWeighed ? 1 : l.qty), 0), [lines]);
   const subtotal = useMemo(
-    () => lines.reduce((sum, l) => sum + l.unitPrice * l.qty, 0),
+    () => lines.reduce((sum, l) => sum + Math.round(l.unitPrice * l.qty), 0),
     [lines],
   );
-  const mrpTotal = useMemo(() => lines.reduce((sum, l) => sum + l.mrp * l.qty, 0), [lines]);
+  const mrpTotal = useMemo(() => lines.reduce((sum, l) => sum + Math.round(l.mrp * l.qty), 0), [lines]);
 
   return (
     <CartContext.Provider
-      value={{ lines, itemCount, subtotal, mrpTotal, addItem, setQty, removeItem, clear, getQty, ready }}
+      value={{ lines, itemCount, subtotal, mrpTotal, addItem, setQty, removeItem, clear, getQty, updatePrices, ready }}
     >
       {children}
     </CartContext.Provider>

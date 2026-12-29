@@ -25,7 +25,7 @@ export function formatWeighedQty(qty: number, unitQty: string): string {
 export const STATUS_LABELS: Record<string, string> = {
   PLACED: 'Order Placed',
   CONFIRMED: 'Confirmed',
-  PACKED: 'Packed at Dark Store',
+  PACKED: 'Packed',
   OUT_FOR_DELIVERY: 'Out for Delivery',
   DELIVERED: 'Delivered',
   CANCELLED: 'Cancelled',

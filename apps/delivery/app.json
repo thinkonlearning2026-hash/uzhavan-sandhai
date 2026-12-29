@@ -31,7 +31,9 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Ulavan Santhai Rider uses your location to show nearby delivery requests and share your position with customers while you're online."
+          "locationAlwaysAndWhenInUsePermission": "Ulavan Santhai Rider uses your location to show nearby delivery requests and share your position with customers while you're online.",
+          "isAndroidForegroundServiceEnabled": true,
+          "isIosBackgroundLocationEnabled": true
         }
       ]
     ],

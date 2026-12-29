@@ -4,6 +4,7 @@ import {
   IsArray,
   IsEnum,
   IsIn,
+  IsInt,
   IsNumber,
   IsOptional,
   IsString,
@@ -41,6 +42,21 @@ export class CreateOnlineOrderDto {
   couponCode?: string;
 }
 
+export class QuoteDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => OrderItemInput)
+  items: OrderItemInput[];
+
+  @IsString()
+  storeId: string;
+
+  @IsOptional()
+  @IsString()
+  couponCode?: string;
+}
+
 export class CreatePosOrderDto {
   @IsArray()
   @ArrayMinSize(1)
@@ -60,6 +76,13 @@ export class CreatePosOrderDto {
   @IsOptional()
   @IsString()
   couponCode?: string;
+
+  // The amount agreed with a customer who bargained, in paise. Leave out
+  // to bill the full amount.
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  finalAmount?: number;
 
   // Every counter sale is tied to a customer now, so repeat buyers build up
   // real order history instead of every bill being an anonymous walk-in.

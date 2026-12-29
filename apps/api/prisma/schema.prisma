@@ -178,6 +178,10 @@ model Store {
   // screen instead of being hardcoded in the order service.
   freeDeliveryAboveAmount Int @default(19900) // paise
   flatDeliveryFee         Int @default(2500) // paise
+  // The most a cashier may knock off a counter bill when a customer
+  // bargains, as a percentage of the bill. Null = no limit. Admins are
+  // never limited.
+  maxNegotiationPercent   Int?
   createdAt       DateTime @default(now())
 
   users       User[]
@@ -188,6 +192,9 @@ model Store {
   shifts      Shift[]
   heroBanners HeroBanner[]
   broadcasts  Broadcast[]
+  purchases   Purchase[]
+  wastages    Wastage[]
+  expenses    Expense[]
 }
 
 // A slide in the customer app's home-screen hero carousel. Plain
@@ -296,6 +303,8 @@ model Product {
   inventory  StoreInventory[]
   orderItems OrderItem[]
   wishlisted WishlistItem[]
+  purchases  Purchase[]
+  wastages   Wastage[]
 
   @@index([categoryId])
 }
@@ -408,7 +417,10 @@ model Order {
   address       Address?      @relation(fields: [addressId], references: [id])
   status        OrderStatus   @default(PLACED)
   subtotal      Int
+  // Everything taken off the bill: coupon + negotiated amount.
   discount      Int           @default(0)
+  // The part of `discount` the cashier agreed with a bargaining customer.
+  negotiatedDiscount Int      @default(0)
   deliveryFee   Int           @default(0)
   tax           Int
   total         Int
@@ -570,4 +582,59 @@ model WishlistItem {
 
   @@unique([userId, productId])
   @@index([userId, createdAt])
+}
+
+// Stock bought from a supplier. Entering one adds to the product's shelf
+// stock, and its cost is what profit is worked out from: the cost of a
+// sale is the most recent purchase cost on or before the day of the sale.
+model Purchase {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  date      DateTime @db.Date
+  qty       Decimal  @db.Decimal(12, 3) // product's base unit (kg, piece...)
+  total     Int // paise
+  supplier  String?
+  billRef   String?
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  @@index([storeId, date])
+  @@index([productId, date])
+}
+
+// Spoiled, damaged or discarded stock. Entering one takes it off the shelf.
+model Wastage {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  date      DateTime @db.Date
+  qty       Decimal  @db.Decimal(12, 3)
+  reason    String
+  notes     String?
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  @@index([storeId, date])
+}
+
+// Shop running costs: rent, wages, transport, electricity, bags...
+model Expense {
+  id          String   @id @default(cuid())
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id])
+  date        DateTime @db.Date
+  category    String
+  description String?
+  amount      Int // paise
+  paidTo      String?
+  paymentMode String // CASH | UPI | CARD | BANK
+  createdBy   String?
+  createdAt   DateTime @default(now())
+
+  @@index([storeId, date])
 }

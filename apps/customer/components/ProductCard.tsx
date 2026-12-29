@@ -6,6 +6,7 @@ import { Product } from '../lib/types';
 import { useCart } from '../lib/cart-context';
 import { formatPaise, discountPercent, formatWeighedQty } from '../lib/format';
 import { colors, radius, shadow, createStyles } from '../constants/theme';
+import { isOutOfStock } from '../lib/stock';
 import { ImagePlaceholder } from './ImagePlaceholder';
 import { QtyStepper } from './QtyStepper';
 import { HeartButton } from './HeartButton';
@@ -32,6 +33,7 @@ export function ProductCard({
   if (!variant) return null;
 
   const qty = getQty(variant.id);
+  const soldOut = qty === 0 && isOutOfStock(product, variant.unitQty, variant.isWeighed);
   const pct = discountPercent(variant.mrp, variant.price);
 
   const addLine = {
@@ -73,7 +75,9 @@ export function ProductCard({
           <Text style={styles.price}>{formatPaise(variant.price)}</Text>
           {pct > 0 && <Text style={styles.mrp}>{formatPaise(variant.mrp)}</Text>}
         </View>
-        {variant.isWeighed ? (
+        {soldOut ? (
+          <Text style={styles.soldOut}>Sold out</Text>
+        ) : variant.isWeighed ? (
           qty > 0 ? (
             <Pressable style={styles.weightBtn} onPress={() => setPickerOpen(true)}>
               <Text style={styles.weightBtnText}>{formatWeighedQty(qty, variant.unitQty)}</Text>
@@ -154,6 +158,7 @@ const styles = createStyles(() => ({
     paddingVertical: 6,
   },
   addBtnText: { color: '#fff', fontWeight: '700', fontSize: 12 },
+  soldOut: { color: colors.textMuted, fontWeight: '700', fontSize: 11 },
   weightBtn: {
     backgroundColor: colors.primary,
     borderRadius: radius.pill,

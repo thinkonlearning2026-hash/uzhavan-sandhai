@@ -32,6 +32,15 @@ interface ParkedBill {
   customerName: string;
   customerAddress: string;
   payment: PaymentMethod;
+  agreed?: AgreedAmount | null; // absent on bills parked by older versions
+}
+
+// The price settled on with a customer who bargained. Tied to the bill total
+// it was agreed against, so adding or changing an item afterwards drops it
+// instead of quietly giving the new item away for free.
+interface AgreedAmount {
+  text: string; // rupees, as typed
+  forSubtotal: number; // paise
 }
 
 const PARKED_BILLS_KEY = 'pos.parkedBills';
@@ -87,6 +96,7 @@ export default function Billing() {
   // Cash handed over by the customer (rupees, as typed) — only used to work
   // out the change to give back; the server never sees it.
   const [cashGiven, setCashGiven] = useState('');
+  const [agreed, setAgreed] = useState<AgreedAmount | null>(null);
 
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerName, setCustomerName] = useState('');
@@ -103,6 +113,7 @@ export default function Billing() {
   const inputRef = useRef<HTMLInputElement>(null);
   const customerPhoneRef = useRef<HTMLInputElement>(null);
   const cashGivenRef = useRef<HTMLInputElement>(null);
+  const agreedRef = useRef<HTMLInputElement>(null);
   const customerNameRef = useRef<HTMLInputElement>(null);
   const customerAddressRef = useRef<HTMLTextAreaElement>(null);
   const debounceRef = useRef<number | undefined>(undefined);
@@ -192,6 +203,11 @@ export default function Billing() {
     function onKeyDown(e: KeyboardEvent) {
       if (completedOrder) return; // the receipt preview handles its own keys
       switch (e.key) {
+        case 'F1':
+          e.preventDefault();
+          agreedRef.current?.focus();
+          agreedRef.current?.select();
+          break;
         case 'F2':
           e.preventDefault();
           customerPhoneRef.current?.focus();
@@ -294,6 +310,7 @@ export default function Billing() {
 
   function clearBill() {
     setCashGiven('');
+    setAgreed(null);
     setLines([]);
     setError(null);
     setCustomerPhone('');
@@ -312,9 +329,11 @@ export default function Billing() {
       customerName,
       customerAddress,
       payment,
+      agreed,
     };
     setParkedBills((prev) => [...prev, parked]);
     setCashGiven('');
+    setAgreed(null);
     setLines([]);
     setCustomerPhone('');
     setCustomerName('');
@@ -335,6 +354,8 @@ export default function Billing() {
     setCustomerName(bill.customerName);
     setCustomerAddress(bill.customerAddress);
     setPayment(bill.payment);
+    setCashGiven('');
+    setAgreed(bill.agreed ?? null);
     setParkedBills((prev) => prev.filter((b) => b.id !== id));
     setParkedOpen(false);
     setError(null);
@@ -347,9 +368,23 @@ export default function Billing() {
 
   const subtotal = useMemo(() => lines.reduce((sum, l) => sum + lineAmount(l), 0), [lines]);
 
+  // What the customer actually pays: the agreed amount if they bargained,
+  // otherwise the full bill.
+  const agreedStale = agreed !== null && agreed.text.trim() !== '' && agreed.forSubtotal !== subtotal;
+  const agreedText = agreed && !agreedStale ? agreed.text : '';
+  const agreedPaise = agreedText.trim() === '' ? null : Math.round(parseFloat(agreedText) * 100);
+  const agreedInvalid =
+    agreedPaise !== null && !(Number.isFinite(agreedPaise) && agreedPaise > 0 && agreedPaise <= subtotal);
+  const total = agreedPaise !== null && !agreedInvalid ? agreedPaise : subtotal;
+  const reduced = subtotal - total;
+
+  function setAgreedPaise(paise: number) {
+    setAgreed({ text: String(paise / 100), forSubtotal: subtotal });
+  }
+
   const givenPaise = cashGiven.trim() === '' ? null : Math.round(parseFloat(cashGiven) * 100);
   const cashEntered = payment === 'CASH' && givenPaise !== null && Number.isFinite(givenPaise);
-  const changePaise = cashEntered ? givenPaise! - subtotal : 0;
+  const changePaise = cashEntered ? givenPaise! - total : 0;
   const cashShort = cashEntered && changePaise < 0;
 
   const unweighedLine = lines.find((l) => l.weightKg !== undefined && l.weightKg <= 0);
@@ -378,6 +413,11 @@ export default function Billing() {
       setError('Enter the customer’s address before saving the bill.');
       return;
     }
+    if (agreedInvalid) {
+      setError(`The agreed amount must be between Rs. 0.01 and Rs. ${formatMoney(subtotal)}.`);
+      agreedRef.current?.focus();
+      return;
+    }
     if (cashShort) {
       setError(`Cash given is Rs. ${formatMoney(-changePaise)} short of the total.`);
       return;
@@ -392,8 +432,17 @@ export default function Billing() {
         customerPhone,
         customerName: customerName.trim(),
         customerAddress: customerAddress.trim(),
+        ...(reduced > 0 && { finalAmount: total }),
       });
+      // A server that hasn't been updated yet ignores the agreed amount and
+      // bills in full — the cashier has to know before taking the money.
+      if (reduced > 0 && res.order.total !== total) {
+        window.alert(
+          `This bill was saved at Rs. ${formatMoney(res.order.total)}, not the agreed Rs. ${formatMoney(total)}. The server needs updating before agreed amounts can be used.`,
+        );
+      }
       setCashGiven('');
+      setAgreed(null);
       setCompletedOrder(res.order);
       setLines([]);
       setCustomerPhone('');
@@ -501,7 +550,7 @@ export default function Billing() {
                 {searching && <div className="p-3 text-sm text-slate-500">Searching...</div>}
                 {!searching && results.length === 0 && (
                   <div className="p-3 text-sm text-slate-500">
-                    No matches. (Seed data has no barcodes set — try a product name.)
+                    No matches. Try part of the product name.
                   </div>
                 )}
                 {results.map((item, idx) => (
@@ -726,9 +775,83 @@ export default function Billing() {
             />
           </div>
 
+          {lines.length > 0 && (
+            <div className="mb-4 rounded border-2 border-slate-200 bg-white p-3">
+              <label htmlFor="agreed-amount" className="mb-1 block text-sm font-semibold text-slate-700">
+                Agreed amount (Rs.) <span className="font-normal text-slate-400">[F1] if customer bargains</span>
+              </label>
+              <input
+                id="agreed-amount"
+                ref={agreedRef}
+                type="number"
+                min={0}
+                step="any"
+                inputMode="decimal"
+                value={agreedText}
+                onChange={(e) => setAgreed({ text: e.target.value, forSubtotal: subtotal })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                  }
+                }}
+                placeholder={(subtotal / 100).toFixed(2)}
+                className={`w-full rounded border-2 px-3 py-2 text-right font-mono text-lg focus:outline-none ${
+                  agreedInvalid ? 'border-red-400 bg-red-50' : 'border-slate-300 focus:border-brand'
+                }`}
+              />
+              <div className="mt-2 flex flex-wrap gap-1">
+                {[1, 5, 10].map((step) => {
+                  const rounded = Math.floor(subtotal / (step * 100)) * step * 100;
+                  return (
+                    <button
+                      key={step}
+                      type="button"
+                      disabled={rounded <= 0 || rounded === subtotal}
+                      onClick={() => setAgreedPaise(rounded)}
+                      className="rounded border border-slate-300 px-2 py-1 text-xs font-semibold hover:bg-slate-100 disabled:opacity-40"
+                    >
+                      Round to {step}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  disabled={!agreed}
+                  onClick={() => setAgreed(null)}
+                  className="rounded border border-slate-300 px-2 py-1 text-xs font-semibold hover:bg-slate-100 disabled:opacity-40"
+                >
+                  Full amount
+                </button>
+              </div>
+              {agreedInvalid && (
+                <p className="mt-2 text-xs font-semibold text-red-700">
+                  Enter an amount up to Rs. {formatMoney(subtotal)}.
+                </p>
+              )}
+              {agreedStale && (
+                <p className="mt-2 text-xs font-semibold text-amber-700">
+                  The bill changed after Rs. {agreed!.text} was agreed. Enter the new agreed amount.
+                </p>
+              )}
+            </div>
+          )}
+
+          {reduced > 0 && (
+            <div className="mb-1 space-y-1 text-sm text-slate-600">
+              <div className="flex justify-between">
+                <span>Bill amount</span>
+                <span className="font-mono">Rs. {formatMoney(subtotal)}</span>
+              </div>
+              <div className="flex justify-between font-semibold text-amber-700">
+                <span>Reduced by</span>
+                <span className="font-mono">- Rs. {formatMoney(reduced)}</span>
+              </div>
+            </div>
+          )}
           <div className="flex justify-between text-2xl font-bold text-brand-dark">
             <span>Grand Total</span>
-            <span className="font-mono">Rs. {formatMoney(subtotal)}</span>
+            <span className="font-mono">Rs. {formatMoney(total)}</span>
           </div>
           <p className="mb-4 text-xs text-slate-400">
             Estimate — the confirmed total is shown on the receipt after Save &amp; Print.
@@ -779,7 +902,7 @@ export default function Billing() {
               <div className="mt-2 flex flex-wrap gap-1">
                 <button
                   type="button"
-                  onClick={() => setCashGiven((subtotal / 100).toFixed(2))}
+                  onClick={() => setCashGiven((total / 100).toFixed(2))}
                   className="rounded border border-slate-300 px-2 py-1 text-xs font-semibold hover:bg-slate-100"
                 >
                   Exact
@@ -818,10 +941,10 @@ export default function Billing() {
 
           <button
             onClick={handleSaveAndPrint}
-            disabled={lines.length === 0 || saving || !!unweighedLine || !customerValid || cashShort}
+            disabled={lines.length === 0 || saving || !!unweighedLine || !customerValid || cashShort || agreedInvalid}
             className="mt-3 w-full shrink-0 rounded bg-brand py-4 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-50"
           >
-            {saving ? 'Saving...' : `Save & Print — Rs. ${formatMoney(subtotal)} [F10]`}
+            {saving ? 'Saving...' : `Save & Print — Rs. ${formatMoney(total)} [F10]`}
           </button>
         </div>
       </div>

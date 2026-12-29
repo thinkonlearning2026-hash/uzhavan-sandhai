@@ -3,6 +3,7 @@ import { View, Text, FlatList, Pressable, ActivityIndicator, RefreshControl } fr
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { ErrorState } from '../../components/ErrorState';
 import { api } from '../../lib/api';
 import { Order } from '../../lib/types';
 import { useAuth } from '../../lib/auth-context';
@@ -16,6 +17,7 @@ export default function OrdersScreen() {
   const insets = useSafeAreaInsets();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(() => {
@@ -25,8 +27,11 @@ export default function OrdersScreen() {
     }
     api
       .get<Order[]>('/orders')
-      .then(setOrders)
-      .catch((err) => console.warn(err))
+      .then((o) => {
+        setOrders(o);
+        setFailed(false);
+      })
+      .catch(() => setFailed(true))
       .finally(() => {
         setLoading(false);
         setRefreshing(false);
@@ -62,7 +67,7 @@ export default function OrdersScreen() {
         <FlatList
           data={orders}
           keyExtractor={(o) => o.id}
-          contentContainerStyle={{ padding: 16 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: 120 }}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -72,7 +77,13 @@ export default function OrdersScreen() {
               }}
             />
           }
-          ListEmptyComponent={<Text style={styles.empty}>You haven't placed any orders yet.</Text>}
+          ListEmptyComponent={
+            failed ? (
+              <ErrorState message="Couldn't load your orders. Check your connection and try again." onRetry={load} />
+            ) : (
+              <Text style={styles.empty}>You haven't placed any orders yet.</Text>
+            )
+          }
           renderItem={({ item }) => (
             <Pressable style={styles.card} onPress={() => router.push(`/order/${item.id}`)}>
               <View style={{ flex: 1 }}>

@@ -7,17 +7,20 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { createHash, randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { FirebaseService } from './firebase.service';
 
 const OTP_RESEND_GAP_MS = 30 * 1000;
 const OTP_TTL_MS = 5 * 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
+const STAFF_CODE_TTL_MS = 15 * 60 * 1000;
 
 function hashCode(code: string): string {
   return createHash('sha256').update(code).digest('hex');
 }
 
-// Phone + OTP login. There's no SMS provider wired up yet, so in
-// non-production environments the code is logged instead of texted.
+// Phone + OTP login. Firebase sends and checks the codes once it is set up
+// (see FirebaseService). Until then codes are made here, and since nothing
+// texts them, they are logged instead in non-production environments.
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -25,9 +28,16 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwt: JwtService,
+    private firebase: FirebaseService,
   ) {}
 
   async requestOtp(phone: string): Promise<{ sent: true; devCode?: string }> {
+    // With Firebase on, this would be a way around it: the code can come back
+    // in the response, which lets anyone log in as any number.
+    if (this.firebase.webConfig()) {
+      throw new BadRequestException('Please update the app to log in');
+    }
+
     const last = await this.prisma.otpCode.findFirst({
       where: { phone },
       orderBy: { createdAt: 'desc' },
@@ -47,7 +57,7 @@ export class AuthService {
       },
     });
 
-    // TODO: integrate MSG91 or Twilio to actually send the SMS. Until then,
+    // Nothing texts this code. Until Firebase is set up,
     // log the code AND hand it back in the response so logins are usable
     // without a real SMS provider — whoever's running the frontend app
     // sees it right on the "enter code" screen. Gated behind its own flag
@@ -89,6 +99,23 @@ export class AuthService {
       data: { consumed: true },
     });
 
+    return this.login(phone);
+  }
+
+  async loginWithFirebase(idToken: string) {
+    return this.login(await this.firebase.verifiedPhone(idToken));
+  }
+
+  // A one-time code the admin reads out to a cashier. The POS can't use
+  // Firebase, which only works on a website or in a phone app.
+  async createStaffCode(phone: string) {
+    const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
+    const expiresAt = new Date(Date.now() + STAFF_CODE_TTL_MS);
+    await this.prisma.otpCode.create({ data: { phone, codeHash: hashCode(code), expiresAt } });
+    return { phone, code, expiresAt };
+  }
+
+  private async login(phone: string): Promise<{ token: string; user: any }> {
     const user = await this.prisma.user.upsert({
       where: { phone },
       update: {},

@@ -39,4 +39,19 @@ export class AdjustDto {
   note?: string;
 }
 
+// Reorder level: at or below this much stock, the product shows as low.
+export class LowStockDto {
+  @IsString()
+  productId: string;
+
+  @IsOptional()
+  @IsString()
+  storeId?: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  lowStockAt: number;
+}
+
 export { StockReason };

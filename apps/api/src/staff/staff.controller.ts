@@ -1,6 +1,7 @@
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Auth } from '../common/roles';
+import { AuthService } from '../auth/auth.service';
+import { Auth, AuthUser } from '../common/roles';
 import { CreateStaffDto, UpdateStaffDto } from './dto';
 
 // Admin-only management of STAFF and BILLING accounts for a store. Riders
@@ -10,7 +11,10 @@ import { CreateStaffDto, UpdateStaffDto } from './dto';
 @Auth('ADMIN')
 @Controller('staff')
 export class StaffController {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private auth: AuthService,
+  ) {}
 
   @Get()
   list(@Query('storeId') storeId: string) {
@@ -43,6 +47,17 @@ export class StaffController {
       },
       select: { id: true, name: true, phone: true, role: true, isActive: true },
     });
+  }
+
+  // A code for logging in to the POS. Only for this shop's counter accounts,
+  // or for the admin who is asking.
+  @Post(':id/login-code')
+  async loginCode(@Param('id') id: string, @Req() req: { user: AuthUser }) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    const allowed = user && (user.id === req.user.id || ['STAFF', 'BILLING'].includes(user.role));
+    if (!allowed) throw new BadRequestException('Not a staff account');
+    if (!user.isActive) throw new BadRequestException('This account is inactive');
+    return this.auth.createStaffCode(user.phone);
   }
 
   @Patch(':id')

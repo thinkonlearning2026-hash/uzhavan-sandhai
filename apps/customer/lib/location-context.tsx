@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from './api';
+import { useAuth } from './auth-context';
 import { Address } from './types';
 
 // The shop's own location (Ulavan Santhai, Ashok Nagar, Dindigul 624001).
@@ -18,6 +19,7 @@ interface ServiceableResult {
     id: string;
     name: string;
     address: string;
+    phone?: string | null;
     freeDeliveryAboveAmount: number;
     flatDeliveryFee: number;
   };
@@ -26,6 +28,7 @@ interface ServiceableResult {
 interface LocationContextValue {
   storeId: string | null;
   storeName: string | null;
+  storePhone: string | null;
   // Both null until a store resolves — the free-delivery banner stays
   // hidden rather than showing a wrong/default threshold meanwhile.
   freeDeliveryAboveAmount: number | null;
@@ -42,6 +45,8 @@ interface LocationContextValue {
 const LocationContext = createContext<LocationContextValue | undefined>(undefined);
 
 export function LocationProvider({ children }: { children: React.ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
+  const [storePhone, setStorePhone] = useState<string | null>(null);
   const [storeId, setStoreId] = useState<string | null>(null);
   const [storeName, setStoreName] = useState<string | null>(null);
   const [freeDeliveryAboveAmount, setFreeDeliveryAboveAmount] = useState<number | null>(null);
@@ -59,6 +64,8 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       setServiceable(res.serviceable);
       setStoreId(res.store?.id ?? null);
       setStoreName(res.store?.name ?? null);
+      // Kept when an address is out of range, so they can still call the shop.
+      if (res.store?.phone) setStorePhone(res.store.phone);
       setFreeDeliveryAboveAmount(res.store?.freeDeliveryAboveAmount ?? null);
       setFlatDeliveryFee(res.store?.flatDeliveryFee ?? null);
     } catch {
@@ -98,6 +105,13 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     })();
   }, [resolve]);
 
+  // A saved address belongs to whoever saved it: drop it on logout, or when
+  // someone else logs in on this phone.
+  useEffect(() => {
+    if (loading || authLoading || !selectedAddress) return;
+    if (selectedAddress.userId !== user?.id) useDefaultLocation();
+  }, [loading, authLoading, user?.id, selectedAddress, useDefaultLocation]);
+
   const addressLabel = selectedAddress
     ? selectedAddress.label || 'Delivery address'
     : 'Dindigul';
@@ -110,6 +124,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       value={{
         storeId,
         storeName,
+        storePhone,
         freeDeliveryAboveAmount,
         flatDeliveryFee,
         serviceable,

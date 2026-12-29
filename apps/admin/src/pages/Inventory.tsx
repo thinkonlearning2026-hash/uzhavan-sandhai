@@ -16,7 +16,9 @@ import {
 } from '../components/ui';
 import { formatNumber } from '../lib/format';
 
-const REASONS = ['PURCHASE', 'ADJUSTMENT', 'WASTAGE', 'RETURN'] as const;
+// Purchases and wastage are entered in Sales Management instead, which moves
+// the stock and also records the cost that profit is worked out from.
+const REASONS = ['ADJUSTMENT', 'RETURN'] as const;
 
 // A product's pack sizes are all in the same unit (enforced when a variant
 // is created), so any one of them tells us what the shared stock number
@@ -107,6 +109,9 @@ function SetStockDialog({
           <option key={r} value={r}>{r}</option>
         ))}
       </Select>
+      <p className="text-xs text-gray-500">
+        Bought new stock or threw some away? Enter it in Sales Management, so it counts towards profit.
+      </p>
       <Input label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>Cancel</Button>

@@ -9,7 +9,7 @@ import { OrderSource, OrderStatus, PaymentMethod, Prisma, Role } from '@prisma/c
 import { randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/roles';
-import { distanceKm } from '../stores/stores.controller';
+import { distanceKm, nearestServingStore } from '../stores/delivery-area';
 import { RazorpayService } from '../payments/razorpay.service';
 import { validateCoupon, incrementCouponUsage } from '../coupons/coupon.util';
 import { sendExpoPushNotification } from '../common/expo-push';
@@ -17,6 +17,7 @@ import {
   CreateOnlineOrderDto,
   CreatePosOrderDto,
   OrderItemInput,
+  QuoteDto,
   UpdateOrderStatusDto,
 } from './dto';
 
@@ -56,6 +57,14 @@ function generateOtp(): string {
   return randomInt(0, 10000).toString().padStart(4, '0');
 }
 
+// Delivery is free from the store's threshold up, a flat fee below it.
+function deliveryFeeFor(
+  store: { freeDeliveryAboveAmount: number; flatDeliveryFee: number },
+  payable: number,
+): number {
+  return payable < store.freeDeliveryAboveAmount ? store.flatDeliveryFee : 0;
+}
+
 type OrderWithItems = Prisma.OrderGetPayload<{ include: { items: true } }>;
 
 @Injectable()
@@ -81,13 +90,7 @@ export class OrdersService {
     }
 
     const stores = await this.prisma.store.findMany({ where: { isOpen: true } });
-    const nearest = stores
-      .map((store) => ({
-        store,
-        km: distanceKm(address.lat as number, address.lng as number, store.lat, store.lng),
-      }))
-      .filter((candidate) => candidate.km <= candidate.store.serviceRadiusKm)
-      .sort((a, b) => a.km - b.km)[0];
+    const nearest = nearestServingStore(stores, address.lat, address.lng);
 
     if (!nearest) {
       throw new BadRequestException('This address is outside our delivery area');
@@ -102,6 +105,91 @@ export class OrdersService {
       paymentMethod: dto.paymentMethod,
       couponCode: dto.couponCode,
     });
+  }
+
+  // What a cart would cost right now, without ordering it: today's prices,
+  // which items can't be supplied, the coupon, and the delivery fee. The
+  // app shows this so the customer sees the real total before paying.
+  async quote(dto: QuoteDto) {
+    const store = await this.prisma.store.findUnique({ where: { id: dto.storeId } });
+    if (!store) throw new NotFoundException('Store not found');
+
+    const variants = await this.prisma.productVariant.findMany({
+      where: { id: { in: dto.items.map((i) => i.variantId) } },
+      include: { product: { include: { inventory: { where: { storeId: store.id } } } } },
+    });
+    const byId = new Map(variants.map((v) => [v.id, v]));
+
+    // Pack sizes of one product share its stock, so count it down line by line.
+    const left = new Map<string, number>();
+    const items = dto.items.map((line) => {
+      const variant = byId.get(line.variantId);
+      const inv = variant?.product.inventory[0];
+      if (!variant || !variant.isActive || !variant.product.isActive || !inv || !inv.isListed) {
+        return { variantId: line.variantId, available: false, unitPrice: 0, mrp: 0, lineTotal: 0 };
+      }
+      const free = left.get(variant.productId) ?? inv.stock.toNumber() - inv.reserved.toNumber();
+      const baseQty = line.qty * variant.unitQty.toNumber();
+      const available = free >= baseQty;
+      if (available) left.set(variant.productId, free - baseQty);
+      return {
+        variantId: line.variantId,
+        available,
+        unitPrice: variant.price,
+        mrp: variant.mrp,
+        lineTotal: Math.round(variant.price * line.qty),
+      };
+    });
+
+    const subtotal = items.reduce((sum, i) => sum + i.lineTotal, 0);
+    let discount = 0;
+    let couponError: string | null = null;
+    if (dto.couponCode) {
+      try {
+        discount = (await validateCoupon(this.prisma, dto.couponCode, subtotal)).discount;
+      } catch (err) {
+        if (!(err instanceof BadRequestException)) throw err;
+        couponError = err.message;
+      }
+    }
+    const deliveryFee = deliveryFeeFor(store, subtotal - discount);
+    return {
+      items,
+      subtotal,
+      discount,
+      couponError,
+      deliveryFee,
+      total: subtotal - discount + deliveryFee,
+    };
+  }
+
+  // A customer calling off their own order. Only until it's packed, and only
+  // cash-on-delivery: one already paid online needs a refund by the shop.
+  async cancelOwn(user: AuthUser, orderId: string) {
+    const cancelled = await this.prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
+      if (!order || order.customerId !== user.id || order.source !== OrderSource.ONLINE) {
+        throw new NotFoundException('Order not found');
+      }
+      if (order.paymentMethod !== PaymentMethod.COD) {
+        throw new BadRequestException('Please call the shop to cancel an order paid online');
+      }
+      // Claims the order in one statement, so a double tap or the shop
+      // packing it at the same moment can't return the stock twice.
+      const claimed = await tx.order.updateMany({
+        where: { id: orderId, status: { in: ['PLACED', 'CONFIRMED'] } },
+        data: { status: 'CANCELLED' },
+      });
+      if (claimed.count === 0) {
+        throw new BadRequestException(
+          'This order can no longer be cancelled here. Please call the shop.',
+        );
+      }
+      await this.restockOrRelease(tx, order);
+      return tx.order.findUniqueOrThrow({ where: { id: orderId } });
+    });
+    this.notifyCustomerOfStatus(user.id, 'CANCELLED', cancelled.number, orderId);
+    return cancelled;
   }
 
   async createPos(user: AuthUser, dto: CreatePosOrderDto) {
@@ -123,6 +211,8 @@ export class OrdersService {
       paymentMethod: dto.paymentMethod,
       couponCode: dto.couponCode,
       cashierId: user.id,
+      finalAmount: dto.finalAmount,
+      ignoreNegotiationLimit: user.role === 'ADMIN',
     });
   }
 
@@ -264,6 +354,16 @@ export class OrdersService {
       }
       if (target === 'OUT_FOR_DELIVERY' && !order.delivery?.riderId) {
         throw new BadRequestException('Assign a rider before marking out for delivery');
+      }
+
+      // Claim the move first: if the customer cancelled a moment ago, this
+      // matches nothing, instead of packing a cancelled order.
+      const claimed = await tx.order.updateMany({
+        where: { id: orderId, status: order.status },
+        data: { status: target },
+      });
+      if (claimed.count === 0) {
+        throw new BadRequestException('This order was just updated. Refresh and try again.');
       }
 
       if (target === 'CANCELLED') {
@@ -468,6 +568,8 @@ export class OrdersService {
     paymentMethod: PaymentMethod;
     couponCode?: string;
     cashierId?: string;
+    finalAmount?: number;
+    ignoreNegotiationLimit?: boolean;
   }) {
     if (input.items.length === 0) {
       throw new BadRequestException('Order must have at least one item');
@@ -580,10 +682,32 @@ export class OrdersService {
             couponId = coupon.id;
           }
 
+          // Bargaining at the counter: the cashier sends the amount agreed
+          // and the difference is recorded as a discount, so the bill, the
+          // cash drawer and the reports all use what was really collected.
+          let negotiatedDiscount = 0;
+          if (input.finalAmount !== undefined) {
+            const payable = subtotal - discount;
+            negotiatedDiscount = payable - input.finalAmount;
+            if (negotiatedDiscount < 0) {
+              throw new BadRequestException(
+                `The agreed amount is more than the bill total (Rs. ${(payable / 100).toFixed(2)})`,
+              );
+            }
+            const limit = store.maxNegotiationPercent;
+            if (limit != null && !input.ignoreNegotiationLimit) {
+              const most = Math.floor((payable * limit) / 100);
+              if (negotiatedDiscount > most) {
+                throw new BadRequestException(
+                  `You can reduce this bill by at most ${limit}% — not below Rs. ${((payable - most) / 100).toFixed(2)}`,
+                );
+              }
+            }
+            discount += negotiatedDiscount;
+          }
+
           const deliveryFee =
-            input.source === OrderSource.ONLINE && subtotal - discount < store.freeDeliveryAboveAmount
-              ? store.flatDeliveryFee
-              : 0;
+            input.source === OrderSource.ONLINE ? deliveryFeeFor(store, subtotal - discount) : 0;
           const total = subtotal - discount + deliveryFee;
 
           // Invoice-style order numbers: <store code>-<O|B><yymmdd>-<seq>.
@@ -611,6 +735,7 @@ export class OrdersService {
                   : 'CONFIRMED',
               subtotal,
               discount,
+              negotiatedDiscount,
               deliveryFee,
               tax: 0,
               total,

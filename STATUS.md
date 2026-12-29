@@ -1,6 +1,6 @@
 # Ulavan Santhai — completion status
 
-Last updated: 13 Oct 2026. This file is the honest answer to "is everything
+Last updated: 24 Dec 2026. This file is the honest answer to "is everything
 complete" — what's done and verified, what was fixed, and what's genuinely
 still missing.
 
@@ -10,10 +10,12 @@ still missing.
 |---|---|
 | **Backend (apps/api)** | Phone OTP auth (with JWT revocation on deactivation), catalogue, multi-store support, per-store inventory with an audit ledger, saved addresses, orders (online + POS), Razorpay integration (code-complete, untestable without real keys), coupons, riders (with a concurrent-delivery cap), delivery with OTP handoff, returns/credit notes, shift tracking with cash reconciliation, staff roles, sales reports |
 | **Admin dashboard** | Login, dashboard, orders, products/categories/variants, inventory, riders, coupons, profile, reports, staff, store settings, **multi-store switcher** |
+| **Sales Management (admin)** | Purchases, wastage and expenses entry, item-wise daily sales from the bills, stock summary with reorder levels, profit overview, CSV export. Checked by `apps/api/qa/sales.mjs` |
+| **Bargained bills (POS)** | Cashier enters the agreed amount; receipt, cash drawer, refunds and reports all use it. Optional limit for cashiers in admin Settings |
 | **Customer website** | Login, browse, cart, checkout (COD), order tracking with live status + OTP, order history, profile + addresses |
 | **POS billing** | Login, scan/search-to-bill, real stock deduction, receipt print, bills history + reprint, **returns**, **shift open/close**, **shop-details settings** |
-| **Delivery app** | Login, online/offline toggle (persists across reloads), assigned deliveries, pickup, OTP-verified delivery completion, profile |
-| **Customer mobile app** | Same core flow as the website, native (Expo) |
+| **Delivery app** | Login, online/offline toggle (logging out also goes offline), assigned deliveries, amount to collect, pickup, OTP-verified delivery completion, today's cash to hand over, history, profile. Shares the rider's location while another app such as Google Maps is open |
+| **Customer mobile app** | Browse, cart with the real total (coupon, delivery fee, stock, today's prices), checkout (pay on delivery), order tracking, cancel before packing, order again, saved addresses with editing, call the shop, delete account. Server side checked by `apps/api/qa/app.mjs` |
 
 ## 🔒 Security hardening (done)
 
@@ -34,9 +36,11 @@ still missing.
 | Missing | Affects | Why it's not done |
 |---|---|---|
 | Real online payment (UPI/card) | Every app | Code is written (Razorpay order creation, webhook, signature verification) but **needs real Razorpay API keys** to test or use — see SETUP.md. COD is the only live payment method everywhere. |
-| Push notifications | Delivery, Customer | Needs a Firebase project set up (see SETUP.md) and server-side send logic. |
-| Automatic rider dispatch | Delivery assignment | Deliberately deferred — riders are in-house staff, so manual assignment (now with a safety cap) is the right fit for now. Revisit once this matters at scale. |
-| POS returns/shifts — no staff-side discount-limit enforcement | POS | A cashier can enter any manual discount; there's no admin-set cap requiring a manager PIN above a threshold, as originally discussed. Not built. |
+| Push notifications | Delivery, Customer | The apps and server both have the code, but Android delivers nothing until a Firebase project is set up (see SETUP.md). Until then riders see new orders when the app refreshes itself, every 20 seconds while it is open. |
+| Live map of the rider | Customer app (Android) | Needs a Google Maps key in `apps/customer/.env`. Without one the order page shows distance and minutes only. |
+| Play Store / App Store release | Delivery, Customer | Needs your store accounts and an EAS build. |
+| Real SMS for login codes | Every app | Built with Firebase, but off until the Firebase project is set up and its values are on the server (steps in DEPLOY.md). No real SMS has been sent yet. Until then, while `SHOW_OTP_IN_RESPONSE=true`, the login code is shown to whoever asks for it, so **anyone can sign in as anyone, admin included**. |
+| Cancelling a paid online order | Orders | The order is marked refunded, but no money is sent back; refund it by hand in Razorpay. |
 
 ## What to do next
 

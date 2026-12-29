@@ -27,6 +27,17 @@ function maxReturnable(item: ReturnableOrderItem): number {
   return Math.max(0, sold - item.alreadyReturnedQty);
 }
 
+// Refund for returning `qty` of a line: a share of what was paid for it, so
+// a bargained bill refunds the bargained price. Same sum as the server's.
+function refundFor(item: ReturnableOrderItem, qty: number): number {
+  const sold = Number(item.qty);
+  const paid = item.netAmount ?? item.lineTotal;
+  const before = item.alreadyReturnedQty;
+  return (
+    Math.round((paid * Math.min(before + qty, sold)) / sold) - Math.round((paid * before) / sold)
+  );
+}
+
 export default function Returns() {
   const { store } = useStore();
   const [tab, setTab] = useState<Tab>('new');
@@ -131,7 +142,7 @@ export default function Returns() {
   const selectedRows = useMemo(() => rows.filter((r) => r.checked && r.qty > 0), [rows]);
 
   const refundTotal = useMemo(
-    () => selectedRows.reduce((sum, r) => sum + Math.round(r.item.unitPrice * r.qty), 0),
+    () => selectedRows.reduce((sum, r) => sum + refundFor(r.item, r.qty), 0),
     [selectedRows],
   );
 
@@ -268,6 +279,9 @@ export default function Returns() {
                               <div className="font-semibold">{displayNameSnapshot(r.item.nameSnapshot)}</div>
                               <div className="text-xs text-slate-500">
                                 Rs. {formatMoney(r.item.unitPrice)} each
+                                {r.item.netAmount !== undefined && r.item.netAmount < r.item.lineTotal && (
+                                  <> · paid Rs. {formatMoney(r.item.netAmount)} after discount</>
+                                )}
                               </div>
                             </td>
                             <td className="px-3 py-2">{formatQty(r.item.qty)}</td>
@@ -286,7 +300,7 @@ export default function Returns() {
                               <div className="text-xs text-slate-400">max {formatQty(max)}</div>
                             </td>
                             <td className="px-3 py-2 text-right font-mono font-semibold">
-                              {formatMoney(Math.round(r.item.unitPrice * r.qty))}
+                              {formatMoney(refundFor(r.item, r.qty))}
                             </td>
                           </tr>
                         );

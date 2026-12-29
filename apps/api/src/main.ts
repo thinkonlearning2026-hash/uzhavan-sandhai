@@ -26,6 +26,11 @@ async function bootstrap() {
   // which has to be computed over the exact raw request bytes.
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
 
+  // In production every request arrives through nginx on the same machine.
+  // Without this, all of them look like one IP address and the whole shop
+  // shares a single rate limit.
+  if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
   app.setGlobalPrefix('api');
   app.use(helmet());
 

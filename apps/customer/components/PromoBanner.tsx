@@ -34,13 +34,20 @@ export function PromoBanner() {
   const hasImage = !!coupon.bannerImageUrl;
 
   return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent>
+    <Modal
+      visible
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={() => setDismissed(true)}
+    >
       <View style={styles.overlay}>
         <View style={[styles.card, hasImage && styles.cardWithImage]}>
           <Pressable
             style={[styles.closeBtn, hasImage && styles.closeBtnOnImage]}
             onPress={() => setDismissed(true)}
             hitSlop={10}
+            accessibilityLabel="Close offer"
           >
             <Ionicons name="close" size={22} color={hasImage ? '#fff' : colors.text} />
           </Pressable>
@@ -53,7 +60,7 @@ export function PromoBanner() {
             />
           )}
 
-          <View style={hasImage ? styles.cardBody : undefined}>
+          <View style={hasImage ? styles.cardBody : styles.cardBodyPlain}>
             {!hasImage && (
               <View style={styles.badge}>
                 <Ionicons name="pricetag" size={14} color={colors.badgeText} />
@@ -68,7 +75,7 @@ export function PromoBanner() {
               <Text style={styles.codeText}>{coupon.code}</Text>
             </View>
 
-            <Text style={styles.footnote}>Enter this code at checkout to get the discount.</Text>
+            <Text style={styles.footnote}>Enter this code in your cart to get the discount.</Text>
 
             <Pressable style={styles.continueBtn} onPress={() => setDismissed(true)}>
               <Text style={styles.continueText}>Continue Shopping</Text>
@@ -99,6 +106,7 @@ const styles = createStyles(() => ({
   },
   cardWithImage: { padding: 0, overflow: 'hidden' },
   cardBody: { width: '100%', padding: 24, alignItems: 'center' },
+  cardBodyPlain: { width: '100%', alignItems: 'center' },
   bannerImage: { width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.primaryLight },
   closeBtn: { position: 'absolute', top: 12, right: 12, zIndex: 1 },
   closeBtnOnImage: {

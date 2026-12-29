@@ -16,6 +16,7 @@ export interface Store {
   isOpen: boolean;
   freeDeliveryAboveAmount: number | null;
   flatDeliveryFee: number | null;
+  maxNegotiationPercent: number | null;
 }
 
 const SELECTED_STORE_KEY = 'fb_admin_selected_store_id';
