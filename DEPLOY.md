@@ -178,21 +178,25 @@ This produces an installer under `apps/pos/release/`. Copy that `.exe` to the co
 
 ## Future updates
 
-Whenever you (or I) ship a change:
+Back up the database first. Then, in `/opt/veg`:
 
 ```bash
-cd /opt/veg
-git pull
-npm install
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build   # rebuilds + restarts the API only if it changed
-docker compose -f docker-compose.prod.yml exec api npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma   # if there was a schema change
+git pull --ff-only origin main
 
-VITE_API_URL=https://api.yourdomain.com/api npm run build --workspace=@vegetables/admin
+# API: build, update the database, then switch over
+docker compose -f docker-compose.prod.yml --env-file .env.production build api
+docker compose -f docker-compose.prod.yml --env-file .env.production run --rm api npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+
+# Admin and website, built with the same Node and npm versions as the API
+docker run --rm -v /opt/veg:/app -w /app -e VITE_API_URL=https://api.yourdomain.com/api node:22-alpine sh -c "npx -y npm@11.15.0 ci --ignore-scripts && npm run build --workspace=@vegetables/admin && npm run build --workspace=@veg/web"
 cp -r apps/admin/dist/* /var/www/admin/
-
-VITE_API_URL=https://api.yourdomain.com/api npm run build --workspace=@veg/web
 cp -r apps/web/dist/* /var/www/web/
 ```
+
+Don't run plain `npm install` on the server: it rewrites `package-lock.json`,
+and the next `git pull` then refuses to run. npm 10 also can't read this lock
+file, which is why npm 11.15.0 is named above and in `apps/api/Dockerfile`.
 
 ## Phone apps
 

@@ -20,7 +20,10 @@ COPY packages/shared/package.json packages/shared/package.json
 # Python/build tools this minimal image doesn't have and has nothing to
 # do with the API anyway. Prisma's client is generated explicitly below,
 # not via a postinstall hook, so skipping scripts here is safe.
-RUN npm ci --ignore-scripts
+# npm is pinned: npm 10 (bundled with this image) reads the React "overrides"
+# in package.json differently from npm 11, which wrote package-lock.json,
+# and refuses the lock file.
+RUN npx -y npm@11.15.0 ci --ignore-scripts
 
 FROM deps AS build
 COPY packages/shared packages/shared
